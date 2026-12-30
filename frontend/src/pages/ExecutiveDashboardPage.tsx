@@ -277,7 +277,7 @@ const Panel: React.FC<{
           <div className="min-w-0">
             <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 text-[11px] text-slate-500 font-normal whitespace-nowrap truncate" title={subtitle}>
+              <p className="mt-0.5 text-[11px] text-slate-500 font-normal leading-snug" title={subtitle}>
                 {subtitle}
               </p>
             )}
@@ -1702,19 +1702,19 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           tone="emerald"
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="space-y-2">
               {/* Vehicles */}
               <button
                 type="button"
                 onClick={canOpenAssets ? () => openAssets({ category: 'VEHICLE' }) : undefined}
-                className="group rounded-xl border border-sky-100 bg-sky-50/70 p-3 text-center transition hover:bg-sky-50 hover:border-sky-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+                className="group flex w-full items-center gap-3 rounded-xl border border-sky-100 bg-sky-50/70 px-3 py-2.5 text-left transition hover:bg-sky-50 hover:border-sky-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
                 title="View vehicles on Assets page"
               >
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-600 shadow-2xs mb-2 transition-transform group-hover:scale-105">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-2xs transition-transform group-hover:scale-105">
                   <Car className="h-5 w-5" />
                 </div>
-                <p className="text-xs font-semibold text-slate-600 group-hover:text-blue-700 transition-colors">Vehicles</p>
-                <p className="mt-1 text-2xl font-black tabular-nums text-slate-900 tracking-tight">
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-blue-700 transition-colors">Vehicles</p>
+                <p className="text-xl font-black tabular-nums text-slate-900 tracking-tight">
                   {fleetStats.totalVehicles.toLocaleString()}
                 </p>
               </button>
@@ -1723,14 +1723,14 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
               <button
                 type="button"
                 onClick={canOpenAssets ? () => openAssets({ category: 'MOTORCYCLE' }) : undefined}
-                className="group rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 text-center transition hover:bg-emerald-50 hover:border-emerald-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                className="group flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-left transition hover:bg-emerald-50 hover:border-emerald-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
                 title="View motorcycles on Assets page"
               >
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-2xs mb-2 transition-transform group-hover:scale-105">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-2xs transition-transform group-hover:scale-105">
                   <Bike className="h-5 w-5" />
                 </div>
-                <p className="text-xs font-semibold text-slate-600 group-hover:text-emerald-700 transition-colors">Motorcycles</p>
-                <p className="mt-1 text-2xl font-black tabular-nums text-slate-900 tracking-tight">
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-emerald-700 transition-colors">Motorcycles</p>
+                <p className="text-xl font-black tabular-nums text-slate-900 tracking-tight">
                   {(fleetStats.totalMotorcycles ?? 0).toLocaleString()}
                 </p>
               </button>
@@ -1739,14 +1739,14 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
               <button
                 type="button"
                 onClick={canOpenAssets ? () => openAssets({ category: 'AGRI_MACHINERY' }) : undefined}
-                className="group rounded-xl border border-amber-100 bg-amber-50/70 p-3 text-center transition hover:bg-amber-50 hover:border-amber-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
+                className="group flex w-full items-center gap-3 rounded-xl border border-amber-100 bg-amber-50/70 px-3 py-2.5 text-left transition hover:bg-amber-50 hover:border-amber-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
                 title="View agricultural machinery on Assets page"
               >
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white text-amber-600 shadow-2xs mb-2 transition-transform group-hover:scale-105">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-amber-600 shadow-2xs transition-transform group-hover:scale-105">
                   <Tractor className="h-5 w-5" />
                 </div>
-                <p className="text-xs font-semibold text-slate-600 group-hover:text-amber-700 transition-colors">Machinery</p>
-                <p className="mt-1 text-2xl font-black tabular-nums text-slate-900 tracking-tight">
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-amber-700 transition-colors">Machinery</p>
+                <p className="text-xl font-black tabular-nums text-slate-900 tracking-tight">
                   {fleetStats.totalMachinery.toLocaleString()}
                 </p>
               </button>
