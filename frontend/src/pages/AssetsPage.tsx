@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { findByTag } from '../utils/asset-tag';
 import {
   Boxes,
   Plus,
@@ -2550,8 +2551,17 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     aria-label="Search assets"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search assets…"
-                    title="Search by name, code, serial, slip or person"
+                    onKeyDown={(e) => {
+                      // A scanner types the tag and presses Enter: open that asset, and clear the box for the next scan
+                      if (e.key !== 'Enter' || !search.trim()) return;
+                      const found = findByTag(rows.map((r) => r.item), search.trim());
+                      if (!found) return;
+                      e.preventDefault();
+                      setSearch('');
+                      openRecord(found.id);
+                    }}
+                    placeholder="Scan a tag or search assets…"
+                    title="Scan a tag, or search by name, code, serial, slip or person"
                     className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
                   />
                   {search ? (

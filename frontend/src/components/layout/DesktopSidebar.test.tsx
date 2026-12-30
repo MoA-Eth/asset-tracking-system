@@ -82,26 +82,39 @@ describe('Side menu: remembered Settings group', () => {
   });
 });
 
-describe('Side menu: Store work', () => {
-  const renderOn = (activeTab: string) => {
+describe('Side menu: Home and New operation', () => {
+  const renderOn = (activeTab: string, collapsed = false) => {
     auth.user = { ...auth.user, allowedTabs: ['store-work', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
-    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={false} onToggleCollapse={vi.fn()} />);
+    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={collapsed} onToggleCollapse={vi.fn()} />);
   };
 
-  it('lists its operations while you are in Store work, or choosing a person for one', () => {
-    const { unmount } = renderOn('store-work');
-    expect(screen.getByRole('button', { name: /Issue/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Receive/ })).toBeInTheDocument();
-    // Only the operations this account may record
-    expect(screen.queryByRole('button', { name: /Transfer/ })).toBeNull();
-    unmount();
+  it('lists Home, shown as current while an operation is under way', () => {
     renderOn('people');
-    expect(screen.getByRole('button', { name: /Issue/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('keeps them folded elsewhere, so the menu stays short', () => {
+  it('offers the operations this account may record from New operation, on any page', async () => {
+    setActiveTab.mockClear();
     renderOn('assets');
-    expect(screen.getByRole('button', { name: /Store work/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Issue/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Issue/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /New operation/ }));
+    const menu = screen.getByRole('menu', { name: 'New operation' });
+    expect(within(menu).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['ReceiveM19', 'IssueM22']);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Issue/ }));
+    expect(setActiveTab).toHaveBeenCalledWith('op-issue');
+    expect(screen.queryByRole('menu', { name: 'New operation' })).toBeNull();
+  });
+
+  it('goes to Home from the collapsed rail', async () => {
+    setActiveTab.mockClear();
+    renderOn('assets', true);
+    await userEvent.click(screen.getByRole('button', { name: 'New operation' }));
+    expect(setActiveTab).toHaveBeenCalledWith('store-work');
+  });
+
+  it('has no New operation for an account that records nothing', () => {
+    auth.user = { ...auth.user, allowedTabs: ['approvals', 'assets', 'reports'], permissions: ['approvals.endorse'] };
+    renderSidebar();
+    expect(screen.queryByRole('button', { name: /New operation/ })).toBeNull();
   });
 });

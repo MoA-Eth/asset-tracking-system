@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowRightLeft, ClipboardList, LucideIcon, PackageMinus, PackagePlus, Search, Trash2, Undo2 } from 'lucide-react';
+import { ArrowRight, ArrowRightLeft, House, LucideIcon, PackageMinus, PackagePlus, Search, Trash2, Undo2 } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useRealtimeSync } from '../utils/realtime-sync';
 import { ApprovalStatus, Employee, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
-import { approvalRows, needsChiefDirector, requestOpenItem } from '../components/assets/slip-groups';
+import { approvalRows, needsChiefDirector, requestCorrection, requestOpenItem } from '../components/assets/slip-groups';
 import { recipientOf, requestLabel, shortDate } from '../components/assets/asset-state';
 import { presetAssetsView } from '../utils/assets-view';
 import { holdingsByEmployee } from '../utils/store-data';
 import { STORE_OPS, StoreOp, opTabId, requestPerson } from '../utils/store-action';
 
 /**
- * The store's operations in one place, with what needs the encoder's attention: requests sent back to them, and those
- * still waiting for approval. Each operation opens the page it starts on, asked to begin it.
+ * Home for those who record store work: the operations in one place, with what needs the encoder's attention
+ * (requests sent back to them, and those sent without the signed voucher), what is waiting for approval, and the
+ * store's recent activity. Each operation opens the page it starts on, asked to begin it.
  */
 
 const ICONS: Record<StoreOp, LucideIcon> = {
@@ -23,7 +24,7 @@ const ICONS: Record<StoreOp, LucideIcon> = {
   dispose: Trash2,
 };
 
-const FORM_TAG: Record<string, string> = { STOCK_IN: 'M19', STOCK_OUT: 'M22', TRANSFER: 'M21', RETURN: 'M21' };
+const FORM_TAG: Record<string, string> = { STOCK_IN: 'Model 19', STOCK_OUT: 'Model 22', TRANSFER: 'Model 21', RETURN: 'Model 21', DISPOSAL: 'Disposal' };
 
 type Row = { lead: TransactionApproval; members: TransactionApproval[]; total: number };
 
@@ -82,11 +83,14 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
     const mine = approvals.filter((a) => a.requestedById === me);
     // Sent back by an approver (one the requester cancelled is not waiting on them)
     const sentBack = approvalRows(mine.filter((a) => a.status === ApprovalStatus.REJECTED && a.returnedById && a.returnedById !== me));
-    const waiting = approvalRows(mine.filter((a) => a.status === ApprovalStatus.PENDING));
+    const pending = mine.filter((a) => a.status === ApprovalStatus.PENDING);
+    const waiting = approvalRows(pending);
+    // Sent without the signed voucher: it can still be added while the request waits for its first approval
+    const noVoucher = approvalRows(pending.filter((a) => (a.currentStage ?? 1) === 1 && !a.ifmisSlipAttachmentUrl));
     const recent = approvalRows(approvals.filter((a) => a.status === ApprovalStatus.APPROVED && a.reviewedAtGc))
       .sort((x, y) => String(y.lead.reviewedAtGc).localeCompare(String(x.lead.reviewedAtGc)))
-      .slice(0, 6);
-    return { sentBack, waiting, recent };
+      .slice(0, 8);
+    return { sentBack, waiting, noVoucher, recent };
   }, [approvals, me]);
 
   const holdings = useMemo(() => holdingsByEmployee(items), [items]);
@@ -121,7 +125,7 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
           name: i.name,
           note: `${i.itemCode}${holder ? ` · with ${holder}` : ''}`,
           open: () => {
-            requestOpenItem(i.id, { tab: 'store-work', label: 'Store work' });
+            requestOpenItem(i.id, { tab: 'store-work', label: 'Home' });
             onNavigate('assets');
           },
         };
@@ -129,6 +133,11 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
     return [...people, ...assets];
   }, [query, employees, items, holdings, me, onNavigate]);
 
+  // Opens the request in its record's edit form, where the signed voucher is added
+  const addVoucher = (a: TransactionApproval) => {
+    requestCorrection(a.itemId, a.transactionType === 'STOCK_IN' ? undefined : a.id);
+    onNavigate('assets');
+  };
   const toSentBack = () => {
     presetAssetsView(me, { filter: 'REJECTED' });
     onNavigate('assets');
@@ -141,10 +150,10 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
-            <ClipboardList className="h-5 w-5 text-moa-green" />
-            Store work
+            <House className="h-5 w-5 text-moa-green" />
+            Home
           </h1>
-          <p className="text-[13px] text-ink-muted">Pick what happened. Issue, transfer and return start from the person.</p>
+          <p className="text-[13px] text-ink-muted">What do you need to record? Issue, transfer and return start from the person.</p>
         </div>
         <div className="relative w-full sm:w-[340px]">
           <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
@@ -224,63 +233,90 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
       )}
 
       {readsRequests && (
-        <div className="grid gap-3 lg:grid-cols-2">
-          <section className="rounded-[10px] border border-line-soft bg-white p-4">
-            <h2 className="text-[15px] font-bold text-ink">Needs your action</h2>
-            {loading ? (
-              <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
-            ) : failed ? (
-              <p className="py-4 text-[13px] text-red-700">Your requests could not be loaded.</p>
-            ) : lists.sentBack.length === 0 ? (
-              <p className="py-4 text-[13px] text-ink-muted">Nothing was sent back to you.</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-line-soft">
-                {lists.sentBack.map((r) => (
-                  <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <span className="min-w-0 text-[13px]">
-                      <strong className="block truncate font-semibold text-ink">
-                        {capital(nounOf(r.lead))} sent back · {whatOf(r)}
-                      </strong>
-                      <span className="block truncate text-xs text-ink-muted">
-                        {r.lead.returnRemarks ? `Reason: ${r.lead.returnRemarks}` : 'Correct it and send it again, or cancel it'}
-                        {r.lead.returnedBy?.fullNameEn ? ` · by ${r.lead.returnedBy.fullNameEn}` : ''}
+        <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+          <div className="space-y-3">
+            <section className="rounded-[10px] border border-line-soft bg-white p-4">
+              <h2 className="text-[15px] font-bold text-ink">Needs your action</h2>
+              {loading ? (
+                <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+              ) : failed ? (
+                <p className="py-4 text-[13px] text-red-700">Your requests could not be loaded.</p>
+              ) : lists.sentBack.length === 0 && lists.noVoucher.length === 0 ? (
+                <p className="py-4 text-[13px] text-ink-muted">Nothing needs you right now.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-line-soft">
+                  {lists.sentBack.map((r) => (
+                    <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="min-w-0 text-[13px]">
+                        <strong className="block truncate font-semibold text-ink">
+                          {capital(nounOf(r.lead))} sent back · {whatOf(r)}
+                        </strong>
+                        <span className="block truncate text-xs text-ink-muted">
+                          {r.lead.returnRemarks ? `Reason: ${r.lead.returnRemarks}` : 'Correct it and send it again, or cancel it'}
+                          {r.lead.returnedBy?.fullNameEn ? ` · by ${r.lead.returnedBy.fullNameEn}` : ''}
+                        </span>
                       </span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={toSentBack}
-                      className="inline-flex h-9 shrink-0 items-center rounded-[3px] bg-moa-green px-3.5 text-[13px] font-semibold text-white hover:bg-moa-green-deep cursor-pointer"
-                    >
-                      Correct it
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+                      <button
+                        type="button"
+                        onClick={toSentBack}
+                        className="inline-flex h-9 shrink-0 items-center rounded-[3px] bg-moa-green px-3.5 text-[13px] font-semibold text-white hover:bg-moa-green-deep cursor-pointer"
+                      >
+                        Correct it
+                      </button>
+                    </li>
+                  ))}
+                  {lists.noVoucher.map((r) => (
+                    <li key={`v-${r.lead.id}`} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="min-w-0 text-[13px]">
+                        <strong className="block truncate font-semibold text-ink">
+                          {capital(nounOf(r.lead))}
+                          {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''} · {whatOf(r)}
+                        </strong>
+                        <span className="block truncate text-xs text-ink-muted">
+                          The signed {FORM_TAG[r.lead.transactionType] ?? 'voucher'} hasn't been added
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => addVoucher(r.lead)}
+                        aria-label={`Add the signed voucher: ${nounOf(r.lead)} · ${whatOf(r)}`}
+                        className="inline-flex h-9 shrink-0 items-center rounded-[3px] border border-line bg-white px-3.5 text-[13px] font-semibold text-moa-green hover:border-moa-green cursor-pointer"
+                      >
+                        Add voucher
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-            <h2 className="mt-4 text-[15px] font-bold text-ink">Sent, waiting for others</h2>
-            {loading ? null : lists.waiting.length === 0 ? (
-              <p className="py-4 text-[13px] text-ink-muted">Nothing you sent is waiting.</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-line-soft">
-                {lists.waiting.map((r) => (
-                  <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
-                    <span className="min-w-0">
-                      <strong className="block truncate font-semibold text-ink">
-                        {capital(nounOf(r.lead))}
-                        {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''} · {whatOf(r)}
-                      </strong>
-                      <span className="block text-xs text-ink-muted">With the {withWhom(r)}</span>
-                    </span>
-                    <span className="shrink-0 text-xs font-semibold text-ink-muted">Step {(r.lead.currentStage ?? 1) === 1 ? 1 : 2} of 2</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+            <section className="rounded-[10px] border border-line-soft bg-white p-4">
+              <h2 className="text-[15px] font-bold text-ink">Waiting for approval</h2>
+              {loading ? (
+                <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+              ) : lists.waiting.length === 0 ? (
+                <p className="py-4 text-[13px] text-ink-muted">Nothing you sent is waiting.</p>
+              ) : (
+                <ul className="mt-2 divide-y divide-line-soft">
+                  {lists.waiting.map((r) => (
+                    <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
+                      <span className="min-w-0">
+                        <strong className="block truncate font-semibold text-ink">
+                          {capital(nounOf(r.lead))}
+                          {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''} · {whatOf(r)}
+                        </strong>
+                        <span className="block text-xs text-ink-muted">With the {withWhom(r)}</span>
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-ink-muted">Step {(r.lead.currentStage ?? 1) === 1 ? 1 : 2} of 2</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
           <section className="rounded-[10px] border border-line-soft bg-white p-4">
-            <h2 className="text-[15px] font-bold text-ink">Recently approved</h2>
+            <h2 className="text-[15px] font-bold text-ink">Recent activity</h2>
             {loading ? (
               <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
             ) : lists.recent.length === 0 ? (
@@ -288,19 +324,19 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
             ) : (
               <ul className="mt-2 divide-y divide-line-soft">
                 {lists.recent.map((r) => (
-                  <li key={r.lead.id} className="flex gap-3 py-2.5 text-[13px]">
-                    <span className="w-9 shrink-0 pt-px text-[11px] font-bold text-ink-muted">{FORM_TAG[r.lead.transactionType] ?? '—'}</span>
+                  <li key={r.lead.id} className="flex items-start justify-between gap-3 py-2.5 text-[13px]">
                     <span className="min-w-0">
                       <span className="block text-ink">
                         {capital(nounOf(r.lead))}: {whatOf(r)}
                         {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''}
                       </span>
                       <span className="block text-xs text-ink-muted">
-                        {shortDate(r.lead.reviewedAtGc)}
+                        Approved {shortDate(r.lead.reviewedAtGc)}
                         {/* A receipt saved before its voucher number was known has a placeholder, not a number */}
                         {r.lead.ifmisSlipNumber && !/^PENDING-/i.test(r.lead.ifmisSlipNumber) ? ` · No. ${r.lead.ifmisSlipNumber}` : ''}
                       </span>
                     </span>
+                    <span className="shrink-0 pt-px text-xs font-semibold text-ink-muted">{FORM_TAG[r.lead.transactionType] ?? ''}</span>
                   </li>
                 ))}
               </ul>

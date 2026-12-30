@@ -2982,3 +2982,16 @@ describe('One item opened to dispose of', () => {
     expect(record.querySelector('form#disposal-form')).not.toBeNull();
   });
 });
+
+describe('Scanning a tag', () => {
+  it('opens the asset when the scanner presses Enter, and clears the box for the next scan', async () => {
+    const user = userEvent.setup();
+    render(<AssetsPage currentRole={UserRole.DATA_ENCODER} onNavigate={vi.fn()} />);
+    const search = await screen.findByRole('textbox', { name: 'Search assets' });
+    await user.type(search, 'moa-s2{Enter}');
+    expect(await screen.findByRole('region', { name: 'Asset record MOA-S2' })).toBeInTheDocument();
+    // The box is empty for the next scan once the list is back
+    const again = screen.queryByRole('textbox', { name: 'Search assets' }) as HTMLInputElement | null;
+    expect(again?.value ?? '').toBe('');
+  });
+});

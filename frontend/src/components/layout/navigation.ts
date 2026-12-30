@@ -20,7 +20,7 @@ import {
   KeyRound,
   LucideIcon,
   User,
-  ClipboardList,
+  House,
   PackagePlus,
   PackageMinus,
   ArrowRightLeft,
@@ -39,14 +39,12 @@ export interface NavItem {
   /** Hover text with the full form name */
   hint?: string;
   showsPendingCount?: boolean;
-  /** Entries listed under this one in the side menu (Store work's operations) */
-  children?: NavChild[];
-  /** Other pages this entry is shown as current on (Store work, while a person is chosen for it) */
+  /** Other pages this entry is shown as current on (Home, while an operation is under way) */
   activeOn?: string[];
 }
 
-/** An operation under Store work: it opens the page the operation starts on, not a page of its own */
-export interface NavChild {
+/** An operation in the menu's New operation list: it opens the page the operation starts on, not a page of its own */
+export interface NavOperation {
   id: string;
   label: string;
   icon: LucideIcon;
@@ -62,9 +60,15 @@ const OP_ICONS: Record<StoreOp, LucideIcon> = {
   dispose: Trash2,
 };
 
-const STORE_WORK_CHILDREN: NavChild[] = STORE_OPS.map((o) => ({
+const NAV_OPERATIONS: NavOperation[] = STORE_OPS.map((o) => ({
   id: opTabId(o.op), label: o.label, icon: OP_ICONS[o.op], formTag: o.form, permission: o.permission,
 }));
+
+/** The operations the New operation button offers: those the permissions given allow (all of them when none are given) */
+export function getNavOperations(allowedTabs: readonly string[] = [], permissions?: readonly string[]): NavOperation[] {
+  if (!allowedTabs.includes('store-work')) return [];
+  return NAV_OPERATIONS.filter((o) => !permissions || permissions.includes(o.permission));
+}
 
 export interface NavSection {
   id: string;
@@ -77,6 +81,8 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'overview',
     label: 'Overview',
     items: [
+      // Where those who record store work start: the operations, what needs them, what is waiting
+      { id: 'store-work', label: 'Home', icon: House, hint: 'Receive, issue, transfer, return or dispose', activeOn: ['people', 'receive', 'dispose'] },
       { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
       // The work dashboard of a Team Leader, Department Head or Data Encoder (they don't see the executive one)
       { id: 'home', label: 'Dashboard', icon: LayoutGrid },
@@ -86,8 +92,7 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'operations',
     label: 'Inventory',
     items: [
-      { id: 'store-work', label: 'Store work', icon: ClipboardList, hint: 'Receive, issue, transfer, return or dispose', children: STORE_WORK_CHILDREN, activeOn: ['people', 'receive', 'dispose'] },
-      { id: 'assets', label: 'Assets', icon: Box, hint: 'Every asset record: receive (Model 19), issue (Model 22), transfer or return (Model 21)' },
+      { id: 'assets', label: 'Assets', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
     ],
   },
   {
@@ -174,15 +179,10 @@ export function getValidTab(user: Pick<AuthUser, 'allowedTabs' | 'landingTab'> |
   return user?.landingTab && allowed.includes(user.landingTab) ? user.landingTab : (allowed[0] ?? '');
 }
 
-/**
- * The side menu for these pages. Store work's operations are listed for the permissions given (all of them when
- * none are given, as for a Super Admin).
- */
-export function getNavSections(allowedTabs: readonly string[] = [], permissions?: readonly string[]): NavSection[] {
+/** The side menu for these pages */
+export function getNavSections(allowedTabs: readonly string[] = []): NavSection[] {
   return NAV_SECTIONS.map((section) => ({ ...section,
-    items: section.items
-      .filter((item) => allowedTabs.includes(item.id))
-      .map((item) => (item.children ? { ...item, children: item.children.filter((c) => !permissions || permissions.includes(c.permission)) } : item)),
+    items: section.items.filter((item) => allowedTabs.includes(item.id)),
   })).filter((section) => section.items.length > 0);
 }
 

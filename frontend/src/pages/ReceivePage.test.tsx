@@ -39,7 +39,7 @@ describe('Receive goods', () => {
     expect(screen.getByTestId('stock-in-form')).not.toHaveTextContent('MOA-2');
   });
 
-  it('prints the voucher once sent, and offers another delivery or Store work', async () => {
+  it('prints the voucher once sent, and offers another delivery or Home', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<ReceivePage onNavigate={onNavigate} />);

@@ -37,6 +37,7 @@ import {
   AlertTriangle,
   Ban,
   ClipboardList,
+  House,
 } from 'lucide-react';
 import { getTodayGcAndEc } from '../../utils/eth-date';
 import { UserRole, TransactionApproval, TransactionType, ApprovalStatus, Location } from '../../types/asset-management';
@@ -202,10 +203,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         };
       case 'store-work':
         return {
-          title: 'Store work',
+          title: 'Home',
           am: '',
-          subtitle: 'Receive, issue, transfer, return or dispose of items',
-          icon: ClipboardList,
+          subtitle: 'What do you need to record?',
+          icon: House,
           iconColor: 'text-emerald-700',
         };
       case 'dispose':

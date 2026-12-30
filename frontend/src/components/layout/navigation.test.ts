@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSettingsGroups, getMobileNavItems, getNavSections, getValidTab } from './navigation';
+import { getSettingsGroups, getMobileNavItems, getNavOperations, getNavSections, getValidTab } from './navigation';
 import { getRoleAccess } from '../../../../backend/src/security/role-policy';
 
 const allowed = (role: string) => getRoleAccess(role).allowedTabs;
@@ -65,13 +65,19 @@ describe('Navigation consumes the server policy', () => {
   });
 });
 
-describe('Store work in the side menu', () => {
-  const storeWork = (permissions?: string[]) =>
-    getNavSections(['store-work', 'assets', 'people'], permissions).flatMap((s) => s.items).find((i) => i.id === 'store-work');
+describe('Home and New operation in the side menu', () => {
+  it("offers the operations the account may record, and all for a Super Admin", () => {
+    expect(getNavOperations(['store-work'], ['stock-out.write']).map((o) => o.id)).toEqual(['op-issue']);
+    expect(getNavOperations(['store-work']).map((o) => o.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
+  });
 
-  it("lists the operations the account may record, and all for a Super Admin", () => {
-    expect(storeWork(['stock-out.write'])?.children?.map((c) => c.id)).toEqual(['op-issue']);
-    expect(storeWork()?.children?.map((c) => c.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
+  it('offers none to an account without Home (approvers)', () => {
+    expect(getNavOperations(['approvals', 'assets'])).toEqual([]);
+  });
+
+  it('calls Store work Home and lists it first', () => {
+    const items = getNavSections(['dashboard', 'store-work', 'assets']).flatMap((s) => s.items);
+    expect(items.map((i) => [i.id, i.label])).toEqual([['store-work', 'Home'], ['dashboard', 'Dashboard'], ['assets', 'Assets']]);
   });
 
   it('lists no People page: a person is chosen within the operation, which shows as Store work', () => {

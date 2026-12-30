@@ -6,7 +6,7 @@ import { StoreWorkPage } from './StoreWorkPage';
 import { api } from '../api/client';
 import { takePerson } from '../utils/store-action';
 import { assetsViewKey } from '../utils/assets-view';
-import { takePendingItem } from '../components/assets/slip-groups';
+import { takePendingCorrection, takePendingItem } from '../components/assets/slip-groups';
 
 let permissions: string[] = [];
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me', role: 'DATA_ENCODER', permissions } }) }));
@@ -25,6 +25,8 @@ beforeEach(() => {
     request({ id: 'r2', ifmisSlipNumber: '0000102', status: 'REJECTED', returnedById: 'me' }),
     request({ id: 'r3', ifmisSlipNumber: '0000103', itemName: 'APC UPS', currentStage: 2, recipientEmployee: { fullNameEn: 'Almaz Ayana' } }),
     request({ id: 'r4', ifmisSlipNumber: '0000104', itemName: 'Office chair', requestedById: 'other', status: 'APPROVED', reviewedAtGc: '2026-12-28', transactionType: 'TRANSFER' }),
+    request({ id: 'r5', itemId: 'i5', ifmisSlipNumber: '0000105', itemName: 'HP printer', recipientEmployee: { fullNameEn: 'Hana Tesfaye' } }),
+    request({ id: 'r6', ifmisSlipNumber: '0000106', itemName: 'Projector', ifmisSlipAttachmentUrl: '/uploads/slips/signed.pdf' }),
   ]);
   vi.mocked(api.getItems).mockResolvedValue([
     { id: 'i1', itemCode: 'MOA-IT-2026-0003', name: 'Dell Latitude 5540', status: 'ISSUED', currentCustodianId: 'e1', quantity: 1 },
@@ -32,7 +34,7 @@ beforeEach(() => {
   vi.mocked(api.getEmployees).mockResolvedValue([{ id: 'e1', fullNameEn: 'Almaz Ayana', payrollId: 'MOA/EXT-102', isActive: true }] as any);
 });
 
-describe('Store work', () => {
+describe('Home', () => {
   it('offers only the operations this account may record', () => {
     render(<StoreWorkPage onNavigate={vi.fn()} />);
     expect(screen.getByRole('button', { name: /^Issue/ })).toBeInTheDocument();
@@ -65,14 +67,28 @@ describe('Store work', () => {
     const waiting = (await screen.findByText(/Issue to Almaz Ayana · APC UPS/)).closest('li')!;
     expect(waiting).toHaveTextContent('With the Department Head');
     expect(waiting).toHaveTextContent('Step 2 of 2');
-    expect(screen.getByText(/Transfer: Office chair/)).toBeInTheDocument();
+    expect(screen.getByText(/Transfer: Office chair/).closest('li')).toHaveTextContent(/Approved .* · No\. 0000104Model 21/);
+  });
+
+  it('asks for the signed voucher still missing from a request waiting for its first approval', async () => {
+    const onNavigate = vi.fn();
+    render(<StoreWorkPage onNavigate={onNavigate} />);
+    const missing = (await screen.findByRole('button', { name: /Add the signed voucher: issue · HP printer/ })).closest('li')!;
+    expect(missing).toHaveTextContent('Issue to Hana Tesfaye · HP printer');
+    expect(missing).toHaveTextContent("The signed Model 22 hasn't been added");
+    // Only that one: the other has its voucher, and one past the first approval can no longer be changed
+    expect(screen.getAllByRole('button', { name: /Add the signed voucher/ })).toHaveLength(1);
+
+    await userEvent.setup().click(within(missing).getByRole('button', { name: /Add the signed voucher/ }));
+    expect(takePendingCorrection(() => true)).toEqual({ itemId: 'i5', requestId: 'r5' });
+    expect(onNavigate).toHaveBeenCalledWith('assets');
   });
 
   it('finds a person and opens them, or an asset and opens it in the register', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<StoreWorkPage onNavigate={onNavigate} />);
-    await screen.findByText(/Recently approved/);
+    await screen.findByText(/Recent activity/);
     const search = screen.getByRole('searchbox', { name: /Find a person or asset/ });
 
     await user.type(search, 'almaz');
@@ -83,8 +99,8 @@ describe('Store work', () => {
     await user.clear(search);
     await user.type(search, '0003');
     await user.click(screen.getByRole('button', { name: /Dell Latitude 5540.*MOA-IT-2026-0003 · with Almaz Ayana/ }));
-    // It opens as its own page in the register, and goes back to Store work
-    expect(takePendingItem(() => true)).toEqual({ itemId: 'i1', from: { tab: 'store-work', label: 'Store work' } });
+    // It opens as its own page in the register, and goes back to Home
+    expect(takePendingItem(() => true)).toEqual({ itemId: 'i1', from: { tab: 'store-work', label: 'Home' } });
     expect(onNavigate).toHaveBeenLastCalledWith('assets');
   });
 
