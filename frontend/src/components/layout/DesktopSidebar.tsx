@@ -109,7 +109,24 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     };
   }, [showUserMenu]);
 
-  const sections = getNavSections(user?.allowedTabs);
+  const sections = getNavSections(user?.allowedTabs, user?.role === UserRole.SUPER_ADMIN ? undefined : user?.permissions ?? []);
+  // Store work's operations stay listed unless they were folded away
+  const [opsOpen, setOpsOpenState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('moa_store_work_open') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const toggleOps = () =>
+    setOpsOpenState((open) => {
+      try {
+        localStorage.setItem('moa_store_work_open', open ? '0' : '1');
+      } catch {
+        // The choice just isn't remembered
+      }
+      return !open;
+    });
   const settingsGroups = getSettingsGroups(user?.allowedTabs);
 
   const itemClass = (isActive: boolean) =>
@@ -127,6 +144,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     }`;
 
   const renderItem = (item: NavItem) => {
+    if (item.children && item.children.length > 0 && !collapsed) return renderGroup(item);
     const isActive = activeTab === item.id;
     const Icon = item.icon;
     const showCount = item.showsPendingCount && pendingApprovalsCount > 0;
@@ -165,6 +183,55 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           <ChevronRight className="w-4 h-4 text-white/80 shrink-0" />
         )}
       </button>
+    );
+  };
+
+  // Store work: the page itself, and under it each operation, which opens the page it starts on
+  const renderGroup = (item: NavItem) => {
+    const isActive = activeTab === item.id;
+    const Icon = item.icon;
+    return (
+      <div key={item.id}>
+        <div className="relative flex items-center">
+          <button
+            onClick={() => setActiveTab(item.id)}
+            className={`${itemClass(isActive)} pr-10`}
+            title={item.hint}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {isActive && <ActiveBar collapsed={false} />}
+            <Icon className={iconClass(isActive)} />
+            <span className="flex-1 text-left truncate">{item.label}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleOps}
+            aria-expanded={opsOpen}
+            aria-label={opsOpen ? `Fold ${item.label}` : `Show ${item.label}`}
+            className="absolute right-1 flex h-8 w-8 items-center justify-center rounded-[3px] text-emerald-50/70 hover:bg-white/[0.08] hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60"
+          >
+            <ChevronRight className={`w-4 h-4 transition-transform ${opsOpen ? 'rotate-90' : ''}`} />
+          </button>
+        </div>
+        {opsOpen && (
+          <div className="mt-0.5 ml-4 pl-2.5 border-l border-white/[0.08] space-y-0.5 pb-1">
+            {item.children!.map((sub) => {
+              const SubIcon = sub.icon;
+              return (
+                <button
+                  key={sub.id}
+                  onClick={() => setActiveTab(sub.id)}
+                  className="group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[5px] text-[13px] transition-colors cursor-pointer text-emerald-50/85 hover:bg-white/[0.07] hover:text-white font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60"
+                >
+                  <SubIcon className="w-4 h-4 shrink-0 text-emerald-50/70 group-hover:text-emerald-100" />
+                  <span className="flex-1 text-left truncate">{sub.label}</span>
+                  {sub.formTag && <span className="text-[10px] font-mono font-medium text-emerald-50/55">{sub.formTag}</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
     );
   };
 

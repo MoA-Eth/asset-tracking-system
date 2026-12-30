@@ -39,6 +39,8 @@ export interface StockOutFormProps {
   initialItemId?: string;
   /** Several items chosen before the form opened (the items of a Model 19 still in store), one row each */
   initialItemIds?: string[];
+  /** The employee receiving, chosen before the form opened (issuing from the person, on the People page) */
+  initialRecipientId?: string;
 }
 
 /** Splits the stored "purpose (Remark: remark)" text back into its two fields */
@@ -96,6 +98,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   editItem,
   initialItemId,
   initialItemIds,
+  initialRecipientId,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -221,8 +224,10 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   const tireList = tireSerials.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
 
   // ── Recipient
-  const [destinationDepartmentId, setDestinationDepartmentId] = useState<string>(editApproval?.targetDepartmentId ?? '');
-  const [recipientEmployeeId, setRecipientEmployeeId] = useState<string>(editApproval?.recipientEmployeeId ?? '');
+  // Issued from a person: they receive it, for their own directorate, unless the form is changed
+  const startRecipient = !editApproval && initialRecipientId ? employees.find((e) => e.id === initialRecipientId) : undefined;
+  const [destinationDepartmentId, setDestinationDepartmentId] = useState<string>(editApproval?.targetDepartmentId ?? startRecipient?.departmentId ?? '');
+  const [recipientEmployeeId, setRecipientEmployeeId] = useState<string>(editApproval?.recipientEmployeeId ?? startRecipient?.id ?? '');
   // An employee receives it (internal), or an outside organization from the list (external): one picker for both
   const [recipientType, setRecipientType] = useState<'INTERNAL' | 'EXTERNAL'>(
     editApproval?.requestDetails?.recipientType === 'EXTERNAL' ? 'EXTERNAL' : 'INTERNAL'

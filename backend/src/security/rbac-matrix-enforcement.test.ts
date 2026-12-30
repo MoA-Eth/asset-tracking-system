@@ -275,6 +275,15 @@ describe('RBAC Permission Matrix Enforcement', () => {
       expect(tabsOf(UserRole.DATA_ENCODER)).not.toContain('approvals');
     });
 
+    it('opens Store work for those who record store work, and People for whoever sees the register', () => {
+      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['store-work', 'people']));
+      // Approvers follow the register read-only: they see who holds what, but record no store work
+      expect(tabsOf(UserRole.TEAM_LEADER)).toContain('people');
+      expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('store-work');
+      expect(tabsOf(UserRole.MANAGER)).not.toContain('people');
+      expect(tabsOf(UserRole.EMPLOYEE)).toEqual(['my-assets']);
+    });
+
     it('opens one Assets page in place of Receiving, Issuing and Transfers', () => {
       for (const role of Object.values(UserRole)) {
         for (const retired of ['stock-in', 'stock-out', 'assign-asset', 'transfer-asset', 'return-asset']) {

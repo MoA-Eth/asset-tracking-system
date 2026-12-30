@@ -40,6 +40,8 @@ import { AssetRecord } from '../components/assets/AssetRecord';
 import { SlipRecord, SlipStatus, SlipUnitCost, slipLineTotal } from '../components/assets/SlipRecord';
 import { inCategory } from '../components/assets/receipt-options';
 import { assetsViewKey } from '../utils/assets-view';
+import { firstOpenRequest, issuableItems, openRequestsByItem } from '../utils/store-data';
+import { onStoreAction, takeStoreAction } from '../utils/store-action';
 import { OPEN_CORRECTION_EVENT, OPEN_SLIP_EVENT, slipKey, slipNames, takePendingCorrection, takePendingSlip, voucherSize } from '../components/assets/slip-groups';
 import { Model19PrintModal } from '../components/ui/Model19PrintModal';
 import { Model22PrintModal } from '../components/ui/Model22PrintModal';
@@ -417,17 +419,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   );
 
   // The open requests of each record, oldest first: several issue requests can wait on one record
-  const openByItem = useMemo(() => {
-    const map = new Map<string, TransactionApproval[]>();
-    for (const a of approvals) {
-      if (a.status === ApprovalStatus.PENDING) map.set(a.itemId, [...(map.get(a.itemId) ?? []), a]);
-    }
-    const when = (a: TransactionApproval) => String(a.createdAt ?? a.createdAtGc ?? '');
-    for (const list of map.values()) list.sort((x, y) => when(x).localeCompare(when(y)));
-    return map;
-  }, [approvals]);
+  const openByItem = useMemo(() => openRequestsByItem(approvals), [approvals]);
   // The open request a record is known by: the oldest
-  const pendingByItem = useMemo(() => new Map([...openByItem].map(([id, list]) => [id, list[0]] as const)), [openByItem]);
+  const pendingByItem = useMemo(() => firstOpenRequest(openByItem), [openByItem]);
   // Which of a record's open requests is being corrected, when it has several
   const [editingRequestId, setEditingRequestId] = useState<string | null>(null);
 
@@ -2252,20 +2246,26 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   const issueItem = issue?.edit ? items.find((i) => i.id === issue.edit!.itemId) : undefined;
   // What can go on a Model 22: records in store with nothing waiting, and records whose waiting requests are all issues.
   // Units on issues still waiting stay in store until the last approver approves, so all of them can be requested again
-  const availableItems = useMemo(() => {
-    const onIssues = new Map<string, number>();
-    const blocked = new Set<string>();
-    for (const a of approvals) {
-      if (a.status !== ApprovalStatus.PENDING) continue;
-      if (a.transactionType !== 'STOCK_OUT') blocked.add(a.itemId);
-      else onIssues.set(a.itemId, (onIssues.get(a.itemId) ?? 0) + (Number(a.requestDetails?.quantity) || 0));
+  const availableItems = useMemo(() => issuableItems(items, approvals), [items, approvals]);
+
+  // Receive and Dispose, chosen in the side menu or on Store work, start here: receiving from a new Model 19,
+  // disposal from the items themselves (their ⋮ menu)
+  useEffect(() => {
+    const start = (op: string) => {
+      if (op === 'receive' && canReceive) openReceipt();
+      else if (op === 'dispose') toast.info('Choose what to dispose of', "Open the item's ⋮ menu and pick Dispose.");
+    };
+    if (!loading) {
+      const op = takeStoreAction(['receive', 'dispose']);
+      if (op) start(op);
     }
-    return items.flatMap((i): ItemWithRelations[] => {
-      if (blocked.has(i.id)) return [];
-      if (i.status !== ItemStatus.AVAILABLE && i.status !== ItemStatus.PENDING_STOCK_OUT) return [];
-      return onIssues.get(i.id) ? [{ ...i, unitsOnPendingIssues: onIssues.get(i.id) }] : [i];
+    return onStoreAction((op) => {
+      if (loading || (op !== 'receive' && op !== 'dispose')) return;
+      takeStoreAction([op]);
+      start(op);
     });
-  }, [items, approvals]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   if (error) {
     return (

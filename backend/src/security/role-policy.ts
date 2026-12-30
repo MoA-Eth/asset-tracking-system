@@ -187,7 +187,7 @@ export function hasPermission(role: unknown, permission: Permission): boolean {
 export function computeAllowedTabs(role: UserRole, permissions: Permission[]): { allowedTabs: string[]; landingTab: string } {
   if (role === UserRole.SUPER_ADMIN) {
     return {
-      allowedTabs: ['dashboard', 'assets', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
+      allowedTabs: ['dashboard', 'store-work', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
       landingTab: 'dashboard',
     };
   }
@@ -202,7 +202,13 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   // or for whoever assigns roles, the accounts
   else if ([...DECISION_PERMISSIONS, ...REQUEST_PERMISSIONS, 'roles.assign' as Permission].some((p) => permissions.includes(p))) tabs.add('home');
   // One register for every asset: those who record store work act on it, approvers follow it read-only
-  if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p)) || permissions.includes('approvals.read')) tabs.add('assets');
+  if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p)) || permissions.includes('approvals.read')) {
+    tabs.add('assets');
+    // Who holds what, by person: the same records as the register, read from the person's side
+    tabs.add('people');
+  }
+  // The store's operations (receive, issue, transfer, return, dispose) in one place, for those who record them
+  if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p))) tabs.add('store-work');
   if (permissions.includes('approvals.endorse') || permissions.includes('approvals.authorize')) {
     tabs.add('approvals');
   }

@@ -286,7 +286,8 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
     isReturnEdit
       ? editTransfer?.targetLocationId ?? editItem?.storeLocationId ?? ''
       : asReturn
-        ? items.find((i) => i.id === initialItemId)?.storeLocationId ?? ''
+        ? // The store the asset came from (the first of several, when a person's items are returned together)
+          items.find((i) => i.id === (initialItemId ?? initialItemIds?.[0]))?.storeLocationId ?? ''
         : '',
   );
   const isReturn = isReturnEdit || (!editTransfer && !!returnToId);

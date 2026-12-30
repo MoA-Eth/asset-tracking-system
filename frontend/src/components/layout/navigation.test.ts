@@ -64,3 +64,17 @@ describe('Navigation consumes the server policy', () => {
     expect(getMobileNavItems(allowed('SYSTEM_ADMIN')).find(item => item.label === 'Settings')?.matches('settings-roles')).toBe(true);
   });
 });
+
+describe('Store work in the side menu', () => {
+  const storeWork = (permissions?: string[]) =>
+    getNavSections(['store-work', 'assets', 'people'], permissions).flatMap((s) => s.items).find((i) => i.id === 'store-work');
+
+  it("lists the operations the account may record, and all for a Super Admin", () => {
+    expect(storeWork(['stock-out.write'])?.children?.map((c) => c.id)).toEqual(['op-issue']);
+    expect(storeWork()?.children?.map((c) => c.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
+  });
+
+  it('is left out of the phone bar, whose pages are there already', () => {
+    expect(getMobileNavItems(['store-work', 'assets', 'people']).map((i) => i.id)).toEqual(['assets', 'people']);
+  });
+});
