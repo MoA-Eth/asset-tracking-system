@@ -60,7 +60,8 @@ export const ROLE_POLICY: Record<UserRole, {
     name: 'Data Encoder', description: 'Records stock-in, requests stock-out, initiates transfers and returns, and requests disposals.',
     approvalResponsibility: 'Submits requests; cannot approve',
     permissions: [...readPermissions, 'stock-in.write', 'stock-out.write', 'transfers.write', 'disposals.write', 'slips.upload', 'approvals.read', 'reports.read'],
-    allowedTabs: ['home', 'assets', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'home',
+    // Opens on Store work: what they come to do is receive, issue, transfer, return or dispose
+    allowedTabs: ['home', 'store-work', 'assets', 'people', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'store-work',
   },
   TEAM_LEADER: {
     name: 'Team Leader', description: 'Reviews technical details before final authorization.',

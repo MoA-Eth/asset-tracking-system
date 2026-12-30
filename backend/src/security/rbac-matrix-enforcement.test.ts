@@ -290,7 +290,8 @@ describe('RBAC Permission Matrix Enforcement', () => {
           expect(tabsOf(role)).not.toContain(retired);
         }
       }
-      expect(computeAllowedTabs(UserRole.DATA_ENCODER, ROLE_POLICY[UserRole.DATA_ENCODER].permissions).landingTab).toBe('home');
+      // Data Encoders start on Store work, where receiving, issuing and transfers begin
+      expect(computeAllowedTabs(UserRole.DATA_ENCODER, ROLE_POLICY[UserRole.DATA_ENCODER].permissions).landingTab).toBe('store-work');
     });
 
     it('gives those who do the work their own dashboard, and the executive one only to those who oversee', () => {
@@ -299,7 +300,7 @@ describe('RBAC Permission Matrix Enforcement', () => {
       for (const role of [UserRole.DATA_ENCODER, UserRole.TEAM_LEADER, UserRole.DEPARTMENT_HEAD, UserRole.SYSTEM_ADMIN]) {
         expect(tabsOf(role)).toContain('home');
         expect(tabsOf(role)).not.toContain('dashboard');
-        expect(landingOf(role)).toBe('home');
+        expect(landingOf(role)).toBe(role === UserRole.DATA_ENCODER ? 'store-work' : 'home');
       }
       for (const role of [UserRole.MANAGER, UserRole.CHIEF_DIRECTOR, UserRole.EMPLOYEE]) {
         expect(tabsOf(role)).not.toContain('home');
