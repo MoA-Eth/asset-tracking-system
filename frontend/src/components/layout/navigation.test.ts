@@ -74,7 +74,9 @@ describe('Store work in the side menu', () => {
     expect(storeWork()?.children?.map((c) => c.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
   });
 
-  it('is left out of the phone bar, whose pages are there already', () => {
-    expect(getMobileNavItems(['store-work', 'assets', 'people']).map((i) => i.id)).toEqual(['assets', 'people']);
+  it('lists no People page: a person is chosen within the operation, which shows as Store work', () => {
+    const items = getMobileNavItems(['store-work', 'assets', 'people']);
+    expect(items.map((i) => i.id)).toEqual(['store-work', 'assets']);
+    expect(items[0].matches('people')).toBe(true);
   });
 });

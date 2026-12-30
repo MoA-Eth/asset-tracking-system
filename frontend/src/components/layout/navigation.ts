@@ -41,6 +41,8 @@ export interface NavItem {
   showsPendingCount?: boolean;
   /** Entries listed under this one in the side menu (Store work's operations) */
   children?: NavChild[];
+  /** Other pages this entry is shown as current on (Store work, while a person is chosen for it) */
+  activeOn?: string[];
 }
 
 /** An operation under Store work: it opens the page the operation starts on, not a page of its own */
@@ -84,9 +86,8 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'operations',
     label: 'Inventory',
     items: [
-      { id: 'store-work', label: 'Store work', icon: ClipboardList, hint: 'Receive, issue, transfer, return or dispose', children: STORE_WORK_CHILDREN },
+      { id: 'store-work', label: 'Store work', icon: ClipboardList, hint: 'Receive, issue, transfer, return or dispose', children: STORE_WORK_CHILDREN, activeOn: ['people'] },
       { id: 'assets', label: 'Assets', icon: Box, hint: 'Every asset record: receive (Model 19), issue (Model 22), transfer or return (Model 21)' },
-      { id: 'people', label: 'People', icon: Users, hint: 'Who holds what: issue to a person, or transfer or return what they hold' },
     ],
   },
   {
@@ -192,10 +193,9 @@ export function getSettingsGroups(allowedTabs: readonly string[] = []): Settings
 }
 
 export function getMobileNavItems(allowedTabs: readonly string[] = []): { id: string; label: string; icon: LucideIcon; showsPendingCount?: boolean; matches: (tab: string) => boolean }[] {
-  // Store work's operations are a menu of their own; on a phone the pages they open are in the bar already
-  const main = getNavSections(allowedTabs).flatMap((section) => section.items.filter((item) => !item.children).map((item) => ({
+  const main = getNavSections(allowedTabs).flatMap((section) => section.items.map((item) => ({
     id: item.id, label: item.label, icon: item.icon, showsPendingCount: item.showsPendingCount,
-    matches: (tab: string) => tab === item.id,
+    matches: (tab: string) => tab === item.id || (item.activeOn?.includes(tab) ?? false),
   })));
   const firstSettings = getSettingsGroups(allowedTabs)[0]?.items[0];
   return firstSettings ? [...main, { id: firstSettings.id, label: 'Settings', icon: SETTINGS_NAV.icon,

@@ -204,7 +204,7 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   // One register for every asset: those who record store work act on it, approvers follow it read-only
   if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p)) || permissions.includes('approvals.read')) {
     tabs.add('assets');
-    // Who holds what, by person: the same records as the register, read from the person's side
+    // Choosing the person an issue, transfer or return is for: the register's records, from the person's side (not in the menu)
     tabs.add('people');
   }
   // The store's operations (receive, issue, transfer, return, dispose) in one place, for those who record them

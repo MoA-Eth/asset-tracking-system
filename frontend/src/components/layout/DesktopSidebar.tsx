@@ -145,7 +145,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
   const renderItem = (item: NavItem) => {
     if (item.children && item.children.length > 0 && !collapsed) return renderGroup(item);
-    const isActive = activeTab === item.id;
+    const isActive = activeTab === item.id || (item.activeOn?.includes(activeTab) ?? false);
     const Icon = item.icon;
     const showCount = item.showsPendingCount && pendingApprovalsCount > 0;
 
@@ -188,7 +188,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
   // Store work: the page itself, and under it each operation, which opens the page it starts on
   const renderGroup = (item: NavItem) => {
-    const isActive = activeTab === item.id;
+    const isActive = activeTab === item.id || (item.activeOn?.includes(activeTab) ?? false);
     const Icon = item.icon;
     return (
       <div key={item.id}>

@@ -52,7 +52,7 @@ interface PeoplePageProps {
   onNavigate: (tab: string) => void;
 }
 
-export const PeoplePage: React.FC<PeoplePageProps> = () => {
+export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const { user } = useAuth();
   const can = (permission: string) => user?.role === UserRole.SUPER_ADMIN || (user?.permissions?.includes(permission) ?? false);
   const canIssue = can('stock-out.write');
@@ -212,7 +212,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = () => {
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
           <button type="button" onClick={backToList} className="inline-flex items-center gap-1 font-medium text-moa-green hover:underline cursor-pointer">
             <ArrowLeft className="h-3.5 w-3.5" />
-            People
+            {pick ? 'Choose another person' : 'People'}
           </button>
           <span className="text-slate-400">/</span>
           <span className="text-slate-600">{person.fullNameEn}</span>
@@ -413,7 +413,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = () => {
             <p className="text-sm font-bold text-emerald-900">{PICK_TEXT[pick].title}</p>
             <p className="text-xs text-emerald-800">{PICK_TEXT[pick].hint}</p>
           </div>
-          <button type="button" onClick={() => setPick(null)} className={btn.secondary}>
+          <button type="button" onClick={() => onNavigate('store-work')} className={btn.secondary}>
             Cancel
           </button>
         </div>

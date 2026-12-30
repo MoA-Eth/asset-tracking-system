@@ -210,9 +210,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         };
       case 'people':
         return {
-          title: 'People',
+          title: 'Choose a person',
           am: '',
-          subtitle: 'Who holds what: issue to a person, or transfer or return what they hold',
+          subtitle: 'Who receives the items, or who holds what is moving or coming back',
           icon: Users,
           iconColor: 'text-emerald-700',
         };
