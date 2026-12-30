@@ -172,7 +172,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   return (
     <aside
       className={`no-print hidden lg:flex flex-col border-r border-black/20 text-white shadow-xl transition-all duration-300 select-none z-30 shrink-0 h-full overflow-hidden relative bg-cover bg-no-repeat bg-bottom ${
-        collapsed ? 'w-14' : 'w-56'
+        collapsed ? 'w-14' : 'w-64'
       }`}
       style={{
         backgroundImage: `url(${sidebarBgUrl})`,
