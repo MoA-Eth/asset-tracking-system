@@ -81,3 +81,27 @@ describe('Side menu: remembered Settings group', () => {
     window.localStorage.clear();
   });
 });
+
+describe('Side menu: Store work', () => {
+  const renderOn = (activeTab: string) => {
+    auth.user = { ...auth.user, allowedTabs: ['store-work', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
+    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={false} onToggleCollapse={vi.fn()} />);
+  };
+
+  it('lists its operations while you are in Store work, or choosing a person for one', () => {
+    const { unmount } = renderOn('store-work');
+    expect(screen.getByRole('button', { name: /Issue/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Receive/ })).toBeInTheDocument();
+    // Only the operations this account may record
+    expect(screen.queryByRole('button', { name: /Transfer/ })).toBeNull();
+    unmount();
+    renderOn('people');
+    expect(screen.getByRole('button', { name: /Issue/ })).toBeInTheDocument();
+  });
+
+  it('keeps them folded elsewhere, so the menu stays short', () => {
+    renderOn('assets');
+    expect(screen.getByRole('button', { name: /Store work/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Issue/ })).toBeNull();
+  });
+});

@@ -20,7 +20,7 @@ import { btn, table } from '../components/ui/theme';
 import { formatETBTotal } from '../utils/eth-date';
 import { valueOf } from '../utils/item-cost';
 import { firstOpenRequest, holdingsByEmployee, issuableItems, openRequestsByItem, Holdings } from '../utils/store-data';
-import { onStoreAction, StoreOp, takeStoreAction } from '../utils/store-action';
+import { onStoreAction, StoreOp, takePerson, takeStoreAction } from '../utils/store-action';
 
 /**
  * Who holds what, read from the person's side. Issue, transfer and return start here: pick the person, then what
@@ -57,6 +57,8 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const can = (permission: string) => user?.role === UserRole.SUPER_ADMIN || (user?.permissions?.includes(permission) ?? false);
   const canIssue = can('stock-out.write');
   const canTransfer = can('transfers.write');
+  // A Manager reads this as a report: no requests to see, so none are shown as waiting
+  const readsRequests = can('approvals.read');
 
   const [items, setItems] = useState<ItemWithRelations[]>([]);
   const [approvals, setApprovals] = useState<TransactionApproval[]>([]);
@@ -82,7 +84,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     try {
       const [itemsRes, approvalsRes, empsRes, deptsRes, locsRes] = await Promise.all([
         api.getItems(),
-        api.getApprovals(),
+        readsRequests ? api.getApprovals() : Promise.resolve([] as TransactionApproval[]),
         // People who left can still hold items: they are the ones to collect from
         api.getEmployees(undefined, { includeInactive: true }),
         api.getDepartments(),
@@ -98,11 +100,17 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [readsRequests]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // Found by the search on Store work: open them straight away
+  useEffect(() => {
+    const id = takePerson();
+    if (id) setPersonId(id);
+  }, []);
 
   // Issue, Transfer or Return chosen in the side menu or on Store work: choose the person first
   useEffect(() => {
@@ -212,7 +220,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
           <button type="button" onClick={backToList} className="inline-flex items-center gap-1 font-medium text-moa-green hover:underline cursor-pointer">
             <ArrowLeft className="h-3.5 w-3.5" />
-            {pick ? 'Choose another person' : 'People'}
+            {pick ? 'Choose another person' : 'Who holds what'}
           </button>
           <span className="text-slate-400">/</span>
           <span className="text-slate-600">{person.fullNameEn}</span>
@@ -421,9 +429,9 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         <header>
           <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
             <Users className="h-5 w-5 text-moa-green" />
-            People
+            Who holds what
           </h1>
-          <p className="text-[13px] text-ink-muted">Everyone who holds ministry assets. Open a person to issue to them, or to transfer or return what they hold.</p>
+          <p className="text-[13px] text-ink-muted">Items and value held by each person, including people who left without returning items.</p>
         </header>
       )}
 

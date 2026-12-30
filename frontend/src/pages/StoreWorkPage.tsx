@@ -1,10 +1,19 @@
-import React from 'react';
-import { ArrowRight, ArrowRightLeft, ClipboardList, LucideIcon, PackageMinus, PackagePlus, Trash2, Undo2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowRightLeft, ClipboardList, LucideIcon, PackageMinus, PackagePlus, Search, Trash2, Undo2 } from 'lucide-react';
+import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { UserRole } from '../types/asset-management';
-import { STORE_OPS, StoreOp, opTabId } from '../utils/store-action';
+import { useRealtimeSync } from '../utils/realtime-sync';
+import { ApprovalStatus, Employee, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
+import { approvalRows, needsChiefDirector } from '../components/assets/slip-groups';
+import { recipientOf, requestLabel, shortDate } from '../components/assets/asset-state';
+import { presetAssetsView } from '../utils/assets-view';
+import { holdingsByEmployee } from '../utils/store-data';
+import { STORE_OPS, StoreOp, opTabId, requestPerson } from '../utils/store-action';
 
-/** The store's operations in one place: each opens the page it starts on, asked to begin it */
+/**
+ * The store's operations in one place, with what needs the encoder's attention: requests sent back to them, and those
+ * still waiting for approval. Each operation opens the page it starts on, asked to begin it.
+ */
 
 const ICONS: Record<StoreOp, LucideIcon> = {
   receive: PackagePlus,
@@ -14,22 +23,171 @@ const ICONS: Record<StoreOp, LucideIcon> = {
   dispose: Trash2,
 };
 
+const FORM_TAG: Record<string, string> = { STOCK_IN: 'M19', STOCK_OUT: 'M22', TRANSFER: 'M21', RETURN: 'M21' };
+
+type Row = { lead: TransactionApproval; members: TransactionApproval[]; total: number };
+
+const whatOf = (r: Row) => (r.members.length > 1 ? `${r.members.length} items` : r.lead.itemName);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const nounOf = (a: TransactionApproval) => requestLabel(a.transactionType, a.requestDetails).noun;
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
 interface StoreWorkPageProps {
   onNavigate: (tab: string) => void;
 }
 
 export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
   const { user } = useAuth();
-  const ops = STORE_OPS.filter((o) => user?.role === UserRole.SUPER_ADMIN || user?.permissions?.includes(o.permission));
+  const can = (permission: string) => user?.role === UserRole.SUPER_ADMIN || (user?.permissions?.includes(permission) ?? false);
+  const ops = STORE_OPS.filter((o) => can(o.permission));
+  const readsRequests = can('approvals.read');
+
+  const [approvals, setApprovals] = useState<TransactionApproval[]>([]);
+  const [items, setItems] = useState<ItemWithRelations[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      const [a, i, e] = await Promise.all([
+        readsRequests ? api.getApprovals() : Promise.resolve([]),
+        api.getItems(),
+        api.getEmployees(undefined, { includeInactive: true }),
+      ]);
+      setApprovals(Array.isArray(a) ? a : []);
+      setItems(Array.isArray(i) ? i : []);
+      setEmployees(Array.isArray(e) ? e : []);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [readsRequests]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useRealtimeSync(load);
+
+  const me = user?.id;
+  const lists = useMemo(() => {
+    const mine = approvals.filter((a) => a.requestedById === me);
+    // Sent back by an approver (one the requester cancelled is not waiting on them)
+    const sentBack = approvalRows(mine.filter((a) => a.status === ApprovalStatus.REJECTED && a.returnedById && a.returnedById !== me));
+    const waiting = approvalRows(mine.filter((a) => a.status === ApprovalStatus.PENDING));
+    const recent = approvalRows(approvals.filter((a) => a.status === ApprovalStatus.APPROVED && a.reviewedAtGc))
+      .sort((x, y) => String(y.lead.reviewedAtGc).localeCompare(String(x.lead.reviewedAtGc)))
+      .slice(0, 6);
+    return { sentBack, waiting, recent };
+  }, [approvals, me]);
+
+  const holdings = useMemo(() => holdingsByEmployee(items), [items]);
+  const found = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const people = employees
+      .filter((e) => `${e.fullNameEn} ${e.payrollId}`.toLowerCase().includes(q))
+      .slice(0, 4)
+      .map((e) => {
+        const held = holdings.get(e.id)?.items.length ?? 0;
+        return {
+          key: `p-${e.id}`,
+          mark: initialsOf(e.fullNameEn),
+          name: e.fullNameEn,
+          note: `${e.payrollId}${held ? ` · holds ${held}` : ''}${e.isActive === false ? ' · no longer active' : ''}`,
+          open: () => {
+            requestPerson(e.id);
+            onNavigate('people');
+          },
+        };
+      });
+    const nameOf = new Map(employees.map((e) => [e.id, e.fullNameEn]));
+    const assets = items
+      .filter((i) => `${i.itemCode} ${i.name} ${i.serialNumber ?? ''}`.toLowerCase().includes(q))
+      .slice(0, 6 - people.length)
+      .map((i) => {
+        const holder = i.currentCustodianId ? nameOf.get(i.currentCustodianId) : undefined;
+        return {
+          key: `a-${i.id}`,
+          mark: '#',
+          name: i.name,
+          note: `${i.itemCode}${holder ? ` · with ${holder}` : ''}`,
+          open: () => {
+            presetAssetsView(me, { search: i.itemCode });
+            onNavigate('assets');
+          },
+        };
+      });
+    return [...people, ...assets];
+  }, [query, employees, items, holdings, me, onNavigate]);
+
+  const toSentBack = () => {
+    presetAssetsView(me, { filter: 'REJECTED' });
+    onNavigate('assets');
+  };
+  const withWhom = (r: Row) =>
+    (r.lead.currentStage ?? 1) === 1 ? 'Team Leader' : needsChiefDirector(r.total) || r.lead.requiredRole === 'CHIEF_DIRECTOR' ? 'Chief Director' : 'Department Head';
 
   return (
-    <div className="space-y-3 animate-fadeIn">
-      <header>
-        <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
-          <ClipboardList className="h-5 w-5 text-moa-green" />
-          Store work
-        </h1>
-        <p className="text-[13px] text-ink-muted">What are you recording? Each one opens where it starts, and keeps the same records and vouchers as before.</p>
+    <div className="space-y-4 animate-fadeIn">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+            <ClipboardList className="h-5 w-5 text-moa-green" />
+            Store work
+          </h1>
+          <p className="text-[13px] text-ink-muted">Pick what happened. Issue, transfer and return start from the person.</p>
+        </div>
+        <div className="relative w-full sm:w-[340px]">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            Find a person or asset
+            <span className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && found.length === 1) found[0].open();
+                  if (e.key === 'Escape') setQuery('');
+                }}
+                placeholder="Name, employee ID or asset code…"
+                aria-controls="store-work-found"
+                className="h-10 w-full rounded-[3px] border border-field bg-white pl-8 pr-3 text-[13px] font-normal text-ink hover:border-field-hover focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
+              />
+            </span>
+          </label>
+          {query.trim().length >= 2 && (
+            <ul
+              id="store-work-found"
+              aria-label="Found"
+              className="absolute z-20 left-0 right-0 top-full mt-1 overflow-hidden rounded-[6px] border border-line bg-white shadow-lg"
+            >
+              {found.length === 0 && <li className="px-3 py-3 text-[13px] text-ink-muted">{loading ? 'Loading…' : 'Nobody and nothing matches.'}</li>}
+              {found.map((f) => (
+                <li key={f.key}>
+                  <button type="button" onClick={f.open} className="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-emerald-50/60 cursor-pointer">
+                    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-bold text-moa-green-deep">
+                      {f.mark}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-semibold text-ink">{f.name}</span>
+                      <span className="block truncate text-xs text-ink-muted">{f.note}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </header>
 
       {ops.length === 0 ? (
@@ -37,7 +195,7 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
           This account doesn't record store work.
         </p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {ops.map((o) => {
             const Icon = ICONS[o.op];
             return (
@@ -62,6 +220,92 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
               </button>
             );
           })}
+        </div>
+      )}
+
+      {readsRequests && (
+        <div className="grid gap-3 lg:grid-cols-2">
+          <section className="rounded-[10px] border border-line-soft bg-white p-4">
+            <h2 className="text-[15px] font-bold text-ink">Needs your action</h2>
+            {loading ? (
+              <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+            ) : failed ? (
+              <p className="py-4 text-[13px] text-red-700">Your requests could not be loaded.</p>
+            ) : lists.sentBack.length === 0 ? (
+              <p className="py-4 text-[13px] text-ink-muted">Nothing was sent back to you.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line-soft">
+                {lists.sentBack.map((r) => (
+                  <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="min-w-0 text-[13px]">
+                      <strong className="block truncate font-semibold text-ink">
+                        {capital(nounOf(r.lead))} sent back · {whatOf(r)}
+                      </strong>
+                      <span className="block truncate text-xs text-ink-muted">
+                        {r.lead.returnRemarks ? `Reason: ${r.lead.returnRemarks}` : 'Correct it and send it again, or cancel it'}
+                        {r.lead.returnedBy?.fullNameEn ? ` · by ${r.lead.returnedBy.fullNameEn}` : ''}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={toSentBack}
+                      className="inline-flex h-9 shrink-0 items-center rounded-[3px] bg-moa-green px-3.5 text-[13px] font-semibold text-white hover:bg-moa-green-deep cursor-pointer"
+                    >
+                      Correct it
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <h2 className="mt-4 text-[15px] font-bold text-ink">Sent, waiting for others</h2>
+            {loading ? null : lists.waiting.length === 0 ? (
+              <p className="py-4 text-[13px] text-ink-muted">Nothing you sent is waiting.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line-soft">
+                {lists.waiting.map((r) => (
+                  <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
+                    <span className="min-w-0">
+                      <strong className="block truncate font-semibold text-ink">
+                        {capital(nounOf(r.lead))}
+                        {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''} · {whatOf(r)}
+                      </strong>
+                      <span className="block text-xs text-ink-muted">With the {withWhom(r)}</span>
+                    </span>
+                    <span className="shrink-0 text-xs font-semibold text-ink-muted">Step {(r.lead.currentStage ?? 1) === 1 ? 1 : 2} of 2</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="rounded-[10px] border border-line-soft bg-white p-4">
+            <h2 className="text-[15px] font-bold text-ink">Recently approved</h2>
+            {loading ? (
+              <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+            ) : lists.recent.length === 0 ? (
+              <p className="py-4 text-[13px] text-ink-muted">Nothing approved yet.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line-soft">
+                {lists.recent.map((r) => (
+                  <li key={r.lead.id} className="flex gap-3 py-2.5 text-[13px]">
+                    <span className="w-9 shrink-0 pt-px text-[11px] font-bold text-ink-muted">{FORM_TAG[r.lead.transactionType] ?? '—'}</span>
+                    <span className="min-w-0">
+                      <span className="block text-ink">
+                        {capital(nounOf(r.lead))}: {whatOf(r)}
+                        {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''}
+                      </span>
+                      <span className="block text-xs text-ink-muted">
+                        {shortDate(r.lead.reviewedAtGc)}
+                        {/* A receipt saved before its voucher number was known has a placeholder, not a number */}
+                        {r.lead.ifmisSlipNumber && !/^PENDING-/i.test(r.lead.ifmisSlipNumber) ? ` · No. ${r.lead.ifmisSlipNumber}` : ''}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
     </div>

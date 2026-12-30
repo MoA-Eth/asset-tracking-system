@@ -315,7 +315,7 @@ const AuthenticatedPortal: React.FC = () => {
               <AuditLogsPage />
             )}
             {activeTab === 'reports' && (
-              <ReportsPage />
+              <ReportsPage onNavigate={handleTabChange} />
             )}
             {activeTab === 'settings-profile' && (
               <ProfilePage />

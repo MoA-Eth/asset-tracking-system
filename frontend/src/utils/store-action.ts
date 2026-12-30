@@ -46,3 +46,17 @@ export function onStoreAction(listener: (op: StoreOp) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+let pendingPerson: string | null = null;
+
+/** Opens a person's page on the next visit to it (a search on Store work found them) */
+export function requestPerson(employeeId: string): void {
+  pendingPerson = employeeId;
+}
+
+/** The person asked for, once: taking it clears it */
+export function takePerson(): string | null {
+  const id = pendingPerson;
+  pendingPerson = null;
+  return id;
+}

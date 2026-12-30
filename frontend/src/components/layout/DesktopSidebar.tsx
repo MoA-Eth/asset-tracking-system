@@ -110,23 +110,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   }, [showUserMenu]);
 
   const sections = getNavSections(user?.allowedTabs, user?.role === UserRole.SUPER_ADMIN ? undefined : user?.permissions ?? []);
-  // Store work's operations stay listed unless they were folded away
-  const [opsOpen, setOpsOpenState] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('moa_store_work_open') !== '0';
-    } catch {
-      return true;
-    }
-  });
-  const toggleOps = () =>
-    setOpsOpenState((open) => {
-      try {
-        localStorage.setItem('moa_store_work_open', open ? '0' : '1');
-      } catch {
-        // The choice just isn't remembered
-      }
-      return !open;
-    });
   const settingsGroups = getSettingsGroups(user?.allowedTabs);
 
   const itemClass = (isActive: boolean) =>
@@ -192,28 +175,20 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     const Icon = item.icon;
     return (
       <div key={item.id}>
-        <div className="relative flex items-center">
-          <button
-            onClick={() => setActiveTab(item.id)}
-            className={`${itemClass(isActive)} pr-10`}
-            title={item.hint}
-            aria-current={isActive ? 'page' : undefined}
-          >
-            {isActive && <ActiveBar collapsed={false} />}
-            <Icon className={iconClass(isActive)} />
-            <span className="flex-1 text-left truncate">{item.label}</span>
-          </button>
-          <button
-            type="button"
-            onClick={toggleOps}
-            aria-expanded={opsOpen}
-            aria-label={opsOpen ? `Fold ${item.label}` : `Show ${item.label}`}
-            className="absolute right-1 flex h-8 w-8 items-center justify-center rounded-[3px] text-emerald-50/70 hover:bg-white/[0.08] hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60"
-          >
-            <ChevronRight className={`w-4 h-4 transition-transform ${opsOpen ? 'rotate-90' : ''}`} />
-          </button>
-        </div>
-        {opsOpen && (
+        <button
+          onClick={() => setActiveTab(item.id)}
+          className={itemClass(isActive)}
+          title={item.hint}
+          aria-current={activeTab === item.id ? 'page' : undefined}
+          aria-expanded={isActive}
+        >
+          {isActive && <ActiveBar collapsed={false} />}
+          <Icon className={iconClass(isActive)} />
+          <span className="flex-1 text-left truncate">{item.label}</span>
+          <ChevronRight className={`w-4 h-4 shrink-0 text-emerald-50/70 transition-transform ${isActive ? 'rotate-90' : ''}`} />
+        </button>
+        {/* The operations open while you are in Store work, so the menu stays short elsewhere */}
+        {isActive && (
           <div className="mt-0.5 ml-4 pl-2.5 border-l border-white/[0.08] space-y-0.5 pb-1">
             {item.children!.map((sub) => {
               const SubIcon = sub.icon;

@@ -85,7 +85,7 @@ export const ROLE_POLICY: Record<UserRole, {
     name: 'Manager', description: 'Monitors the asset portfolio through the executive dashboard and reports.',
     approvalResponsibility: 'No approval authority',
     permissions: [...readPermissions, 'dashboard.read', 'reports.read'],
-    allowedTabs: ['dashboard', 'reports'], landingTab: 'dashboard',
+    allowedTabs: ['dashboard', 'reports', 'people'], landingTab: 'dashboard',
   },
   EMPLOYEE: {
     name: 'Employee', description: 'Signs in to see the assets assigned to them. Sees nothing about anyone else.',
@@ -213,7 +213,11 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   if (permissions.includes('approvals.endorse') || permissions.includes('approvals.authorize')) {
     tabs.add('approvals');
   }
-  if (permissions.includes('reports.read')) tabs.add('reports');
+  if (permissions.includes('reports.read')) {
+    tabs.add('reports');
+    // Who holds what: a report of the register by person, read-only for those who don't record store work
+    if (permissions.includes('inventory.read')) tabs.add('people');
+  }
   if (permissions.includes('audit.read')) tabs.add('audit');
   if (permissions.includes('roles.assign')) {
     tabs.add('settings-users');

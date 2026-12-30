@@ -280,7 +280,9 @@ describe('RBAC Permission Matrix Enforcement', () => {
       // Approvers follow the register read-only: they see who holds what, but record no store work
       expect(tabsOf(UserRole.TEAM_LEADER)).toContain('people');
       expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('store-work');
-      expect(tabsOf(UserRole.MANAGER)).not.toContain('people');
+      // Managers read it as a report (Who holds what), from Reports
+      expect(tabsOf(UserRole.MANAGER)).toContain('people');
+      expect(tabsOf(UserRole.MANAGER)).not.toContain('store-work');
       expect(tabsOf(UserRole.EMPLOYEE)).toEqual(['my-assets']);
     });
 
@@ -325,8 +327,8 @@ describe('RBAC Permission Matrix Enforcement', () => {
       expect(hasPermission(UserRole.TEAM_LEADER, 'references.manage')).toBe(false);
     });
 
-    it('Managers keep the dashboard and reports only', () => {
-      expect(tabsOf(UserRole.MANAGER).sort()).toEqual(['dashboard', 'reports']);
+    it('Managers keep the dashboard and reports, with Who holds what among the reports', () => {
+      expect(tabsOf(UserRole.MANAGER).sort()).toEqual(['dashboard', 'people', 'reports']);
     });
   });
 });

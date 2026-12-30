@@ -109,3 +109,22 @@ describe('People', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 });
+
+describe('Who holds what, as a report', () => {
+  it('opens the person found by the search on Store work', async () => {
+    const { requestPerson } = await import('../utils/store-action');
+    requestPerson('A');
+    render(<PeoplePage onNavigate={vi.fn()} />);
+    expect(await screen.findByText('What Abebe holds now')).toBeInTheDocument();
+  });
+
+  it("is read-only for a Manager, who can't read the requests", async () => {
+    permissions = ['reports.read', 'inventory.read'];
+    const user = userEvent.setup();
+    render(<PeoplePage onNavigate={vi.fn()} />);
+    expect(await screen.findByRole('heading', { name: 'Who holds what' })).toBeInTheDocument();
+    expect(api.getApprovals).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Open Abebe Kebede/ }));
+    expect(screen.queryByRole('button', { name: /Issue to|Transfer|Return/ })).toBeNull();
+  });
+});

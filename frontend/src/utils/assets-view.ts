@@ -6,7 +6,7 @@ export const assetsViewKey = (userId?: string) => `moa_assets_view_${userId || '
 
 export interface AssetsPreset {
   /** The status shown: everything, in store, or assigned (issued) */
-  filter?: 'ALL' | 'IN_STORE' | 'ISSUED';
+  filter?: 'ALL' | 'IN_STORE' | 'ISSUED' | 'PENDING' | 'REJECTED';
   category?: string;
   /** The directorate holding them */
   department?: string;
