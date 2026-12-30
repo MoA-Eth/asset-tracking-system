@@ -931,7 +931,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 placeholder="Search by item code, IFMIS code, PO #..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-1.5 bg-white border border-field hover:border-field-hover rounded-md text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
+                className="w-full pl-9 pr-4 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
               />
             </div>
             <FilterPopover

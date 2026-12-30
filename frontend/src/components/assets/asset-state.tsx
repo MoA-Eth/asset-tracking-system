@@ -9,10 +9,10 @@ export const ITEM_TYPE_OPTIONS: { value: ItemType; label: string; amharic: strin
   { value: ItemType.CONSUMABLE, label: 'Consumable item', amharic: 'አላቂ ዕቃ' },
 ];
 
-/** "Fixed asset (ቋሚ ዕቃ)" for a type; items from before types existed are fixed assets */
+/** "Fixed asset" for a type; items from before types existed are fixed assets */
 export const itemTypeLabel = (type?: ItemType | string | null): string => {
   const option = ITEM_TYPE_OPTIONS.find((o) => o.value === type) ?? ITEM_TYPE_OPTIONS[0];
-  return `${option.label} (${option.amharic})`;
+  return option.label;
 };
 
 /** Small tag beside an asset's name saying whether it is a fixed asset or a consumable item */

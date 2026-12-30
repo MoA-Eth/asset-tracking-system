@@ -595,7 +595,6 @@ export const ReportsPage: React.FC = () => {
       title: 'All Assets',
       tag: 'General Ledger',
       fullName: 'Asset Register',
-      nameAm: 'የንብረት መዝገብ',
       count: tabCounts.all,
     },
     {
@@ -603,7 +602,6 @@ export const ReportsPage: React.FC = () => {
       title: 'Received',
       tag: 'Model 19',
       fullName: 'Receipts (Model 19)',
-      nameAm: 'ሞዴል 19 ገቢ',
       count: tabCounts.registered,
     },
     {
@@ -611,7 +609,6 @@ export const ReportsPage: React.FC = () => {
       title: 'In Store',
       tag: 'Stock Balance',
       fullName: 'Store Inventory',
-      nameAm: 'ስቶር ክምችት',
       count: tabCounts.available,
     },
     {
@@ -619,7 +616,6 @@ export const ReportsPage: React.FC = () => {
       title: 'In Custody',
       tag: 'Model 22',
       fullName: 'Staff Custody (Model 22)',
-      nameAm: 'ሞዴል 22 ወጪ',
       count: tabCounts.issued,
     },
     {
@@ -627,7 +623,6 @@ export const ReportsPage: React.FC = () => {
       title: 'Transferred & Returned',
       tag: 'Model 21',
       fullName: 'Transfers (Model 21)',
-      nameAm: 'ሞዴል 21 ዝውውር',
       count: tabCounts.transferred,
     },
   ], [tabCounts]);
@@ -758,9 +753,6 @@ export const ReportsPage: React.FC = () => {
                 <div className={`text-[13px] leading-tight ${isSelected ? 'font-bold text-slate-950' : 'font-semibold text-slate-700'}`}>
                   {report.title}
                 </div>
-                <div className="text-[11px] text-slate-400 font-medium mt-0.5">
-                  {report.nameAm}
-                </div>
               </button>
             );
           })}
@@ -777,7 +769,6 @@ export const ReportsPage: React.FC = () => {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-sm font-bold text-slate-900 truncate">{activeReportDef.fullName}</h2>
-                  <span className="text-[11px] text-slate-500 font-medium hidden md:inline truncate">({activeReportDef.nameAm})</span>
                 </div>
               </div>
             </div>

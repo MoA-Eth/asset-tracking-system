@@ -344,7 +344,7 @@ export const Model19ImportModal: React.FC<{
                       conflicts.filter((c) => c.matchType === 'AVAILABLE').forEach((c) => next.set(c.row, 'DISCARD'));
                       setDecisions(next);
                     }}
-                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition"
+                    className="rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition"
                   >
                     Discard All ({availableCount}) (Don't import)
                   </button>
@@ -355,7 +355,7 @@ export const Model19ImportModal: React.FC<{
                       conflicts.filter((c) => c.matchType === 'AVAILABLE').forEach((c) => next.set(c.row, 'FORCE_NEW'));
                       setDecisions(next);
                     }}
-                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition"
+                    className="rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition"
                   >
                     Import All as New ({availableCount}) (Additional items)
                   </button>

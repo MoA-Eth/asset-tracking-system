@@ -202,7 +202,8 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        placeholder="Search items by name, code, PO #, serial or slip number…"
+        placeholder="Search items, codes, PO, serials…"
+        title="Search items by name, code, PO number, serial or slip number"
         className="h-9 w-full rounded-[3px] border border-slate-200 bg-slate-50 pl-9 pr-16 text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-focus-ring focus:bg-white focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] [&::-webkit-search-cancel-button]:hidden"
       />
       <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-slate-400">

@@ -356,7 +356,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
         />
         <Card label="Entered this week" value={plural(f.myThisWeek, 'request')} note="Receipts, issues, transfers and disposals" onClick={toAssets} action="Receive or issue" />
         <Card
-          label="Physical Counts (ቆጠራ)"
+          label="Physical Counts"
           value={
             <div className="flex flex-col">
               <div className="flex items-baseline gap-1.5">

@@ -260,7 +260,7 @@ export const SlipViewerModal: React.FC<SlipViewerModalProps> = ({ url, file, onC
                 href={state.objectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-[3px] text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Open in new tab

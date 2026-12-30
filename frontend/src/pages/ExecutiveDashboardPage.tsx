@@ -89,20 +89,20 @@ interface ExecutiveDashboardPageProps {
 // palette checker (light surface).
 
 /** Asset categories: fixed slot per category, never by position or rank. */
-const CATEGORY_STYLE: Record<string, { en: string; am: string; color: string }> = {
-  VEHICLE:          { en: 'Vehicles with accessories', am: 'ተሽከርካሪዎች', color: '#2a78d6' },
-  VEHICLE_PARTS:    { en: 'Vehicle parts & accessories', am: 'የተሽከርካሪ መለዋወጫዎች', color: '#0f6fa8' },
+const CATEGORY_STYLE: Record<string, { en: string; color: string }> = {
+  VEHICLE:          { en: 'Vehicles with accessories', color: '#2a78d6' },
+  VEHICLE_PARTS:    { en: 'Vehicle parts & accessories', color: '#0f6fa8' },
   // Not an item category: the dashboard shows motorcycles apart from the other vehicles
-  MOTORCYCLE:       { en: 'Motorcycles',      am: 'ሞተር ሳይክሎች',     color: '#0e9fb5' },
-  AGRI_MACHINERY:   { en: 'Agricultural machinery with accessories', am: 'የግብርና ማሽነሪዎች', color: '#eb6834' },
-  IT_EQUIPMENT:     { en: 'IT equipment',     am: 'የአይቲ መሣሪያዎች',  color: '#1baf7a' },
-  OFFICE_FURNITURE: { en: 'Office furniture', am: 'የቢሮ ዕቃዎች',      color: '#eda100' },
-  LAB_EQUIPMENT:    { en: 'Lab equipment',    am: 'የላቦራቶሪ ዕቃዎች',  color: '#e87ba4' },
-  FIELD_GEAR:       { en: 'Field gear',       am: 'የመስክ ቁሳቁሶች',    color: '#008300' },
-  TOOLS_EQUIPMENT:  { en: 'Tools & equipment', am: 'ቁሳቁሶችና መሣሪያዎች', color: '#b83280' },
-  OFFICE_SUPPLIES:  { en: 'Office supplies',  am: 'የጽሕፈት መሣሪያና የቢሮ አላቂ ዕቃዎች', color: '#7a5af5' },
-  FUEL_LUBRICANTS:  { en: 'Fuel & lubricants', am: 'ነዳጅና ቅባት',      color: '#a1672a' },
-  OTHER_SUPPLIES:   { en: 'Other supplies',   am: 'ሌሎች አላቂ ዕቃዎች',  color: '#5f6b7a' },
+  MOTORCYCLE:       { en: 'Motorcycles',      color: '#0e9fb5' },
+  AGRI_MACHINERY:   { en: 'Agricultural machinery with accessories', color: '#eb6834' },
+  IT_EQUIPMENT:     { en: 'IT equipment',     color: '#1baf7a' },
+  OFFICE_FURNITURE: { en: 'Office furniture', color: '#eda100' },
+  LAB_EQUIPMENT:    { en: 'Lab equipment',    color: '#e87ba4' },
+  FIELD_GEAR:       { en: 'Field gear',       color: '#008300' },
+  TOOLS_EQUIPMENT:  { en: 'Tools & equipment', color: '#b83280' },
+  OFFICE_SUPPLIES:  { en: 'Office supplies',  color: '#7a5af5' },
+  FUEL_LUBRICANTS:  { en: 'Fuel & lubricants', color: '#a1672a' },
+  OTHER_SUPPLIES:   { en: 'Other supplies',   color: '#5f6b7a' },
 };
 const CATEGORY_ORDER = Object.keys(CATEGORY_STYLE);
 
@@ -314,7 +314,6 @@ const Meter: React.FC<{ pct: number }> = ({ pct }) => (
 
 const StatTile: React.FC<{
   label: string;
-  labelAm?: string;
   action?: React.ReactNode;
   headline?: React.ReactNode;
   value?: React.ReactNode;
@@ -331,7 +330,7 @@ const StatTile: React.FC<{
   trendDirection?: 'up' | 'down' | 'neutral';
   className?: string;
   onClick?: () => void;
-}> = ({ label, labelAm, action, headline, value, subtext, tableData, meterPct, footer, icon: Icon, tone = 'slate', trendBadge, trendTitle, trendDirection = 'up', className = '', onClick }) => {
+}> = ({ label, action, headline, value, subtext, tableData, meterPct, footer, icon: Icon, tone = 'slate', trendBadge, trendTitle, trendDirection = 'up', className = '', onClick }) => {
   const t = TONES[tone];
   const displayHeadline = headline ?? value;
   const barFill =
@@ -352,12 +351,11 @@ const StatTile: React.FC<{
       onClick={onClick}
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className={`group relative overflow-hidden rounded-2xl flex flex-col justify-between border border-slate-200/80 bg-white p-4 sm:p-5 transition-all duration-300 motion-safe:hover:-translate-y-1 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(15,23,42,0.1),0_4px_10px_-2px_rgba(15,23,42,0.04)] ${
+      className={`group relative overflow-hidden rounded-2xl flex flex-col justify-between border border-line-soft bg-white p-4 sm:p-5 transition-colors ${
         onClick ? 'cursor-pointer hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring' : ''
       } ${className}`}
     >
       {/* Top Accent Gradient Line */}
-      <span className={`absolute inset-x-0 top-0 h-[3px] ${t.line}`} aria-hidden="true" />
 
       <div className="min-w-0">
         {/* Top: Icon + Title */}
@@ -378,11 +376,6 @@ const StatTile: React.FC<{
                 </span>
               )}
             </div>
-            {labelAm && (
-              <p className="text-[10.5px] text-slate-400 font-normal leading-tight truncate mt-0.5" title={labelAm}>
-                {labelAm}
-              </p>
-            )}
           </div>
         </div>
 
@@ -474,7 +467,6 @@ const DualMetricHeadline: React.FC<{
       <div className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-600 whitespace-nowrap">
         <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" aria-hidden="true" />
         <span>Fixed</span>
-        <span className="text-[10px] font-normal text-slate-400 shrink-0">ቋሚ</span>
       </div>
       <div className="mt-1 flex items-baseline gap-1 whitespace-nowrap">
         <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight tabular-nums">
@@ -489,7 +481,6 @@ const DualMetricHeadline: React.FC<{
       <div className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-600 whitespace-nowrap">
         <span className="h-2 w-2 rounded-full bg-violet-500 shrink-0" aria-hidden="true" />
         <span>Consumables</span>
-        <span className="text-[10px] font-normal text-slate-400 shrink-0">አላቂ</span>
       </div>
       <div className="mt-1 flex items-baseline gap-1 whitespace-nowrap">
         <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight tabular-nums">
@@ -513,8 +504,7 @@ const BreakdownSubtext: React.FC<{
       <span className="inline-flex items-center gap-1.5 min-w-0">
         <span className="h-1.5 w-1.5 rounded-full bg-sky-500 shrink-0" />
         <span className="truncate">
-          <span className="font-medium text-slate-700">Fixed assets</span>{' '}
-          <span className="text-[10px] text-slate-400 font-normal">ቋሚ ንብረቶች</span>
+          <span className="font-medium text-slate-700">Fixed assets</span>
         </span>
       </span>
       <span className="tabular-nums ml-2 shrink-0 inline-flex items-baseline gap-1">
@@ -526,8 +516,7 @@ const BreakdownSubtext: React.FC<{
       <span className="inline-flex items-center gap-1.5 min-w-0">
         <span className="h-1.5 w-1.5 rounded-full bg-violet-400 shrink-0" />
         <span className="truncate">
-          <span className="font-medium text-slate-700">Consumables</span>{' '}
-          <span className="text-[10px] text-slate-400 font-normal">አላቂ ዕቃዎች</span>
+          <span className="font-medium text-slate-700">Consumables</span>
         </span>
       </span>
       <span className="tabular-nums ml-2 shrink-0 inline-flex items-baseline gap-1">
@@ -551,14 +540,13 @@ const TypeColumns: React.FC<{
 }> = ({ fixed, consumables }) => (
   <div className="grid grid-cols-2 divide-x divide-slate-100 pt-0.5">
     {([
-      ['Fixed assets', 'ቋሚ ንብረቶች', TYPE_COLORS.fixed, fixed],
-      ['Consumables', 'አላቂ ዕቃዎች', TYPE_COLORS.consumables, consumables],
-    ] as const).map(([name, nameAm, color, col], i) => (
+      ['Fixed assets', TYPE_COLORS.fixed, fixed],
+      ['Consumables', TYPE_COLORS.consumables, consumables],
+    ] as const).map(([name, color, col], i) => (
       <div key={name} className={`min-w-0 ${i === 0 ? 'pr-3' : 'pl-3'}`} title={col.title}>
         <p className="flex items-center gap-1.5 text-[11px] text-slate-600">
           <span className={`h-2 w-2 shrink-0 rounded-sm ${color}`} aria-hidden />
           <span className="truncate">{name}</span>
-          <span className="text-[10px] text-slate-400 font-normal shrink-0">({nameAm})</span>
         </p>
         <p className="mt-1 truncate text-base font-bold leading-tight tabular-nums text-slate-900">{col.value}</p>
         {col.detail && <p className="truncate text-[11px] tabular-nums text-slate-600">{col.detail}</p>}
@@ -582,21 +570,19 @@ const TypeRows: React.FC<{
       {[
         {
           name: 'Fixed assets',
-          nameAm: 'ቋሚ ንብረቶች',
           n: fixed,
           measure: fixed === 1 ? 'unit' : 'units',
           share: fixedOf ? `${Math.round((fixed / fixedOf) * 100)}% of all` : undefined,
           color: TYPE_COLORS.fixed,
-          title: 'Fixed assets (ቋሚ ንብረቶች): each physical asset counted once',
+          title: 'Fixed assets: each physical asset counted once',
         },
         {
           name: 'Consumables',
-          nameAm: 'አላቂ ዕቃዎች',
           n: consumables,
           measure: consumables === 1 ? 'item' : 'items',
           share: undefined,
           color: TYPE_COLORS.consumables,
-          title: 'Consumables (አላቂ ዕቃዎች): each different supply counted once, by IFMIS item code',
+          title: 'Consumables: each different supply counted once, by IFMIS item code',
         },
       ].map((r, i) => (
         <tr
@@ -608,7 +594,6 @@ const TypeRows: React.FC<{
             <span className="flex items-center gap-2 whitespace-nowrap">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.color} ring-2 ring-white shadow-xs`} aria-hidden />
               <span className="group-hover/row:text-slate-900 transition-colors">{r.name}</span>
-              <span className="text-[10px] font-normal text-slate-400">({r.nameAm})</span>
             </span>
             {r.share && (
               <span className="inline-flex items-center ml-4 mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200/60">
@@ -739,8 +724,8 @@ const recallFilters = (): DashboardFilters => {
   }
 };
 const ITEM_TYPE_OPTIONS = [
-  { value: 'FIXED', label: 'Fixed assets (ቋሚ ንብረቶች)' },
-  { value: 'CONSUMABLE', label: 'Consumables (አላቂ ዕቃዎች)' },
+  { value: 'FIXED', label: 'Fixed assets' },
+  { value: 'CONSUMABLE', label: 'Consumables' },
 ];
 
 export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
@@ -1203,7 +1188,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
   const headerContent = (
     <div className="flex items-center gap-2">
       {/* Live Indicator */}
-      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+      <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
         Live
       </span>
@@ -1213,7 +1198,8 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         type="button"
         onClick={() => fetchDashboard(request, true)}
         title="Refresh dashboard metrics"
-        className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 shadow-2xs transition cursor-pointer"
+        aria-label="Refresh dashboard"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[3px] border border-line bg-white text-slate-600 hover:border-moa-green hover:text-moa-green transition-colors cursor-pointer"
       >
         <RotateCw className={`h-4 w-4 ${refreshing ? 'animate-spin text-emerald-600' : ''}`} />
       </button>
@@ -1252,7 +1238,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
         <StatTile
           label="Total assets"
-          labelAm="ጠቅላላ ንብረቶች"
           icon={Boxes}
           tone="emerald"
           meterPct={100}
@@ -1267,9 +1252,8 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         />
         <StatTile
           label="Assets in Use"
-          labelAm="በአገልግሎት ላይ ያሉ ንብረቶች"
           icon={UserCheck}
-          tone="sky"
+          tone="emerald"
           meterPct={inUseShare}
           trendBadge={`${inUseShare.toFixed(1)}%`}
           trendTitle={`${inUseShare.toFixed(1)}% of ${shareSubject} currently in use`}
@@ -1282,9 +1266,8 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         />
         <StatTile
           label="Available assets"
-          labelAm="በመጋዘን ያሉ ንብረቶች"
           icon={Warehouse}
-          tone="violet"
+          tone="emerald"
           meterPct={availableShare}
           trendBadge={`${availableShare.toFixed(1)}%`}
           trendTitle={`${availableShare.toFixed(1)}% of ${shareSubject} currently in store`}
@@ -1297,9 +1280,8 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         />
         <StatTile
           label="Total valuation"
-          labelAm="ጠቅላላ የካፒታል ንብረት ዋጋ"
           icon={Wallet}
-          tone="amber"
+          tone="emerald"
           meterPct={100}
           trendBadge="100%"
           trendTitle="Total valuation of all assets in store and in use"
@@ -1317,7 +1299,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         {SHOW_CATEGORIES_CARD && (
         <StatTile
           label="Fixed asset categories"
-          labelAm="የንብረት ዓይነቶች"
           value={assetCategoryCount.toLocaleString()}
           footer="Categories with assets"
         />
@@ -1325,7 +1306,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         {SHOW_APPROVALS_CARD && (
         <StatTile
           label="Approvals in pipeline"
-          labelAm="ውሳኔ የሚጠብቁ ጥያቄዎች"
           action={
             pendingApprovals > 0 ? (
               <button
@@ -1377,7 +1357,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         {SHOW_IDLE_CARD && (
         <StatTile
           label={SHOW_VALUES ? 'Idle capital (>30 days)' : 'Idle in store (>30 days)'}
-          labelAm="ከ30 ቀን በላይ በመጋዘን የቆየ"
           action={
             stale.itemCount > 0 ? (
               <button
@@ -1397,8 +1376,8 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   primaryPct: Math.round((staleFixed / staleItems.length) * 100),
                   primaryColor: TYPE_COLORS.fixed,
                   secondaryColor: TYPE_COLORS.consumables,
-                  primaryLabel: 'Fixed assets (ቋሚ ንብረቶች)',
-                  secondaryLabel: 'Consumables (አላቂ ዕቃዎች)',
+                  primaryLabel: 'Fixed assets',
+                  secondaryLabel: 'Consumables',
                 }
               : undefined
           }
@@ -1435,7 +1414,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 shadow-sm">
           <h2 className="mb-3 flex items-baseline gap-2 text-sm font-bold text-slate-800">
             Needs attention
-            <span className="text-[10px] font-normal text-slate-400">ትኩረት የሚሹ</span>
           </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
           {pendingApprovals > 0 && (
@@ -1578,7 +1556,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         <Panel
           className="lg:col-span-6"
           title="Directorate allocation"
-          subtitle="የዳይሬክቶሬት ንብረት ድልድል"
           icon={BarChart3}
           tone="emerald"
           action={
@@ -1605,7 +1582,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                           {(() => {
                             const isUnassigned = !dept.departmentId || dept.nameEn?.toLowerCase().trim() === 'unassigned' || dept.nameAm?.toLowerCase().trim() === 'unassigned';
                             const deptName = isUnassigned ? 'Unallocated / In Store' : (dept.nameEn || dept.nameAm);
-                            const amharicSub = isUnassigned ? 'ያልተመደበ / በመጋዘን ያለ' : (dept.nameAm && dept.nameAm !== dept.nameEn ? dept.nameAm : null);
+                            
                             return (
                               <>
                                 {canOpenAssets && dept.departmentId && !isUnassigned ? (
@@ -1620,7 +1597,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                 ) : (
                                   <span className="block truncate font-semibold text-slate-800">{deptName}</span>
                                 )}
-                                {amharicSub && <span className="block text-[10px] text-slate-400">{amharicSub}</span>}
                               </>
                             );
                           })()}
@@ -1665,8 +1641,8 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         {/* Col 2: Fixed Asset Categories (25% width, perfectly aligns with Top Card 3) */}
         <Panel
           className="lg:col-span-3"
-          title="Fixed Asset Categories (In Store & In Use)"
-          subtitle="የቋሚ ንብረት ምድቦች (በመጋዘንና በስራ ላይ ያሉ)"
+          title="Asset categories"
+          subtitle="Fixed assets in store and in use"
           icon={PieChart}
           tone="emerald"
         >
@@ -1697,7 +1673,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         <Panel
           className="lg:col-span-3"
           title="Fleet Overview"
-          subtitle="የተሽከርካሪዎችና ማሽነሪዎች አጠቃላይ ሁኔታ"
           icon={Car}
           tone="emerald"
         >
@@ -1770,7 +1745,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         <Panel
           className="lg:col-span-6 flex flex-col justify-between"
           title="Recent Activity"
-          subtitle="የቅርብ ጊዜ እንቅስቃሴዎች"
           icon={Clock}
           tone="emerald"
           action={
@@ -1807,7 +1781,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         <Panel
           className="lg:col-span-6 flex flex-col justify-between"
           title="In store > 30 days"
-          subtitle="በመጋዘን ውስጥ ከ30 ቀናት በላይ የቆዩ"
           icon={Clock}
           tone="amber"
           action={
@@ -1849,7 +1822,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           title={`In store over ${stale.thresholdDays} days`}
           icon={Clock}
           tone="amber"
-          subtitle={`ከ${stale.thresholdDays} ቀን በላይ በመጋዘን የቆዩ ዕቃዎች · items should be distributed within a month of arriving`}
+          subtitle={`Items should be distributed within a month of arriving`}
         >
           {staleItems.length === 0 ? (
             <EmptyState>Nothing has been in store for more than {stale.thresholdDays} days.</EmptyState>
@@ -1905,7 +1878,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsStaleExpanded(!isStaleExpanded)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 shadow-2xs cursor-pointer transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-[3px] bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 shadow-2xs cursor-pointer transition"
                       aria-expanded={isStaleExpanded}
                     >
                       <span>{isStaleExpanded ? 'Hide details' : 'Show details'}</span>
@@ -1938,7 +1911,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                             </tr>
                           ) : (
                             staleByCategory.map((catGroup) => {
-                              const style = CATEGORY_STYLE[catGroup.category] || { en: catGroup.category, am: '', color: '#64748b' };
+                              const style = CATEGORY_STYLE[catGroup.category] || { en: catGroup.category, color: '#64748b' };
                               const overdue = Math.max(0, catGroup.maxDaysInStore - stale.thresholdDays);
                               const isExpanded = expandedCat === catGroup.category;
                               const itemsTooltip = catGroup.items
@@ -1953,7 +1926,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                         <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: style.color }} />
                                         <div>
                                           <div className="font-semibold text-xs text-slate-900">{style.en}</div>
-                                          {style.am && <div className="text-[10px] text-slate-400">{style.am}</div>}
                                         </div>
                                       </div>
                                     </td>
@@ -1988,7 +1960,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                       <button
                                         type="button"
                                         onClick={() => setExpandedCat(isExpanded ? null : catGroup.category)}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
                                         title={itemsTooltip}
                                       >
                                         <span>{isExpanded ? 'Hide items' : `${catGroup.itemsCount} items`}</span>
@@ -2069,7 +2041,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
       {/* ── Monthly Movement Chart: Fixed Assets Received & Issued (Full Width) ── */}
       <Panel
         title="Fixed Assets Received and Issued"
-        subtitle="የገቡና የወጡ ቋሚ ንብረቶች እንቅስቃሴ"
         icon={BarChart3}
         tone="emerald"
         action={
@@ -2148,7 +2119,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
       {SHOW_STORE_LOCATIONS && (
       <Panel
         title="Assets by store location"
-        subtitle="በማከማቻ ቦታ የተከፋፈለ የንብረት ክምችት · Regional and central warehouses"
         action={
           <div className="flex items-center gap-2">
             <CountPill>{activeLocations} active location{activeLocations !== 1 ? 's' : ''}</CountPill>

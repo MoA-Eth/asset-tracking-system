@@ -187,7 +187,7 @@ export const RecordPdfViewer: React.FC<{ itemId: string; onClose: () => void }> 
                 <button
                   type="button"
                   onClick={() => setSlipUrl(item.ifmisSlipAttachmentUrl!)}
-                  className="px-3 py-2 rounded-md text-xs font-semibold text-slate-700 border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 rounded-[3px] text-xs font-semibold text-slate-700 border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Paperclip className="w-3.5 h-3.5" />
                   Model 19 slip

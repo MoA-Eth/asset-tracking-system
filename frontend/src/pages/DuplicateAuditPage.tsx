@@ -496,7 +496,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
             type="button"
             onClick={() => void fetchData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin text-emerald-600' : ''} />
             <span>Re-scan</span>
@@ -571,7 +571,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, voucher, serial, or code…"
-              className="w-full h-8.5 pl-9 pr-3 rounded-lg border border-field hover:border-field-hover text-xs focus:border-focus-ring focus:outline-none placeholder:text-slate-400"
+              className="w-full h-8.5 pl-9 pr-3 rounded-[3px] border border-field hover:border-field-hover text-xs focus:border-focus-ring focus:outline-none placeholder:text-slate-400"
             />
           </div>
 
@@ -579,7 +579,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
           <select
             value={storeFilter}
             onChange={(e) => setStoreFilter(e.target.value)}
-            className="h-8.5 px-2.5 rounded-lg border border-field hover:border-field-hover text-xs text-slate-700 bg-white focus:border-focus-ring focus:outline-none"
+            className="h-8.5 px-2.5 rounded-[3px] border border-field hover:border-field-hover text-xs text-slate-700 bg-white focus:border-focus-ring focus:outline-none"
           >
             <option value="ALL">All Stores ({locations.length})</option>
             {locations.map((loc) => (
@@ -593,7 +593,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="h-8.5 px-2.5 rounded-lg border border-field hover:border-field-hover text-xs text-slate-700 bg-white focus:border-focus-ring focus:outline-none"
+            className="h-8.5 px-2.5 rounded-[3px] border border-field hover:border-field-hover text-xs text-slate-700 bg-white focus:border-focus-ring focus:outline-none"
           >
             <option value="ALL">All Conflict Types</option>
             <option value="SERIAL">Serial Number Matches</option>
@@ -609,7 +609,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
           <button
             type="button"
             onClick={toggleSelectAll}
-            className="h-8.5 px-3 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+            className="h-8.5 px-3 rounded-[3px] border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
           >
             {selectedConflictIds.size === filteredConflicts.length ? 'Deselect All' : 'Select All'}
           </button>
@@ -841,7 +841,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setConfirmConflict(null)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-[3px] border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 Cancel
               </button>

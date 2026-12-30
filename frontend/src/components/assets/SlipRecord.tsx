@@ -471,11 +471,11 @@ export const SlipRecord: React.FC<SlipRecordProps> = ({ rows, partly, onOpenItem
                 </button>
                 <ChevronRight className="h-3 w-3 text-slate-400 shrink-0" aria-hidden="true" />
                 <span className="font-bold text-slate-900">
-                  {isCount ? `ቆጠራ · Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
+                  {isCount ? `Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
                 </span>
               </nav>
               <h3 className="truncate text-base font-extrabold text-slate-900">
-                {isCount ? `ቆጠራ · Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
+                {isCount ? `Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
               </h3>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
                 <span>

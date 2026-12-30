@@ -94,15 +94,15 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
         title={accessibleLabel}
         onClick={() => setIsOpen((prev) => !prev)}
         className={`inline-flex items-center justify-center gap-1.5 ${
-          showText ? 'px-3.5 h-9 text-xs' : 'px-2.5 h-9'
-        } rounded-md border font-semibold transition cursor-pointer select-none shadow-2xs ${
+          showText ? 'px-2.5 sm:px-3.5 h-9 text-xs' : 'px-2.5 h-9'
+        } rounded-[3px] border font-semibold transition-colors cursor-pointer select-none ${
           hasActive || isOpen
-            ? 'border-emerald-700/60 bg-emerald-50/80 text-emerald-950 shadow-xs ring-1 ring-emerald-600/20'
-            : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900'
+            ? 'border-moa-green bg-emerald-50/80 text-emerald-950'
+            : 'border-line bg-white text-slate-800 hover:border-moa-green hover:text-moa-green'
         }`}
       >
         <ListFilter className={`w-3.5 h-3.5 shrink-0 transition-colors ${hasActive || isOpen ? 'text-emerald-800' : 'text-slate-700'}`} />
-        {showText && <span>{label}</span>}
+        {showText && <span className="hidden sm:inline">{label}</span>}
         {hasActive && (
           <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-moa-green px-1 text-[10px] font-bold text-white leading-none">
             {activeCount}

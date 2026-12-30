@@ -123,7 +123,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   const dateInfo = getTodayGcAndEc();
   const isManager = role === UserRole.MANAGER || role === UserRole.CHIEF_DIRECTOR;
-  const firstName = user?.fullNameEn?.split(' ')[0] || user?.fullNameEn || 'there';
+  // A shared or system account ("Super Administrator", "Data Encoder") has no first name to greet
+  const fullName = user?.fullNameEn?.trim() || '';
+  const isRoleName = /\b(admin|administrator|system|encoder|manager|officer|director|leader|user|test|demo)\b/i.test(fullName);
+  const firstName = !isRoleName && fullName ? fullName.split(/\s+/)[0] : '';
   const greeting = (() => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
@@ -348,7 +351,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
         <div className="flex flex-col min-w-0">
           <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight whitespace-nowrap truncate flex items-center gap-1.5">
-            <span>{greeting}, <span className="text-emerald-700">{firstName}!</span></span>
+            <span>{greeting}{firstName && <>, <span className="text-emerald-700">{firstName}</span></>}</span>
           </h1>
           <p className="text-[11px] text-slate-500 truncate hidden sm:block">
             {pageInfo.subtitle}
@@ -374,7 +377,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             type="button"
             onClick={() => setShowAmDate((v) => !v)}
             title={showAmDate ? 'Showing the Gregorian date. Click for the Ethiopian calendar.' : 'Showing the Ethiopian calendar. Click for the Gregorian date.'}
-            className="hidden xl:flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-800 cursor-pointer"
+            className="hidden xl:flex items-center gap-1.5 rounded-[3px] border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-800 cursor-pointer"
           >
             <Calendar className="h-3.5 w-3.5 text-emerald-700" />
             <span className="tabular-nums">{showAmDate ? dateInfo.gc + ' G.C.' : dateInfo.ecFormattedEn || dateInfo.ec + ' E.C.'}</span>

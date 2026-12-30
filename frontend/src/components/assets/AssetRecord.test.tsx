@@ -66,7 +66,7 @@ describe('AssetRecord - Origin & Lifecycle History', () => {
     expect(screen.getAllByText('Techno Systems PLC').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('identifies an asset entered via Physical Inventory Count (ቆጠራ)', () => {
+  it('identifies an asset entered via Physical Inventory Count', () => {
     const row: AssetRow = {
       item: {
         ...baseItem,
@@ -98,7 +98,7 @@ describe('AssetRecord - Origin & Lifecycle History', () => {
     );
 
     // Header badge & Section 6 badge
-    expect(screen.getAllByText('ቆጠራ · Physical Count').length).toBe(2);
+    expect(screen.getAllByText('Physical Count').length).toBe(2);
 
     // Section 1: Inventory count & intake
     expect(screen.getByText('Inventory count & intake')).toBeInTheDocument();
@@ -159,8 +159,8 @@ describe('AssetRecord - Origin & Lifecycle History', () => {
     );
 
     // Section 6 milestones
-    expect(screen.getByText('Issued on Model 22 (ዕቃ ወጪ ተፈጽሟል)')).toBeInTheDocument();
-    expect(screen.getByText('Model 19 Stock-In Approved (ዕቃ ገቢ ጸድቋል)')).toBeInTheDocument();
+    expect(screen.getByText('Issued on Model 22')).toBeInTheDocument();
+    expect(screen.getByText('Model 19 Stock-In Approved')).toBeInTheDocument();
     expect(screen.getAllByText(/Dr\. Belayneh \(Agronomy\)/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Handed over with laptop bag and charger/i)).toBeInTheDocument();
     expect(screen.getByText(/Voucher \/ Slip: M22-4401/i)).toBeInTheDocument();

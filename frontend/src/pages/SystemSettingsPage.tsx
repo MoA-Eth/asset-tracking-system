@@ -73,7 +73,7 @@ export const SystemSettingsPage: React.FC = () => {
         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
             <FileText className="w-4 h-4 text-emerald-700" />
-            Slip & Attachment Settings (የሰነድ እና አባሪ ቅንብሮች)
+            Slip & Attachment Settings
           </h3>
           {!canEdit && (
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
@@ -87,7 +87,7 @@ export const SystemSettingsPage: React.FC = () => {
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-emerald-700 shrink-0" />
-              <p className="text-xs font-bold text-slate-900">Scanned slip field in forms (የተቃኘ ሰነድ መስክ)</p>
+              <p className="text-xs font-bold text-slate-900">Scanned slip field in forms</p>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
               When <strong>Off</strong>, all asset forms use <strong>only one file uploader</strong> for the IFMIS PDF to both autofill the form and attach the slip. When <strong>On</strong>, a separate scanned copy field is displayed for paper scans.
@@ -126,7 +126,7 @@ export const SystemSettingsPage: React.FC = () => {
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2">
               <FileCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-              <p className="text-xs font-bold text-slate-900">Slip attachment policy (የሰነድ አባሪ ግዴታ)</p>
+              <p className="text-xs font-bold text-slate-900">Slip attachment policy</p>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
               When required, a request can't be submitted without its slip attached.
@@ -135,8 +135,8 @@ export const SystemSettingsPage: React.FC = () => {
           </div>
 
           <div role="group" aria-label="Scanned slip rule" className="flex items-center gap-2 shrink-0 bg-white p-1 rounded-md border border-slate-300">
-            {policyOption('OPTIONAL', 'Optional (ተመራጭ)', 'bg-emerald-800')}
-            {policyOption('REQUIRED', 'Required (ግዴታ)', 'bg-amber-700')}
+            {policyOption('OPTIONAL', 'Optional', 'bg-emerald-800')}
+            {policyOption('REQUIRED', 'Required', 'bg-amber-700')}
           </div>
         </div>
       </div>

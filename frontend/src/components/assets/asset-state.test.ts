@@ -31,10 +31,10 @@ describe('daysInStore', () => {
 });
 
 describe('itemTypeLabel', () => {
-  it('names both types in English and Amharic, and treats an item with no type as a fixed asset', () => {
-    expect(itemTypeLabel('FIXED')).toBe('Fixed asset (ቋሚ ዕቃ)');
-    expect(itemTypeLabel('CONSUMABLE')).toBe('Consumable item (አላቂ ዕቃ)');
-    expect(itemTypeLabel(undefined)).toBe('Fixed asset (ቋሚ ዕቃ)');
+  it('names both types in English, and treats an item with no type as a fixed asset', () => {
+    expect(itemTypeLabel('FIXED')).toBe('Fixed asset');
+    expect(itemTypeLabel('CONSUMABLE')).toBe('Consumable item');
+    expect(itemTypeLabel(undefined)).toBe('Fixed asset');
   });
 });
 

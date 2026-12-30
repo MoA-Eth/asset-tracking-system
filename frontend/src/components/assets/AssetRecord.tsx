@@ -109,85 +109,85 @@ function describeHistoryMilestone(h: ItemMovementHistory): {
   const act = h.action;
   if (act === 'HISTORICAL_STOCK_IN') {
     return {
-      label: 'Initial Inventory Count (የንብረት ቆጠራ)',
+      label: 'Initial Inventory Count',
       badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
     };
   }
   if (act === 'STOCK_IN_REGISTERED' || act === 'STOCK_IN_DRAFT') {
     return {
-      label: 'Model 19 Intake Registered (የዕቃ ገቢ ደረሰኝ)',
+      label: 'Model 19 Intake Registered',
       badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
     };
   }
   if (act === 'STOCK_IN_APPROVED') {
     return {
-      label: 'Model 19 Stock-In Approved (ዕቃ ገቢ ጸድቋል)',
+      label: 'Model 19 Stock-In Approved',
       badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
     };
   }
   if (act === 'STOCK_IN_EDITED') {
     return {
-      label: 'Model 19 Receipt Updated (የዕቃ ገቢ ማሻሻያ)',
+      label: 'Model 19 Receipt Updated',
       badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
     };
   }
   if (act === 'STOCK_OUT_REQUESTED') {
     return {
-      label: 'Model 22 Issue Requested (የዕቃ ወጪ ጥያቄ)',
+      label: 'Model 22 Issue Requested',
       badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
     };
   }
   if (act === 'STOCK_OUT_APPROVED') {
     return {
-      label: 'Issued on Model 22 (ዕቃ ወጪ ተፈጽሟል)',
+      label: 'Issued on Model 22',
       badgeClass: 'bg-blue-100 text-blue-900 border-blue-300',
     };
   }
   if (act === 'TRANSFER_REQUESTED') {
     return {
-      label: 'Transfer Requested (Model 21 · የዕቃ ማስተላለፊያ)',
+      label: 'Transfer Requested (Model 21)',
       badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
     };
   }
   if (act === 'TRANSFER_APPROVED') {
     return {
-      label: 'Transferred on Model 21 (የንብረት ማስተላለፍ ጸድቋል)',
+      label: 'Transferred on Model 21',
       badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
     };
   }
   if (act === 'RETURN_REQUESTED') {
     return {
-      label: 'Return Requested (Model 21 · የዕቃ መመለሻ)',
+      label: 'Return Requested (Model 21)',
       badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
     };
   }
   if (act === 'RETURN_APPROVED') {
     return {
-      label: 'Returned to Store on Model 21 (ዕቃ መመለሻ)',
+      label: 'Returned to Store on Model 21',
       badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
     };
   }
   if (act === 'DISPOSAL_REQUESTED') {
     return {
-      label: 'Disposal Requested (የዕቃ ማስወገድ)',
+      label: 'Disposal Requested',
       badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
     };
   }
   if (act === 'DISPOSAL_APPROVED') {
     return {
-      label: 'Disposed (የዕቃ ማስወገድ ጸድቋል)',
+      label: 'Disposed',
       badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
     };
   }
   if (act.includes('VOIDED') || act.includes('CANCELLED')) {
     return {
-      label: 'Transaction Voided / Cancelled (ተሰርዟል)',
+      label: 'Transaction Voided / Cancelled',
       badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
     };
   }
   if (act.includes('REJECTED')) {
     return {
-      label: 'Request Rejected (ውድቅ ተደርጓል)',
+      label: 'Request Rejected',
       badgeClass: 'bg-red-100 text-red-900 border-red-300',
     };
   }
@@ -440,8 +440,8 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               {/* Quick Action Badges */}
               <AssetStatus row={{ ...row, rejected: undefined }} partly={partly} />
               {isCount ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-900 border border-purple-300" title="Physical Inventory Count Record (የንብረት ቆጠራ ውጤት · Baseline Inventory)">
-                  ቆጠራ · Physical Count
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-900 border border-purple-300" title="Physical Inventory Count Record (Baseline Inventory)">
+                  Physical Count
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300" title={`Procurement Intake via Model 19 Delivery Voucher${item.ifmisSlipNumber ? ` #${item.ifmisSlipNumber}` : ''}`}>
@@ -611,28 +611,28 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           <FormSection
             step={1}
             title={isCount ? "Inventory count & intake" : "Voucher & procurement"}
-            subtitle={isCount ? "የንብረት ቆጠራ መረጃ · Physical inventory baseline" : "የሰነድ እና የግዥ መረጃ · IFMIS Model 19 header"}
+            subtitle={isCount ? "Physical inventory baseline" : "IFMIS Model 19 header"}
             icon={FileText}
             accent="emerald"
           >
             <FieldGrid>
-              <FormKitField label="Intake method / የመግቢያ መንገድ" span="sm:col-span-2">
+              <FormKitField label="Intake method" span="sm:col-span-2">
                 <ReadOnlyValue>
                   {isCount ? (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-purple-900">
                       <span className="h-2 w-2 rounded-full bg-purple-600" />
-                      Physical Inventory Count (የንብረት ቆጠራ · Baseline Onboarding)
+                      Physical Inventory Count (Baseline Onboarding)
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-900">
                       <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                      Procurement Model 19 (የዕቃ ገቢ ደረሰኝ · Delivery Voucher)
+                      Procurement Model 19 (Delivery Voucher)
                     </span>
                   )}
                 </ReadOnlyValue>
               </FormKitField>
 
-              <FormKitField label={isCount ? "Count Sheet / Ref No. (የቆጠራ ሰነድ)" : "Model 19 No."} optional>
+              <FormKitField label={isCount ? "Count Sheet / Ref No." : "Model 19 No."} optional>
                 <div className="relative flex items-center w-full">
                   <ReadOnlyValue mono className={item.ifmisSlipNumber ? (item.ifmisSlipAttachmentUrl ? 'pr-16' : 'pr-9') : ''}>
                     {item.ifmisSlipNumber || '—'}
@@ -715,7 +715,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           <FormSection
             step={2}
             title="Item particulars"
-            subtitle="የእቃው ዝርዝር መረጃ · Line item details"
+            subtitle="Line item details"
             icon={PackagePlus}
             accent="emerald"
           >
@@ -889,7 +889,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           <FormSection
             step={3}
             title="Signatures & document scan"
-            subtitle="ፊርማ እና አባሪ ሰነድ · Model 19 verification"
+            subtitle="Model 19 verification"
             icon={Upload}
             accent="emerald"
           >
@@ -930,7 +930,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           <FormSection
             step={4}
             title="Custody & location"
-            subtitle="የይዞታ እና የስምሪት ሁኔታ · Current allocation"
+            subtitle="Current allocation"
             icon={Users}
             accent="emerald"
           >
@@ -1044,7 +1044,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           <FormSection
             step={5}
             title="Transaction requests"
-            subtitle="የጥያቄዎች እና እንቅስቃሴዎች ታሪክ · Activity log"
+            subtitle="Activity log"
             icon={Clock}
             accent="emerald"
           >
@@ -1103,7 +1103,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           <FormSection
             step={6}
             title="Asset history & lifecycle"
-            subtitle="የንብረት ታሪክ እና እንቅስቃሴ · Origin & movement timeline"
+            subtitle="Origin & movement timeline"
             icon={History}
             accent="emerald"
           >
@@ -1113,11 +1113,11 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      Intake Origin / የመግቢያ መንገድ
+                      Intake Origin
                     </span>
                     {isCount ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-purple-300 bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-900">
-                        ቆጠራ · Physical Count
+                        Physical Count
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
@@ -1194,7 +1194,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               {/* Chronological Movements & Chain of Custody */}
               <div className="space-y-2">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Movement Milestones & Chain of Custody (የእንቅስቃሴ ታሪክ)
+                  Movement Milestones & Chain of Custody
                 </p>
                 {(!item.history || item.history.length === 0) ? (
                   <p className="py-2 text-xs text-slate-400">

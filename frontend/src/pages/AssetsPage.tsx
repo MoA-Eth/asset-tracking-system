@@ -1734,7 +1734,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 <ItemTypeBadge type={item.itemType} />
                 {(item.isHistoricalData || /^(count-|ቆጠራ)/i.test(item.ifmisSlipNumber || '')) && (
                   <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">
-                    ቆጠራ · Count
+                    Count
                   </span>
                 )}
                 {row.where && !isBatch && (
@@ -1835,7 +1835,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => openReceipt(item, undefined, `edit-draft-${item.id}-${Date.now()}`)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-[3px] text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
                 title="Continue editing draft receipt"
               >
                 <Pencil className="w-3.5 h-3.5 text-emerald-700" />
@@ -1925,7 +1925,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 {isCountSlip ? (
                   <span className="inline-flex items-center gap-1 rounded-md border border-purple-200 bg-purple-50 px-1.5 py-0.5 text-[10px] font-semibold text-purple-800">
                     <Lock className="h-2.5 w-2.5 text-purple-600" />
-                    <span>ቆጠራ · Count</span>
+                    <span>Count</span>
                     {lead.ifmisSlipNumber && <span className="font-mono text-purple-900">· {lead.ifmisSlipNumber}</span>}
                   </span>
                 ) : (
@@ -2019,7 +2019,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                   const itemsOfSlip = members.map((g) => g.row.item);
                   openReceipt(itemsOfSlip[0], undefined, `edit-draft-slip-${itemsOfSlip[0].id}-${Date.now()}`, undefined, itemsOfSlip);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-[3px] text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
                 title="Continue editing draft receipt"
               >
                 <Pencil className="w-3.5 h-3.5 text-emerald-700" />
@@ -2526,7 +2526,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => onNavigate('duplicate-audit')}
-                    className="ml-auto inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-colors cursor-pointer shrink-0"
+                    className="ml-auto inline-flex items-center gap-1.5 px-3 h-8 rounded-[3px] text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-colors cursor-pointer shrink-0"
                     title="Open dedicated Duplicate Audit screen to cross-check pending items against store inventory (Super Admin only)"
                   >
                     <ShieldAlert size={14} className="text-amber-700" />
@@ -2545,8 +2545,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     aria-label="Search assets"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by name, code, serial, slip or person…"
-                    className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-md text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
+                    placeholder="Search assets…"
+                    title="Search by name, code, serial, slip or person"
+                    className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
                   />
                   {search ? (
                     <button
@@ -2656,7 +2657,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                         placeholder="All types"
                         value={typeFilter}
                         onChange={setTypeFilter}
-                        options={ITEM_TYPE_OPTIONS.map((t) => ({ value: t.value, label: `${t.label} (${t.amharic})` }))}
+                        options={ITEM_TYPE_OPTIONS.map((t) => ({ value: t.value, label: t.label }))}
                       />
                     </FilterSection>
 
@@ -2696,7 +2697,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                           onClick={() => setSourceFilter('ALL')}
                         />
                         <FilterPill
-                          label="Physical Counts (ቆጠራ)"
+                          label="Physical Counts"
                           count={items.filter((i) => i.isHistoricalData || /^(count-|ቆጠራ)/i.test(i.ifmisSlipNumber || '')).length}
                           active={sourceFilter === 'COUNT'}
                           onClick={() => setSourceFilter((prev) => (prev === 'COUNT' ? 'ALL' : 'COUNT'))}
@@ -2726,7 +2727,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={toggleAllExpand}
-                      className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 transition cursor-pointer select-none shadow-2xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      className="inline-flex items-center gap-1.5 px-3 h-9 rounded-[3px] border border-line bg-white text-xs font-semibold text-slate-700 hover:border-moa-green hover:text-moa-green hover:text-slate-900 transition cursor-pointer select-none shadow-2xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       title={allExpanded ? 'Collapse all batches & vouchers' : 'Expand all batches & vouchers'}
                       aria-label={allExpanded ? 'Collapse all batches and vouchers' : 'Expand all batches and vouchers'}
                     >
@@ -2983,7 +2984,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       setSortColumn('activity');
                       setSortDirection('desc');
                     }}
-                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-emerald-800 transition cursor-pointer shadow-2xs"
+                    className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-line bg-white text-xs font-semibold text-slate-700 hover:border-moa-green hover:text-moa-green hover:text-emerald-800 transition cursor-pointer shadow-2xs"
                   >
                     <X className="w-3.5 h-3.5 text-slate-400" />
                     Clear all filters
