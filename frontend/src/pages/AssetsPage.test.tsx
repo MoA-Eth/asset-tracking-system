@@ -408,6 +408,8 @@ describe('Assets page', () => {
     // Submit is the form's own button and stays off until the required fields are filled
     expect(submitOf(record, 'stock-out-form')).toBeEnabled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Issued from the item's own menu, the Model 22 is for that item only: no lines can be added
+    expect(within(record).queryByRole('button', { name: 'Add item' })).toBeNull();
   });
 
   describe('reading a Model 21 PDF into the transfer form', () => {

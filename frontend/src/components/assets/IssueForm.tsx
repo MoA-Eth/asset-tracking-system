@@ -106,6 +106,8 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     setSubmitting(val);
   };
   const isEdit = !!editApproval;
+  // Opened from one item's row (its ⋮ menu): the Model 22 is for that item only, so no more lines can be added
+  const forOneItem = !isEdit && !!initialItemId && !(initialItemIds && initialItemIds.length > 0);
   const editNotes = splitPurposeAndRemark(editApproval?.purposeOrRemarks ?? '');
 
   // ── Voucher
@@ -1037,7 +1039,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
               <tfoot className="border-t border-slate-200 bg-slate-50/60 text-xs text-slate-600">
                 <tr className="align-middle">
                   <td colSpan={isEdit ? 5 : 3} className="px-2 py-1.5">
-                    {!isEdit && (
+                    {!isEdit && !forOneItem && (
                       <button
                         type="button"
                         onClick={() => setRows((rs) => [...rs, newRow()])}
