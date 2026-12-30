@@ -1690,7 +1690,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
         onKeyDown={(e) => {
           if (e.key === 'Enter' && e.target === e.currentTarget) openRecord(item.id);
         }}
-        className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 transition-colors ${item.id === lastTouchedId
+        className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring transition-colors ${item.id === lastTouchedId
           ? table.rowHighlight
           : nested
             ? 'bg-slate-50/90 hover:bg-slate-100/90 transition-colors'
@@ -1892,7 +1892,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
         onKeyDown={(e) => {
           if (e.key === 'Enter' && e.target === e.currentTarget) openSlip(key);
         }}
-        className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 transition-colors ${touched
+        className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring transition-colors ${touched
           ? table.rowHighlight
           : isOpen
             ? 'bg-slate-50/70 border-l-4 border-l-emerald-600 hover:bg-slate-100/70'
@@ -2323,7 +2323,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                               ? `Duplicate of ${receipt.copyOf}`
                               : 'Register assets · Model 19'}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {receipt.edit ? 'Correction' : 'New Delivery'}
                       </span>
                     </div>
@@ -2546,7 +2546,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search by name, code, serial, slip or person…"
-                    className="w-full pl-9 pr-8 h-9 bg-white border border-slate-300 hover:border-slate-400 rounded-md text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-colors shadow-2xs"
+                    className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-md text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
                   />
                   {search ? (
                     <button
@@ -2726,7 +2726,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={toggleAllExpand}
-                      className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 transition cursor-pointer select-none shadow-2xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900 transition cursor-pointer select-none shadow-2xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       title={allExpanded ? 'Collapse all batches & vouchers' : 'Expand all batches & vouchers'}
                       aria-label={allExpanded ? 'Collapse all batches and vouchers' : 'Expand all batches and vouchers'}
                     >
@@ -2739,7 +2739,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={() => openReceipt()}
-                      className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[13px] rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1"
+                      className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[13px] rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Register assets</span>
@@ -2755,7 +2755,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       aria-expanded={isActionsMenuOpen}
                       aria-label="Asset export and print actions"
                       title="Export and print options"
-                      className={`inline-flex items-center justify-center h-9 w-9 rounded-md border transition cursor-pointer select-none shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isActionsMenuOpen
+                      className={`inline-flex items-center justify-center h-9 w-9 rounded-md border transition cursor-pointer select-none shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isActionsMenuOpen
                         ? 'border-emerald-700/60 bg-emerald-50/80 text-emerald-950 shadow-xs'
                         : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-400 hover:text-slate-900'
                         }`}
@@ -3210,7 +3210,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 maxLength={500}
                 onChange={(e) => setCancelling({ ...cancelling, reason: e.target.value })}
                 placeholder="e.g. Entered twice"
-                className="w-full rounded-[4px] border border-slate-300 px-3 py-2 text-xs focus:border-emerald-700 focus:outline-none"
+                className="w-full rounded-[3px] border border-field hover:border-field-hover px-3 py-2 text-xs focus:border-focus-ring focus:outline-none"
               />
             </label>
             <div className="flex justify-end gap-2 pt-1">

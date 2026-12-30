@@ -391,7 +391,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                                         aria-label={`${allowed ? 'Revoke' : 'Grant'} ${permission.label} for ${role.name}`}
                                         disabled={!canAssign || saving}
                                         onClick={() => togglePermission(role.code, permission.key)}
-                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 ${
+                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] focus:ring-offset-2 ${
                                           allowed ? 'bg-emerald-600' : 'bg-slate-200'
                                         } ${isDirty ? 'ring-2 ring-amber-400' : ''} ${
                                           !canAssign ? 'cursor-not-allowed opacity-75' : ''
@@ -438,7 +438,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
               role="region"
               tabIndex={-1}
               aria-label={`${selectedRole.name} details`}
-              className="rounded-md bg-white overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-all animate-fadeIn shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]"
+              className="rounded-md bg-white overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-all animate-fadeIn shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]"
             >
               <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between gap-3 sm:items-center">
                 <div>

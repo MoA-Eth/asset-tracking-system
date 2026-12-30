@@ -117,7 +117,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           onClick={clear}
           aria-label="Clear filters"
           title="Clear all filters"
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer select-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[3px] text-xs font-semibold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer select-none"
         >
           <X className="w-3.5 h-3.5" />
           <span>Clear</span>
@@ -281,7 +281,7 @@ export const FilterSelect: React.FC<{
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex h-9 w-full items-center justify-between gap-2 rounded-[4px] border bg-white px-3 py-1.5 text-left text-[13px] transition cursor-pointer select-none shadow-2xs ${
+        className={`flex h-9 w-full items-center justify-between gap-2 rounded-[3px] border bg-white px-3 py-1.5 text-left text-[13px] transition cursor-pointer select-none shadow-2xs ${
           isOpen
             ? 'border-emerald-700 ring-1 ring-emerald-700 text-slate-900'
             : 'border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-50/50'
@@ -360,7 +360,7 @@ export const FilterPill: React.FC<{
     title={title}
     onClick={onClick}
     aria-pressed={active}
-    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-xs font-semibold transition cursor-pointer select-none ${
+    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] text-xs font-semibold transition cursor-pointer select-none ${
       active
         ? 'bg-moa-green text-white shadow-xs'
         : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900'

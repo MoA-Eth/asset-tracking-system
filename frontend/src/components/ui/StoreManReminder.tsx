@@ -55,7 +55,7 @@ export const StoreManReminder: React.FC<Props> = ({ onAssign, stores: given }) =
         <button
           type="button"
           onClick={onAssign}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
         >
           <UserCheck className="h-3.5 w-3.5" />
           Assign store men

@@ -793,7 +793,7 @@ export const ReportsPage: React.FC = () => {
                   placeholder={`Search in ${activeReportDef.title.toLowerCase()}...`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-8 pr-7 py-1.5 h-8 bg-white border border-slate-300 hover:border-slate-400 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 rounded-[4px] text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition-colors"
+                  className="w-full pl-8 pr-7 py-1.5 h-8 bg-white border border-field hover:border-field-hover focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] rounded-[3px] text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition-colors"
                 />
                 {searchTerm && (
                   <button
@@ -903,7 +903,7 @@ export const ReportsPage: React.FC = () => {
                   type="button"
                   onClick={handleExportCSV}
                   title="Export tabular dataset to CSV spreadsheet"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 h-8 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold shadow-2xs transition cursor-pointer select-none"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 h-8 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold shadow-2xs transition cursor-pointer select-none"
                 >
                   <Download className="w-3.5 h-3.5 text-slate-500" />
                   <span>CSV</span>
@@ -914,7 +914,7 @@ export const ReportsPage: React.FC = () => {
                   onClick={handleExportPDF}
                   disabled={buildingPdf}
                   title="View the report as a formatted PDF, to print or download"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 h-8 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold shadow-2xs transition cursor-pointer select-none"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 h-8 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold shadow-2xs transition cursor-pointer select-none"
                 >
                   <FileDown className="w-3.5 h-3.5 text-slate-500" />
                   <span>{buildingPdf ? 'Preparing…' : 'PDF'}</span>
@@ -935,7 +935,7 @@ export const ReportsPage: React.FC = () => {
                       type="date"
                       value={customFrom}
                       onChange={(e) => setCustomFrom(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-[4px] text-xs font-mono text-slate-800 focus:outline-none focus:bg-white"
+                      className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs font-mono text-slate-800 focus:outline-none focus:bg-white"
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -944,7 +944,7 @@ export const ReportsPage: React.FC = () => {
                       type="date"
                       value={customTo}
                       onChange={(e) => setCustomTo(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-[4px] text-xs font-mono text-slate-800 focus:outline-none focus:bg-white"
+                      className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-[3px] text-xs font-mono text-slate-800 focus:outline-none focus:bg-white"
                     />
                   </div>
                 </div>
@@ -972,7 +972,7 @@ export const ReportsPage: React.FC = () => {
                     setCustomFrom(startOfMonthStr);
                     setCustomTo(endOfMonthStr);
                   }}
-                  className="px-2 py-1 rounded-[4px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
                 >
                   This Month
                 </button>
@@ -982,7 +982,7 @@ export const ReportsPage: React.FC = () => {
                     setCustomFrom(startOfLastMonthStr);
                     setCustomTo(endOfLastMonthStr);
                   }}
-                  className="px-2 py-1 rounded-[4px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
                 >
                   Last Month
                 </button>
@@ -992,7 +992,7 @@ export const ReportsPage: React.FC = () => {
                     setCustomFrom(startOfQuarterStr);
                     setCustomTo(endOfQuarterStr);
                   }}
-                  className="px-2 py-1 rounded-[4px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
                 >
                   This Quarter
                 </button>
@@ -1002,7 +1002,7 @@ export const ReportsPage: React.FC = () => {
                     setCustomFrom(startOfLastQuarterStr);
                     setCustomTo(endOfLastQuarterStr);
                   }}
-                  className="px-2 py-1 rounded-[4px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
                 >
                   Last Quarter
                 </button>
@@ -1012,7 +1012,7 @@ export const ReportsPage: React.FC = () => {
                     setCustomFrom(startOfYearStr);
                     setCustomTo(endOfYearStr);
                   }}
-                  className="px-2 py-1 rounded-[4px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
                 >
                   This Year
                 </button>

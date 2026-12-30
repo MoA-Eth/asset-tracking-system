@@ -131,7 +131,7 @@ export const MyAssetsPage: React.FC = () => {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && e.target === e.currentTarget) setSelected(asset);
                       }}
-                      className={`${table.row} cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500`}
+                      className={`${table.row} cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring`}
                     >
                       <td className="px-3 py-2.5">
                         <span className="block font-medium text-slate-900">{asset.name}</span>
@@ -173,7 +173,7 @@ export const MyAssetsPage: React.FC = () => {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && e.target === e.currentTarget) setSelected(asset);
                   }}
-                  className="rounded-md cursor-pointer bg-white p-4 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]"
+                  className="rounded-md cursor-pointer bg-white p-4 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

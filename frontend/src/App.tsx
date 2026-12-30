@@ -37,7 +37,7 @@ const PageLoadingFallback: React.FC = () => (
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-3.5 w-72" />
       </div>
-      <Skeleton className="h-8 w-28 rounded-[4px]" />
+      <Skeleton className="h-8 w-28 rounded-[3px]" />
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
       <SkeletonCard className="h-28" />
@@ -274,7 +274,7 @@ const AuthenticatedPortal: React.FC = () => {
               <nav aria-label="Settings pages" className="lg:hidden flex gap-2 overflow-x-auto pb-4 mb-4 border-b border-slate-200">
                 {getSettingsGroups(user?.allowedTabs).flatMap(group => group.items).map(item => (
                   <button key={item.id} onClick={() => handleTabChange(item.id)} aria-current={activeTab === item.id ? 'page' : undefined}
-                    className={`shrink-0 rounded-[4px] px-3 py-2 text-xs font-semibold ${activeTab === item.id ? 'bg-moa-green text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+                    className={`shrink-0 rounded-[3px] px-3 py-2 text-xs font-semibold ${activeTab === item.id ? 'bg-moa-green text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
                     {item.label}
                   </button>
                 ))}

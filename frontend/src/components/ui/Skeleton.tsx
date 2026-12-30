@@ -15,7 +15,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Skeleton: React.FC<SkeletonProps> = ({ className, ...props }) => (
   <div
     aria-hidden="true"
-    className={clsx('skeleton-shimmer rounded-[4px]', className)}
+    className={clsx('skeleton-shimmer rounded-[3px]', className)}
     {...props}
   />
 );
@@ -87,7 +87,7 @@ export const SkeletonButton: React.FC<{
   };
   return (
     <Skeleton
-      className={clsx('rounded-[4px]', heightClasses[size], width, className)}
+      className={clsx('rounded-[3px]', heightClasses[size], width, className)}
     />
   );
 };
@@ -137,8 +137,8 @@ export const DashboardSkeleton: React.FC = () => (
         <Skeleton className="h-5 w-20 rounded-full" />
       </div>
       <div className="flex items-center gap-2">
-        <Skeleton className="h-8 w-24 rounded-[4px]" />
-        <Skeleton className="h-8 w-20 rounded-[4px]" />
+        <Skeleton className="h-8 w-24 rounded-[3px]" />
+        <Skeleton className="h-8 w-20 rounded-[3px]" />
       </div>
     </div>
 
@@ -165,7 +165,7 @@ export const DashboardSkeleton: React.FC = () => (
             <Skeleton className="h-4 w-36" />
             <Skeleton className="h-3 w-48" />
           </div>
-          <Skeleton className="h-7 w-20 rounded-[4px]" />
+          <Skeleton className="h-7 w-20 rounded-[3px]" />
         </div>
         <div className="space-y-2.5 pt-2">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -187,7 +187,7 @@ export const DashboardSkeleton: React.FC = () => (
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-3 w-44" />
           </div>
-          <Skeleton className="h-7 w-20 rounded-[4px]" />
+          <Skeleton className="h-7 w-20 rounded-[3px]" />
         </div>
         <div className="space-y-2.5 pt-2">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -296,7 +296,7 @@ export const AssetsTableSkeleton: React.FC<{ rows?: number }> = ({
             </td>
             {/* Actions */}
             <td className="px-3.5 py-3 text-center">
-              <Skeleton className="h-6 w-6 rounded-[4px] mx-auto" />
+              <Skeleton className="h-6 w-6 rounded-[3px] mx-auto" />
             </td>
           </tr>
         ))}
@@ -384,10 +384,10 @@ export const AuditLogSkeleton: React.FC<{ rows?: number }> = ({ rows = 8 }) => (
     <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10)] border border-slate-200">
       {/* Search & Actions Bar Skeleton */}
       <div className="border-b border-slate-200 px-3.5 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-        <Skeleton className="h-8.5 w-full sm:w-72 rounded-[4px]" />
+        <Skeleton className="h-8.5 w-full sm:w-72 rounded-[3px]" />
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <Skeleton className="h-8.5 w-28 rounded-[4px]" />
-          <Skeleton className="h-8.5 w-24 rounded-[4px]" />
+          <Skeleton className="h-8.5 w-28 rounded-[3px]" />
+          <Skeleton className="h-8.5 w-24 rounded-[3px]" />
         </div>
       </div>
 
@@ -450,13 +450,13 @@ export const ReportsSkeleton: React.FC = () => (
     {/* Top Filter & Export Bar Skeleton */}
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-white p-3 border border-slate-200 shadow-xs">
       <div className="flex items-center gap-2">
-        <Skeleton className="h-8 w-24 rounded-[4px]" />
-        <Skeleton className="h-8 w-24 rounded-[4px]" />
-        <Skeleton className="h-8 w-24 rounded-[4px]" />
+        <Skeleton className="h-8 w-24 rounded-[3px]" />
+        <Skeleton className="h-8 w-24 rounded-[3px]" />
+        <Skeleton className="h-8 w-24 rounded-[3px]" />
       </div>
       <div className="flex items-center gap-2">
-        <Skeleton className="h-8 w-24 rounded-[4px]" />
-        <Skeleton className="h-8 w-20 rounded-[4px]" />
+        <Skeleton className="h-8 w-24 rounded-[3px]" />
+        <Skeleton className="h-8 w-20 rounded-[3px]" />
       </div>
     </div>
 
@@ -475,7 +475,7 @@ export const ReportsSkeleton: React.FC = () => (
     <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10)] border border-slate-200">
       <div className="p-3 border-b border-slate-100 flex items-center justify-between">
         <Skeleton className="h-4 w-36" />
-        <Skeleton className="h-7 w-24 rounded-[4px]" />
+        <Skeleton className="h-7 w-24 rounded-[3px]" />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
@@ -612,10 +612,10 @@ export const UsersTableSkeleton: React.FC<{ rows?: number }> = ({ rows = 6 }) =>
 
     {/* Search & Actions Bar Skeleton */}
     <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-white p-3 rounded-md border border-slate-200 shadow-xs">
-      <Skeleton className="h-8.5 w-full sm:w-72 rounded-[4px]" />
+      <Skeleton className="h-8.5 w-full sm:w-72 rounded-[3px]" />
       <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-        <Skeleton className="h-8.5 w-28 rounded-[4px]" />
-        <Skeleton className="h-8.5 w-24 rounded-[4px]" />
+        <Skeleton className="h-8.5 w-28 rounded-[3px]" />
+        <Skeleton className="h-8.5 w-24 rounded-[3px]" />
       </div>
     </div>
 
@@ -658,7 +658,7 @@ export const UsersTableSkeleton: React.FC<{ rows?: number }> = ({ rows = 6 }) =>
                   <SkeletonBadge width="w-16" />
                 </td>
                 <td className="px-3.5 py-3 text-center">
-                  <Skeleton className="h-6 w-6 rounded-[4px] mx-auto" />
+                  <Skeleton className="h-6 w-6 rounded-[3px] mx-auto" />
                 </td>
               </tr>
             ))}
@@ -706,7 +706,7 @@ export const EmployeesTableRowsSkeleton: React.FC<{
         </td>
         {colCount > 6 && (
           <td className="px-3.5 py-3 text-right">
-            <Skeleton className="h-6 w-6 rounded-[4px] ml-auto" />
+            <Skeleton className="h-6 w-6 rounded-[3px] ml-auto" />
           </td>
         )}
       </tr>
@@ -777,7 +777,7 @@ export const OrganizationsTableRowsSkeleton: React.FC<{ rows?: number }> = ({
           <SkeletonBadge width="w-16" />
         </td>
         <td className="px-4 py-3 text-right">
-          <Skeleton className="h-6 w-6 rounded-[4px] ml-auto" />
+          <Skeleton className="h-6 w-6 rounded-[3px] ml-auto" />
         </td>
       </tr>
     ))}
@@ -810,7 +810,7 @@ export const RolesSkeleton: React.FC = () => (
           </div>
           <div className="border-t border-slate-100 pt-2.5 flex items-center justify-between">
             <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-7 w-20 rounded-[4px]" />
+            <Skeleton className="h-7 w-20 rounded-[3px]" />
           </div>
         </SkeletonCard>
       ))}

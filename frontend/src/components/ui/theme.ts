@@ -7,17 +7,17 @@
 export const btn = {
   /** Main action of a page, e.g. "Register goods received", "Issue asset" */
   primary:
-    'inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[13px] rounded-[4px] shadow-[0_1px_2px_rgba(16,24,40,0.12)] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1',
+    'inline-flex items-center justify-center gap-2 h-10 px-5 bg-moa-green hover:bg-moa-green-hover active:bg-moa-green-deep disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-[3px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
   /** Second action next to the main one, e.g. "Return to store" beside "New transfer" */
   secondary:
-    'inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 hover:border-slate-400 font-semibold text-[13px] rounded-[4px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1',
+    'inline-flex items-center justify-center gap-2 h-10 px-4 bg-white active:bg-slate-100 text-moa-green border border-line hover:border-moa-green font-semibold text-sm rounded-[3px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
   /** Small action inside a table row: Edit, Print, Return… */
-  row: 'inline-flex items-center justify-center gap-1 px-2 py-1 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border border-slate-300 hover:border-slate-400 rounded-[4px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
+  row: 'inline-flex items-center justify-center gap-1 px-2 py-1 bg-white text-slate-700 hover:text-moa-green border border-line hover:border-moa-green rounded-[3px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
   /** Icon inside a row action */
   rowIcon: 'w-3.5 h-3.5 text-emerald-700',
   /** Row action that isn't available right now (the reason goes in its title) */
   rowLocked:
-    'inline-flex items-center justify-center gap-1 px-2 py-1 bg-slate-50 text-slate-400 border border-slate-200 rounded-[4px] text-xs font-semibold cursor-not-allowed whitespace-nowrap',
+    'inline-flex items-center justify-center gap-1 px-2 py-1 bg-slate-50 text-slate-400 border border-slate-200 rounded-[3px] text-xs font-semibold cursor-not-allowed whitespace-nowrap',
   /** Active tab in a page's tab switcher */
   tabActive: 'bg-moa-green text-white shadow-xs',
 } as const;
@@ -37,7 +37,7 @@ export const table = {
   actionsCell: 'sticky right-0 z-[1] bg-white w-12 text-right whitespace-nowrap shadow-[-10px_0_10px_-10px_rgba(15,23,42,0.18)]',
   /** Search box above a table */
   search:
-    'w-full pl-8 pr-8 py-2 bg-white border border-slate-300 hover:border-slate-500 rounded-[4px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition-colors',
+    'w-full h-10 pl-8 pr-8 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors',
 } as const;
 
 /** Status colors, shared by every badge and chip */

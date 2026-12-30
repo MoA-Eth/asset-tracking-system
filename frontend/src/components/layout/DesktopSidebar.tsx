@@ -6,7 +6,6 @@ import { useAuth } from '../../context/AuthContext';
 import { SETTINGS_NAV, getSettingsGroups, getNavSections, NavItem } from './navigation';
 import { MoaLogo } from '../ui/MoaLogo';
 import { APP_COMMIT, APP_VERSION } from '../../version';
-import sidebarBgUrl from '../../assets/sidebar-bg.png';
 
 interface DesktopSidebarProps {
   activeTab: string;
@@ -116,9 +115,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const itemClass = (isActive: boolean) =>
     `group relative w-full flex items-center ${
       collapsed ? 'justify-center px-0 h-10' : 'gap-3 px-3 py-2.5'
-    } rounded-2xl text-[13px] transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
+    } rounded-[5px] text-[13px] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
       isActive
-        ? 'bg-white/[0.13] border border-white/20 text-white font-semibold shadow-sm backdrop-blur-xs'
+        ? 'bg-white/[0.16] border border-transparent text-white font-semibold'
         : 'text-white/90 hover:bg-white/[0.08] hover:text-white font-medium border border-transparent'
     }`;
 
@@ -171,13 +170,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
   return (
     <aside
-      className={`no-print hidden lg:flex flex-col border-r border-black/20 text-white shadow-xl transition-all duration-300 select-none z-30 shrink-0 h-full overflow-hidden relative bg-cover bg-no-repeat bg-bottom ${
+      className={`no-print hidden lg:flex flex-col border-r border-black/20 text-white shadow-xl transition-all duration-300 select-none z-30 shrink-0 h-full overflow-hidden relative bg-moa-green-deep ${
         collapsed ? 'w-14' : 'w-64'
       }`}
-      style={{
-        backgroundImage: `url(${sidebarBgUrl})`,
-        backgroundColor: '#086034',
-      }}
     >
       {/* Brand Header */}
       <div className={`h-[61px] px-3 border-b border-white/[0.08] flex items-center shrink-0 relative z-10 ${collapsed ? 'justify-center px-0' : ''}`}>
@@ -437,7 +432,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           <div
             role="tooltip"
             style={{ top: tip.top, left: tip.left }}
-            className="pointer-events-none fixed z-[70] -translate-y-1/2 rounded-[4px] bg-slate-900 px-2.5 py-1.5 text-white shadow-lg animate-fadeIn"
+            className="pointer-events-none fixed z-[70] -translate-y-1/2 rounded-[3px] bg-slate-900 px-2.5 py-1.5 text-white shadow-lg animate-fadeIn"
           >
             <span className="block text-xs font-semibold">{tip.label}</span>
             {tip.hint && <span className="block text-[10px] text-slate-300">{tip.hint}</span>}

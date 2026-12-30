@@ -118,7 +118,7 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-white/15 backdrop-blur-xs text-white text-xs font-semibold border border-white/20 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-white/15 backdrop-blur-xs text-white text-xs font-semibold border border-white/20 shadow-xs">
                 <BadgeCheck className="w-3.5 h-3.5 text-emerald-300" />
                 <span>{roleTitle}</span>
                 {roleTitleAm && (
@@ -286,7 +286,7 @@ export const ProfilePage: React.FC = () => {
       {/* ── Card 2: Security & Change Password ── */}
       <section className="rounded-md bg-white border border-slate-200 p-5 sm:p-6 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
         <div className="flex items-start gap-3 pb-4 mb-4 border-b border-slate-100">
-          <div className="size-9 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
+          <div className="size-9 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
             <KeyRound className="w-4 h-4 text-emerald-700" />
           </div>
           <div>
@@ -310,7 +310,7 @@ export const ProfilePage: React.FC = () => {
       <section className="rounded-md bg-white border border-slate-200 p-4 sm:p-5 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="size-9 rounded-[4px] bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-[3px] bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
             <div>
@@ -326,7 +326,7 @@ export const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={logout}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-[4px] text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100/90 border border-rose-200 transition cursor-pointer shrink-0 self-start sm:self-center shadow-2xs"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100/90 border border-rose-200 transition cursor-pointer shrink-0 self-start sm:self-center shadow-2xs"
           >
             <LogOut className="w-3.5 h-3.5 text-rose-600" />
             <span>Sign out</span>

@@ -114,7 +114,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
         aria-expanded={open}
         aria-label={`Actions for ${label}`}
         title="Actions"
-        className={`inline-flex h-8 w-8 rounded-full items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+        className={`inline-flex h-8 w-8 rounded-full items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
           open ? 'bg-slate-200 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
         }`}
       >
@@ -150,7 +150,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
                         close(false);
                         a.onClick?.();
                       }}
-                      className={`group flex w-full items-start gap-2.5 rounded-[4px] px-2 py-1.5 text-left text-[13px] font-medium transition focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent cursor-pointer ${
+                      className={`group flex w-full items-start gap-2.5 rounded-[3px] px-2 py-1.5 text-left text-[13px] font-medium transition focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent cursor-pointer ${
                         kind === 'danger'
                           ? 'text-rose-700 hover:bg-rose-50 focus:bg-rose-50'
                           : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 focus:bg-emerald-50 focus:text-emerald-900'

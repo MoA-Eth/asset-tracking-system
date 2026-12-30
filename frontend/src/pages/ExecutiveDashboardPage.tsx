@@ -353,7 +353,7 @@ const StatTile: React.FC<{
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
       tabIndex={onClick ? 0 : undefined}
       className={`group relative overflow-hidden rounded-2xl flex flex-col justify-between border border-slate-200/80 bg-white p-4 sm:p-5 transition-all duration-300 motion-safe:hover:-translate-y-1 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(15,23,42,0.1),0_4px_10px_-2px_rgba(15,23,42,0.04)] ${
-        onClick ? 'cursor-pointer hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50' : ''
+        onClick ? 'cursor-pointer hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring' : ''
       } ${className}`}
     >
       {/* Top Accent Gradient Line */}
@@ -864,7 +864,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         <div className="w-3 h-3 rounded-full bg-rose-600 mx-auto mb-2" />
         <h3 className="text-sm font-semibold text-slate-900">Couldn't load the dashboard</h3>
         <p className="text-xs text-slate-600">{error}</p>
-        <button onClick={() => fetchDashboard()} className="px-4 py-2 bg-moa-green hover:bg-moa-green-hover text-white font-semibold text-xs rounded-[4px] transition cursor-pointer inline-flex items-center gap-1.5">
+        <button onClick={() => fetchDashboard()} className="px-4 py-2 bg-moa-green hover:bg-moa-green-hover text-white font-semibold text-xs rounded-[3px] transition cursor-pointer inline-flex items-center gap-1.5">
           <RefreshCw className="w-3.5 h-3.5" /> Retry
         </button>
       </div>
@@ -1149,7 +1149,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 value={filters.from}
                 max={filters.to || undefined}
                 onChange={(e) => changeFilters({ ...filters, from: e.target.value })}
-                className="mt-0.5 h-9 w-full rounded-[4px] border border-slate-300 bg-white px-2 text-[13px] text-slate-800 focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700"
+                className="mt-0.5 h-9 w-full rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-[13px] text-slate-800 focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
               />
               {filters.from && <span className="block">{formatGcToEc(filters.from)} E.C.</span>}
             </label>
@@ -1161,7 +1161,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 value={filters.to}
                 min={filters.from || undefined}
                 onChange={(e) => changeFilters({ ...filters, to: e.target.value })}
-                className="mt-0.5 h-9 w-full rounded-[4px] border border-slate-300 bg-white px-2 text-[13px] text-slate-800 focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700"
+                className="mt-0.5 h-9 w-full rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-[13px] text-slate-800 focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
               />
               {filters.to && <span className="block">{formatGcToEc(filters.to)} E.C.</span>}
             </label>
@@ -1723,7 +1723,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
               <button
                 type="button"
                 onClick={canOpenAssets ? () => openAssets({ category: 'MOTORCYCLE' }) : undefined}
-                className="group flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-left transition hover:bg-emerald-50 hover:border-emerald-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+                className="group flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-left transition hover:bg-emerald-50 hover:border-emerald-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 title="View motorcycles on Assets page"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-2xs transition-transform group-hover:scale-105">

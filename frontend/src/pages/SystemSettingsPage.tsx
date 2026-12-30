@@ -59,7 +59,7 @@ export const SystemSettingsPage: React.FC = () => {
       onClick={() => handlePolicyChange(policy)}
       disabled={!canEdit || saving}
       aria-pressed={slipAttachmentPolicy === policy}
-      className={`px-3.5 py-1.5 rounded-[4px] text-xs font-bold transition ${
+      className={`px-3.5 py-1.5 rounded-[3px] text-xs font-bold transition ${
         slipAttachmentPolicy === policy ? `${activeClass} text-white shadow-xs` : 'text-slate-600 enabled:hover:text-slate-900 enabled:hover:bg-slate-100'
       } ${canEdit ? 'cursor-pointer' : 'cursor-not-allowed'} disabled:opacity-80`}
     >
@@ -101,7 +101,7 @@ export const SystemSettingsPage: React.FC = () => {
               onClick={() => handleScannedFieldChange(false)}
               disabled={!canEdit || saving}
               aria-pressed={!showScannedSlipField}
-              className={`px-3.5 py-1.5 rounded-[4px] text-xs font-bold transition ${
+              className={`px-3.5 py-1.5 rounded-[3px] text-xs font-bold transition ${
                 !showScannedSlipField ? 'bg-moa-green text-white shadow-xs' : 'text-slate-600 enabled:hover:text-slate-900 enabled:hover:bg-slate-100'
               } ${canEdit ? 'cursor-pointer' : 'cursor-not-allowed'} disabled:opacity-80`}
             >
@@ -112,7 +112,7 @@ export const SystemSettingsPage: React.FC = () => {
               onClick={() => handleScannedFieldChange(true)}
               disabled={!canEdit || saving}
               aria-pressed={showScannedSlipField}
-              className={`px-3.5 py-1.5 rounded-[4px] text-xs font-bold transition ${
+              className={`px-3.5 py-1.5 rounded-[3px] text-xs font-bold transition ${
                 showScannedSlipField ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 enabled:hover:text-slate-900 enabled:hover:bg-slate-100'
               } ${canEdit ? 'cursor-pointer' : 'cursor-not-allowed'} disabled:opacity-80`}
             >

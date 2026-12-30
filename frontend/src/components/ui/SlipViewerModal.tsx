@@ -147,7 +147,7 @@ const PdfPages: React.FC<{ objectUrl: string; fileName: string; heightClass: str
       <div className={`flex flex-col items-center justify-center gap-3 bg-white p-6 text-center ${heightClass}`}>
         <FileText className="h-8 w-8 text-slate-400" />
         <p className="text-xs text-slate-600">This PDF can't be shown here.</p>
-        <a href={objectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
+        <a href={objectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
           <ExternalLink className="h-3.5 w-3.5" /> Open the PDF
         </a>
       </div>

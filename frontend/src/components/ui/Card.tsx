@@ -18,9 +18,9 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   const isClickable = !!props.onClick;
   const variantStyles = {
-    default: 'bg-white border border-slate-200 shadow-xs',
+    default: 'bg-white border border-line-soft',
     subtle: 'bg-slate-50/70 border border-slate-200',
-    bordered: 'bg-white border-2 border-slate-300 shadow-xs',
+    bordered: 'bg-white border border-line',
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -34,7 +34,7 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       className={clsx(
-        'rounded-2xl p-4 sm:p-5 transition-shadow duration-200 ease-in-out hover:shadow-md hover:bg-slate-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+        'rounded-[10px] p-4 sm:p-5 transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
         isClickable && 'cursor-pointer',
         variantStyles[variant],
         className

@@ -150,7 +150,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
 
             <label
               htmlFor="employee-import-file"
-              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[4px] border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[3px] border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40"
             >
               {busy === 'checking' ? (
                 <RefreshCw className="h-7 w-7 animate-spin text-emerald-700" />
@@ -212,7 +212,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
                       aria-pressed={filter === a}
                       onClick={() => setFilter(a)}
                       disabled={count === 0 && a !== 'ALL'}
-                      className={`rounded-[4px] border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer disabled:cursor-default disabled:opacity-40 ${
+                      className={`rounded-[3px] border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer disabled:cursor-default disabled:opacity-40 ${
                         filter === a ? 'border-moa-green bg-moa-green text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
@@ -281,7 +281,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
                   type="button"
                   onClick={reset}
                   disabled={busy !== null}
-                  className="flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Choose another file

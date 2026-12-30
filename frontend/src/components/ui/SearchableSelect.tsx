@@ -132,14 +132,14 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         aria-controls={`${id}-list`}
         autoFocus={autoFocus}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex ${compact ? 'h-9' : 'h-10'} w-full items-center justify-between gap-2 rounded-[4px] border border-slate-300 hover:border-slate-500 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 bg-white px-3 text-left text-[13px] transition-colors focus:outline-none cursor-pointer`}
+        className={`flex ${compact ? 'h-9' : 'h-10'} w-full items-center justify-between gap-2 rounded-[3px] border border-field hover:border-field-hover focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] bg-white px-3 text-left text-[13px] transition-colors focus:outline-none cursor-pointer`}
       >
         <span className={`truncate ${selected ? 'text-slate-900' : 'text-slate-400'}`}>{selected ? selected.label : placeholder}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="mt-1 overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_16px_40px_-12px_rgba(15,23,42,0.35)]">
+        <div className="mt-1 overflow-hidden rounded-[3px] border border-line bg-white shadow-[0_8px_24px_rgba(25,33,43,0.16)]">
           <div className="relative border-b border-slate-200 p-2">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
@@ -152,7 +152,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               aria-label="Search the list"
               aria-controls={`${id}-list`}
               autoComplete="off"
-              className="h-8 w-full rounded-[4px] border border-slate-200 bg-white pl-7 pr-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="h-8 w-full rounded-[3px] border border-slate-200 bg-white pl-7 pr-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-focus-ring focus:bg-white focus:outline-none"
             />
           </div>
           <ul id={`${id}-list`} ref={listRef} role="listbox" className="max-h-60 overflow-auto p-1 text-[13px]">

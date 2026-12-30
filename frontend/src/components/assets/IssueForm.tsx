@@ -1048,7 +1048,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                       <button
                         type="button"
                         onClick={() => setRows((rs) => [...rs, newRow()])}
-                        className="inline-flex items-center gap-1 rounded-[4px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add item
@@ -1088,7 +1088,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
         <button
           type="button"
           onClick={() => setShowVehicle(true)}
-          className="inline-flex items-center gap-1.5 rounded-[4px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
         >
           <Car className="h-3.5 w-3.5" />
           Add vehicle details (chassis, plate, engine, accessories, tires)
@@ -1178,7 +1178,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                 <button
                   type="button"
                   onClick={handleAddCustomAccessory}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add custom spare part</span>
@@ -1422,7 +1422,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                   if (what === 'reset') handleReset();
                   else onCancel();
                 }}
-                className="rounded-[4px] border border-rose-300 bg-white px-2 py-1 text-rose-700 hover:bg-rose-50 cursor-pointer"
+                className="rounded-[3px] border border-rose-300 bg-white px-2 py-1 text-rose-700 hover:bg-rose-50 cursor-pointer"
               >
                 {confirming === 'reset' ? 'Clear' : 'Discard'}
               </button>
@@ -1430,7 +1430,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                 type="button"
                 autoFocus
                 onClick={() => setConfirming(null)}
-                className="rounded-[4px] border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="rounded-[3px] border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Keep editing
               </button>

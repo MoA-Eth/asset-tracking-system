@@ -52,7 +52,7 @@ describe('LinkedIn-Style Skeleton Components', () => {
 
     it('renders SkeletonButton with button-like dimensions', () => {
       const { container } = render(<SkeletonButton size="md" width="w-28" />);
-      expect(container.firstChild).toHaveClass('w-28', 'rounded-[4px]');
+      expect(container.firstChild).toHaveClass('w-28', 'rounded-[3px]');
     });
 
     it('renders SkeletonCard with border and shadow', () => {

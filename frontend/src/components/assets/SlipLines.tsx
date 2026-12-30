@@ -340,7 +340,7 @@ export const ReceiptItems: React.FC<{
           <button
             type="button"
             onClick={onAdd}
-            className="inline-flex items-center gap-1 rounded-[4px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             Add item

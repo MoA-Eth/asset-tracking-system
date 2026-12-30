@@ -571,7 +571,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, voucher, serial, or code…"
-              className="w-full h-8.5 pl-9 pr-3 rounded-lg border border-slate-200 text-xs focus:border-emerald-600 focus:outline-none placeholder:text-slate-400"
+              className="w-full h-8.5 pl-9 pr-3 rounded-lg border border-field hover:border-field-hover text-xs focus:border-focus-ring focus:outline-none placeholder:text-slate-400"
             />
           </div>
 
@@ -579,7 +579,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
           <select
             value={storeFilter}
             onChange={(e) => setStoreFilter(e.target.value)}
-            className="h-8.5 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:border-emerald-600 focus:outline-none"
+            className="h-8.5 px-2.5 rounded-lg border border-field hover:border-field-hover text-xs text-slate-700 bg-white focus:border-focus-ring focus:outline-none"
           >
             <option value="ALL">All Stores ({locations.length})</option>
             {locations.map((loc) => (
@@ -593,7 +593,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="h-8.5 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white focus:border-emerald-600 focus:outline-none"
+            className="h-8.5 px-2.5 rounded-lg border border-field hover:border-field-hover text-xs text-slate-700 bg-white focus:border-focus-ring focus:outline-none"
           >
             <option value="ALL">All Conflict Types</option>
             <option value="SERIAL">Serial Number Matches</option>

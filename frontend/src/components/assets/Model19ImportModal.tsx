@@ -292,7 +292,7 @@ export const Model19ImportModal: React.FC<{
 
             <label
               htmlFor="model19-import-file"
-              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[4px] border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[3px] border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40"
             >
               {busy === 'reading' ? <RefreshCw className="h-7 w-7 animate-spin text-emerald-700" /> : <FileSpreadsheet className="h-7 w-7 text-emerald-700" />}
               <span className="text-sm font-semibold text-slate-900">{busy === 'reading' ? `Reading ${fileName}…` : 'Choose the filled-in template (.xlsx)'}</span>
@@ -635,7 +635,7 @@ export const Model19ImportModal: React.FC<{
                       checked={allowDuplicates}
                       onChange={(e) => setAllowDuplicates(e.target.checked)}
                       disabled={busy !== null}
-                      className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+                      className="rounded border-slate-300 text-emerald-600 focus:ring-focus-ring h-3.5 w-3.5"
                     />
                     <span>Allow registration if items match existing assets in store</span>
                   </label>
@@ -644,7 +644,7 @@ export const Model19ImportModal: React.FC<{
                     type="button"
                     onClick={() => send(true)}
                     disabled={busy !== null || ready.length === 0}
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {busy === 'sending' ? <RefreshCw className="h-4 w-4 animate-spin text-slate-500" /> : <FileEdit className="h-4 w-4 text-slate-500" />}
                     {busy === 'sending' ? 'Saving drafts…' : `Save ${ready.length} as Draft${ready.length === 1 ? '' : 's'}`}

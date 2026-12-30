@@ -275,7 +275,7 @@ const IfmisTagField: React.FC<{ itemId?: string; tag?: string; onSave?: (tag: st
                 if (e.key === 'Enter') { e.preventDefault(); if (!tagConflict && !checkingTag) save(); }
                 if (e.key === 'Escape') { e.stopPropagation(); setDraft(null); }
               }}
-              className={`min-w-0 flex-1 rounded-[3px] border ${tagConflict ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-100'} bg-white px-2.5 py-1.5 font-mono text-xs uppercase focus:outline-hidden focus:ring-2`}
+              className={`min-w-0 flex-1 rounded-[3px] border ${tagConflict ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : 'border-field hover:border-field-hover focus:border-focus-ring focus:ring-focus-ring'} bg-white px-2.5 py-1.5 font-mono text-xs uppercase focus:outline-hidden focus:ring-2`}
             />
             <button type="button" onClick={save} disabled={saving || !!tagConflict || checkingTag} className={btn.row}>{saving ? 'Saving…' : 'Save'}</button>
             <button type="button" onClick={() => setDraft(null)} disabled={saving} className={btn.row}>Cancel</button>
@@ -354,7 +354,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                 disabled={!onPrevious}
                 aria-label="Previous asset"
                 title="Previous asset (↑)"
-                className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-slate-200 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                className="flex h-6 w-6 items-center justify-center rounded-[3px] border border-slate-200 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
@@ -365,7 +365,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                 disabled={!onNext}
                 aria-label="Next asset"
                 title="Next asset (↓)"
-                className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-slate-200 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                className="flex h-6 w-6 items-center justify-center rounded-[3px] border border-slate-200 text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>

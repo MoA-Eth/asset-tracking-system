@@ -2092,7 +2092,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
           <button
             type="button"
             onClick={() => setShowVehicle(true)}
-            className="inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition cursor-pointer shadow-sm select-none"
+            className="inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition cursor-pointer shadow-sm select-none"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add vehicle details</span>
@@ -2183,7 +2183,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
                 <button
                   type="button"
                   onClick={handleAddCustomAccessory}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add custom spare part</span>
@@ -2348,7 +2348,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
                   if (what === 'reset') handleReset();
                   else onCancel();
                 }}
-                className="rounded-[4px] border border-rose-300 bg-white px-2 py-1 text-rose-700 hover:bg-rose-50 cursor-pointer"
+                className="rounded-[3px] border border-rose-300 bg-white px-2 py-1 text-rose-700 hover:bg-rose-50 cursor-pointer"
               >
                 {confirming === 'reset' ? 'Clear' : 'Discard'}
               </button>
@@ -2356,7 +2356,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
                 type="button"
                 autoFocus
                 onClick={() => setConfirming(null)}
-                className="rounded-[4px] border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="rounded-[3px] border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Keep editing
               </button>

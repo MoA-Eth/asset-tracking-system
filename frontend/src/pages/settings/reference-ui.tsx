@@ -30,7 +30,7 @@ export const StatusTabs: React.FC<{ value: StatusFilter; onChange: (v: StatusFil
         type="button"
         aria-pressed={value === key}
         onClick={() => onChange(key)}
-        className={`rounded-[4px] px-3 py-1.5 transition cursor-pointer ${value === key ? btn.tabActive : 'text-slate-600 hover:text-slate-900'}`}
+        className={`rounded-[3px] px-3 py-1.5 transition cursor-pointer ${value === key ? btn.tabActive : 'text-slate-600 hover:text-slate-900'}`}
       >
         {label}
       </button>

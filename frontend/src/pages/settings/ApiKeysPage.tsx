@@ -18,7 +18,7 @@ const StatusPill: React.FC<{ status: ApiKey['status'] }> = ({ status }) => {
     REVOKED: 'bg-rose-50 text-rose-800 border-rose-200',
     EXPIRED: 'bg-slate-100 text-slate-700 border-slate-200',
   }[status];
-  return <span className={`inline-flex rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold ${look}`}>{status === 'ACTIVE' ? 'Active' : status === 'REVOKED' ? 'Revoked' : 'Expired'}</span>;
+  return <span className={`inline-flex rounded-[3px] border px-2 py-0.5 text-[11px] font-semibold ${look}`}>{status === 'ACTIVE' ? 'Active' : status === 'REVOKED' ? 'Revoked' : 'Expired'}</span>;
 };
 
 /** The server addresses a key may be used from, as the person types them */

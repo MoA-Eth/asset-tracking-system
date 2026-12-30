@@ -601,7 +601,7 @@ export const SlipRecord: React.FC<SlipRecordProps> = ({ rows, partly, onOpenItem
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') onOpenItem(r.item.id);
                   }}
-                  className="cursor-pointer hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
+                  className="cursor-pointer hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
                 >
                   <td className="px-3 py-2">
                     <span className="block text-slate-900">{r.item.name}</span>

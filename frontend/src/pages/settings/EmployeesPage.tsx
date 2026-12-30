@@ -424,7 +424,7 @@ export const EmployeesPage: React.FC = () => {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, employee ID, unit or job title…"
                   aria-label="Search employees"
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 hover:border-slate-500 rounded-[4px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition-colors"
+                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
                 />
               </div>
 
@@ -484,7 +484,7 @@ export const EmployeesPage: React.FC = () => {
                       type="button"
                       onClick={() => setImportOpen(true)}
                       title="Import employees from Excel"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 transition cursor-pointer shadow-2xs shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 transition cursor-pointer shadow-2xs shrink-0"
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
                       <span>Import from Excel</span>
@@ -503,7 +503,7 @@ export const EmployeesPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
                 <span className="text-[11px] font-medium text-slate-500">Active filters:</span>
                 {statusFilter !== 'ACTIVE' && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                     <span>Status: {statusFilter === 'INACTIVE' ? 'Deactivated' : 'All'}</span>
                     <button
                       type="button"
@@ -516,7 +516,7 @@ export const EmployeesPage: React.FC = () => {
                   </span>
                 )}
                 {deptFilter !== 'ALL' && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                     <span>Dept: {departments.find((d) => d.id === deptFilter)?.nameEn ?? deptFilter}</span>
                     <button
                       type="button"

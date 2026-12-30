@@ -235,7 +235,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
                   aria-label="Search staff"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 hover:border-slate-500 rounded-[4px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition-colors"
+                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
                 />
             </div>
 
@@ -296,7 +296,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
               <span className="text-[11px] font-medium text-slate-500">Active filters:</span>
               {roleFilter !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                   <span>Role: {ROLE_LABELS[roleFilter] || roleFilter}</span>
                   <button
                     type="button"
@@ -309,7 +309,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
                 </span>
               )}
               {selectedDeptFilter !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                   <span>Dept: {departmentLabel(departments.find((d) => d.id === selectedDeptFilter))}</span>
                   <button
                     type="button"
@@ -423,7 +423,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
                             disabled={updatingId !== null || !canAssign}
                             aria-label={`Role for ${emp.fullNameEn}`}
                             onChange={(e) => handleRoleChange(emp.id, e.target.value as UserRole)}
-                            className="px-2.5 py-1 bg-white border border-slate-300 rounded-[4px] text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600 disabled:opacity-50 cursor-pointer"
+                            className="px-2.5 py-1 bg-white border border-field hover:border-field-hover rounded-[3px] text-xs font-semibold text-slate-800 focus:outline-none focus:border-focus-ring disabled:opacity-50 cursor-pointer"
                           >
                             {Object.values(UserRole).map((r) => (
                               <option key={r} value={r}>

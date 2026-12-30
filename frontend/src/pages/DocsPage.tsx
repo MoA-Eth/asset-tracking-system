@@ -81,7 +81,7 @@ export const DocsPage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search the guides…"
-            className="w-full py-2 pl-9 pr-3 bg-white border border-slate-300 hover:border-slate-500 rounded-[4px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition-colors"
+            className="w-full py-2 pl-9 pr-3 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
           />
         </div>
 
@@ -109,7 +109,7 @@ export const DocsPage: React.FC = () => {
                       type="button"
                       onClick={() => open(g.id)}
                       aria-current={g.id === guide.id ? 'page' : undefined}
-                      className={`w-full rounded-[4px] px-2.5 py-1.5 text-left transition cursor-pointer ${
+                      className={`w-full rounded-[3px] px-2.5 py-1.5 text-left transition cursor-pointer ${
                         g.id === guide.id ? 'bg-emerald-50 text-emerald-900' : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >

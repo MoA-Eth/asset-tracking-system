@@ -55,7 +55,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
       onClick={handleClick}
       aria-label={label}
       title={title || label}
-      className={`inline-flex items-center justify-center transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 cursor-pointer select-none shrink-0 ${SIZE_STYLES[size].btn} ${TONE_STYLES[tone]} ${className}`}
+      className={`inline-flex items-center justify-center transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 cursor-pointer select-none shrink-0 ${SIZE_STYLES[size].btn} ${TONE_STYLES[tone]} ${className}`}
       {...rest}
     >
       <ArrowLeft className={SIZE_STYLES[size].icon} />
