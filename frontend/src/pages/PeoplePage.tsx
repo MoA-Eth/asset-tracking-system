@@ -20,7 +20,9 @@ import { btn, table } from '../components/ui/theme';
 import { formatETBTotal } from '../utils/eth-date';
 import { valueOf } from '../utils/item-cost';
 import { firstOpenRequest, holdingsByEmployee, issuableItems, openRequestsByItem, Holdings } from '../utils/store-data';
-import { onStoreAction, StoreOp, takePerson, takeStoreAction } from '../utils/store-action';
+import { onStoreAction, requestPerson, StoreOp, takePerson, takeStoreAction } from '../utils/store-action';
+import { requestOpenItem } from '../components/assets/slip-groups';
+import { RecordDetailModal } from '../components/ui/RecordDetailModal';
 
 /**
  * Who holds what, read from the person's side. Issue, transfer and return start here: pick the person, then what
@@ -59,6 +61,9 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const canTransfer = can('transfers.write');
   // A Manager reads this as a report: no requests to see, so none are shown as waiting
   const readsRequests = can('approvals.read');
+  // The item page is the register's; a reader of reports alone sees the item's details in a window instead
+  const opensItemPage = user?.allowedTabs?.includes('assets') ?? false;
+  const [viewingItemId, setViewingItemId] = useState<string | null>(null);
 
   const [items, setItems] = useState<ItemWithRelations[]>([]);
   const [approvals, setApprovals] = useState<TransactionApproval[]>([]);
@@ -381,7 +386,18 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                             </td>
                           )}
                           <td className="px-4 py-2.5">
-                            <span className="font-semibold text-ink">{i.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!opensItemPage) return setViewingItemId(i.id);
+                                // Back from the item returns to this person
+                                requestOpenItem(i.id, { tab: 'people', label: person.fullNameEn, onBack: () => requestPerson(person.id) });
+                                onNavigate('assets');
+                              }}
+                              className="text-left font-semibold text-ink hover:text-moa-green hover:underline cursor-pointer"
+                            >
+                              {i.name}
+                            </button>
                             <span className={`block ${table.code}`}>{i.itemCode}</span>
                           </td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{units} {i.uom || 'EA'}</td>
@@ -402,6 +418,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
         <Model22PrintModal isOpen={!!voucher22} voucher={voucher22} onClose={() => setVoucher22(null)} />
         <Model21PrintModal isOpen={!!voucher21} voucher={voucher21} onClose={() => setVoucher21(null)} />
+        {viewingItemId && <RecordDetailModal itemId={viewingItemId} onClose={() => setViewingItemId(null)} />}
       </div>
     );
   }

@@ -61,7 +61,7 @@ export const ROLE_POLICY: Record<UserRole, {
     approvalResponsibility: 'Submits requests; cannot approve',
     permissions: [...readPermissions, 'stock-in.write', 'stock-out.write', 'transfers.write', 'disposals.write', 'slips.upload', 'approvals.read', 'reports.read'],
     // Opens on Store work: what they come to do is receive, issue, transfer, return or dispose
-    allowedTabs: ['home', 'store-work', 'assets', 'people', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'store-work',
+    allowedTabs: ['home', 'store-work', 'receive', 'dispose', 'assets', 'people', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'store-work',
   },
   TEAM_LEADER: {
     name: 'Team Leader', description: 'Reviews technical details before final authorization.',
@@ -188,7 +188,7 @@ export function hasPermission(role: unknown, permission: Permission): boolean {
 export function computeAllowedTabs(role: UserRole, permissions: Permission[]): { allowedTabs: string[]; landingTab: string } {
   if (role === UserRole.SUPER_ADMIN) {
     return {
-      allowedTabs: ['dashboard', 'store-work', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
+      allowedTabs: ['dashboard', 'store-work', 'receive', 'dispose', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
       landingTab: 'dashboard',
     };
   }
@@ -210,6 +210,10 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   }
   // The store's operations (receive, issue, transfer, return, dispose) in one place, for those who record them
   if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p))) tabs.add('store-work');
+  // Receiving a Model 19 has its own screen under Store work
+  if (permissions.includes('stock-in.write')) tabs.add('receive');
+  // So does choosing what to dispose of
+  if (permissions.includes('disposals.write')) tabs.add('dispose');
   if (permissions.includes('approvals.endorse') || permissions.includes('approvals.authorize')) {
     tabs.add('approvals');
   }

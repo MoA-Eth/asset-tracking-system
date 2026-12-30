@@ -1,7 +1,7 @@
 /**
  * The store's operations, as the side menu and the Store work page offer them. Issue, transfer and return start
- * from the person (the People page, asked to pick one); receiving starts from the Model 19 and disposal from the
- * items (the Assets page). A page hands the next one what to open here, for this visit only.
+ * from the person (the People page, asked to pick one); receiving has its own screen (the Model 19), and disposal
+ * one to choose the items. A page hands the next one what to open here, for this visit only.
  */
 export type StoreOp = 'receive' | 'issue' | 'transfer' | 'return' | 'dispose';
 
@@ -22,7 +22,7 @@ export const opOfTab = (tab: string): StoreOp | null => {
 };
 
 /** The page an operation starts on */
-export const startTabOf = (op: StoreOp): 'assets' | 'people' => (op === 'receive' || op === 'dispose' ? 'assets' : 'people');
+export const startTabOf = (op: StoreOp): 'receive' | 'dispose' | 'people' => (op === 'receive' || op === 'dispose' ? op : 'people');
 
 let pending: StoreOp | null = null;
 const listeners = new Set<(op: StoreOp) => void>();

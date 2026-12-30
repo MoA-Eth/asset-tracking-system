@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ItemWithRelations } from '../../types/asset-management';
 import { RecordDetailModal } from '../ui/RecordDetailModal';
 import { NAV_SECTIONS, SETTINGS_NAV } from './navigation';
-import { groupBySlip, isSlipGroup, requestOpenSlip, slipKey, slipNames, voucherSize } from '../assets/slip-groups';
+import { groupBySlip, isSlipGroup, requestOpenItem, requestOpenSlip, slipKey, slipNames, voucherSize } from '../assets/slip-groups';
 
 interface GlobalSearchProps {
   onNavigate: (tab: string) => void;
@@ -149,6 +149,10 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
     else if (hit.kind === 'slip') {
       // The receipt opens in the register, with its details and items
       requestOpenSlip(hit.id);
+      onNavigate('assets');
+    } else if (user?.allowedTabs?.includes('assets')) {
+      // Its own page in the register, where it can also be issued, transferred or returned
+      requestOpenItem(hit.item.id);
       onNavigate('assets');
     } else setViewingItemId(hit.item.id);
   };

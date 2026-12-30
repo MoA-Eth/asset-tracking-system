@@ -276,7 +276,8 @@ describe('RBAC Permission Matrix Enforcement', () => {
     });
 
     it('opens Store work for those who record store work, and People for whoever sees the register', () => {
-      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['store-work', 'people']));
+      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['store-work', 'receive', 'dispose', 'people']));
+      expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('receive');
       // Approvers follow the register read-only: they see who holds what, but record no store work
       expect(tabsOf(UserRole.TEAM_LEADER)).toContain('people');
       expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('store-work');

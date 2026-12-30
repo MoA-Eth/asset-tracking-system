@@ -86,7 +86,7 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'operations',
     label: 'Inventory',
     items: [
-      { id: 'store-work', label: 'Store work', icon: ClipboardList, hint: 'Receive, issue, transfer, return or dispose', children: STORE_WORK_CHILDREN, activeOn: ['people'] },
+      { id: 'store-work', label: 'Store work', icon: ClipboardList, hint: 'Receive, issue, transfer, return or dispose', children: STORE_WORK_CHILDREN, activeOn: ['people', 'receive', 'dispose'] },
       { id: 'assets', label: 'Assets', icon: Box, hint: 'Every asset record: receive (Model 19), issue (Model 22), transfer or return (Model 21)' },
     ],
   },

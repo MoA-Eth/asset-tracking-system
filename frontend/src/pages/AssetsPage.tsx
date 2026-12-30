@@ -41,8 +41,7 @@ import { SlipRecord, SlipStatus, SlipUnitCost, slipLineTotal } from '../componen
 import { inCategory } from '../components/assets/receipt-options';
 import { assetsViewKey } from '../utils/assets-view';
 import { firstOpenRequest, issuableItems, openRequestsByItem } from '../utils/store-data';
-import { onStoreAction, takeStoreAction } from '../utils/store-action';
-import { OPEN_CORRECTION_EVENT, OPEN_SLIP_EVENT, slipKey, slipNames, takePendingCorrection, takePendingSlip, voucherSize } from '../components/assets/slip-groups';
+import { ItemOrigin, OPEN_CORRECTION_EVENT, OPEN_ITEM_EVENT, OPEN_SLIP_EVENT, takePendingItem, slipKey, slipNames, takePendingCorrection, takePendingSlip, voucherSize } from '../components/assets/slip-groups';
 import { Model19PrintModal } from '../components/ui/Model19PrintModal';
 import { Model22PrintModal } from '../components/ui/Model22PrintModal';
 import { Model21PrintModal } from '../components/ui/Model21PrintModal';
@@ -300,11 +299,18 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   const [disposing, setDisposing] = useState<{ itemId: string } | null>(null);
   // The asset record open beside the list, and whether what it has pending is being corrected in place
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The page the open record was opened from (a search, a person's holdings), to go back to
+  const [cameFrom, setCameFrom] = useState<ItemOrigin | null>(null);
   const [editing, setEditing] = useState(false);
   // A Model 19 of several items open beside the list; and the one an item was opened from, to go back to
   const [selectedSlip, setSelectedSlip] = useState<string | null>(null);
   const [slipBack, setSlipBack] = useState<string | null>(null);
   const closeRecord = () => {
+    if (cameFrom) {
+      setCameFrom(null);
+      cameFrom.onBack?.();
+      onNavigate?.(cameFrom.tab);
+    }
     setSelectedId(null);
     setSelectedSlip(null);
     setSlipBack(null);
@@ -2091,6 +2097,21 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     return () => window.removeEventListener(OPEN_SLIP_EVENT, openRequested);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slips]);
+  // One item chosen elsewhere (a search, a person's holdings) opens here as its own page
+  useEffect(() => {
+    const openRequested = () => {
+      const taken = takePendingItem((id) => rows.some((r) => r.item.id === id));
+      if (!taken) return;
+      openRecord(taken.itemId);
+      setCameFrom(taken.from ?? null);
+      // Chosen on the Dispose screen: its disposal form opens straight away
+      if (taken.action === 'dispose' && canDispose) setDisposing({ itemId: taken.itemId });
+    };
+    openRequested();
+    window.addEventListener(OPEN_ITEM_EVENT, openRequested);
+    return () => window.removeEventListener(OPEN_ITEM_EVENT, openRequested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows]);
   // A request an approver chose to correct from the approvals queue opens in its record's edit form
   useEffect(() => {
     const openRequested = () => {
@@ -2248,25 +2269,6 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   // Units on issues still waiting stay in store until the last approver approves, so all of them can be requested again
   const availableItems = useMemo(() => issuableItems(items, approvals), [items, approvals]);
 
-  // Receive and Dispose, chosen in the side menu or on Store work, start here: receiving from a new Model 19,
-  // disposal from the items themselves (their ⋮ menu)
-  useEffect(() => {
-    const start = (op: string) => {
-      if (op === 'receive' && canReceive) openReceipt();
-      else if (op === 'dispose') toast.info('Choose what to dispose of', "Open the item's ⋮ menu and pick Dispose.");
-    };
-    if (!loading) {
-      const op = takeStoreAction(['receive', 'dispose']);
-      if (op) start(op);
-    }
-    return onStoreAction((op) => {
-      if (loading || (op !== 'receive' && op !== 'dispose')) return;
-      takeStoreAction([op]);
-      start(op);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading]);
-
   if (error) {
     return (
       <div className="p-8 rounded-2xl bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
@@ -2422,7 +2424,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
           ) : selectedRow ? (
             <AssetRecord
               backTo={
-                slipBack && slips.has(slipBack)
+                cameFrom
+                  ? { label: cameFrom.label, onClick: closeRecord }
+                  : slipBack && slips.has(slipBack)
                   ? { label: `Model 19 #${slips.get(slipBack)![0].row.item.ifmisSlipNumber}`, onClick: () => openSlip(slipBack) }
                   : undefined
               }
@@ -2454,9 +2458,10 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 setDisposing(null);
                 setEditing(false);
               }}
-              position={recordIndex >= 0 ? { index: recordIndex, total: flatSelectableIds.length } : undefined}
-              onPrevious={previousId ? () => openRecord(previousId) : undefined}
-              onNext={nextId ? () => openRecord(nextId) : undefined}
+              // Opened on its own from elsewhere: no list around it to step through
+              position={!cameFrom && recordIndex >= 0 ? { index: recordIndex, total: flatSelectableIds.length } : undefined}
+              onPrevious={!cameFrom && previousId ? () => openRecord(previousId) : undefined}
+              onNext={!cameFrom && nextId ? () => openRecord(nextId) : undefined}
               onSaveIfmisTag={
                 selectedRow.item.itemType !== 'CONSUMABLE' &&
                   selectedRow.state !== 'REJECTED' &&

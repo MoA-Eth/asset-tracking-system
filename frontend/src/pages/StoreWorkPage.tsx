@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useRealtimeSync } from '../utils/realtime-sync';
 import { ApprovalStatus, Employee, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
-import { approvalRows, needsChiefDirector } from '../components/assets/slip-groups';
+import { approvalRows, needsChiefDirector, requestOpenItem } from '../components/assets/slip-groups';
 import { recipientOf, requestLabel, shortDate } from '../components/assets/asset-state';
 import { presetAssetsView } from '../utils/assets-view';
 import { holdingsByEmployee } from '../utils/store-data';
@@ -121,7 +121,7 @@ export const StoreWorkPage: React.FC<StoreWorkPageProps> = ({ onNavigate }) => {
           name: i.name,
           note: `${i.itemCode}${holder ? ` · with ${holder}` : ''}`,
           open: () => {
-            presetAssetsView(me, { search: i.itemCode });
+            requestOpenItem(i.id, { tab: 'store-work', label: 'Store work' });
             onNavigate('assets');
           },
         };

@@ -2952,3 +2952,33 @@ describe('Assets: a Model 19 of several lines in one row', () => {
     expect(await screen.findByText('2 lines')).toBeInTheDocument();
   });
 });
+
+describe('One item opened from elsewhere', () => {
+  it('opens as its own page, with its actions, and goes back to where it was opened from', async () => {
+    const { requestOpenItem } = await import('../components/assets/slip-groups');
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    const onBack = vi.fn();
+    requestOpenItem('S2', { tab: 'people', label: 'Almaz Ayana', onBack });
+    render(<AssetsPage currentRole={UserRole.DATA_ENCODER} onNavigate={onNavigate} />);
+
+    const record = await screen.findByRole('region', { name: /Asset record/ });
+    expect(within(within(record).getByRole('toolbar', { name: 'Asset actions' })).getByRole('button', { name: 'Issue (Model 22)' })).toBeInTheDocument();
+    // Not stepped through a list it wasn't opened from
+    expect(screen.queryByRole('button', { name: /Next asset/i })).toBeNull();
+
+    await user.click(within(record).getByRole('button', { name: 'Almaz Ayana' }));
+    expect(onBack).toHaveBeenCalled();
+    expect(onNavigate).toHaveBeenCalledWith('people');
+  });
+});
+
+describe('One item opened to dispose of', () => {
+  it('opens with its disposal form', async () => {
+    const { requestOpenItem } = await import('../components/assets/slip-groups');
+    requestOpenItem('S2', { tab: 'dispose', label: 'Choose what to dispose of' }, 'dispose');
+    render(<AssetsPage currentRole={UserRole.DATA_ENCODER} onNavigate={vi.fn()} />);
+    const record = await screen.findByRole('region', { name: 'Asset record MOA-S2' });
+    expect(record.querySelector('form#disposal-form')).not.toBeNull();
+  });
+});

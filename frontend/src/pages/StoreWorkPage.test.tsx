@@ -6,6 +6,7 @@ import { StoreWorkPage } from './StoreWorkPage';
 import { api } from '../api/client';
 import { takePerson } from '../utils/store-action';
 import { assetsViewKey } from '../utils/assets-view';
+import { takePendingItem } from '../components/assets/slip-groups';
 
 let permissions: string[] = [];
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me', role: 'DATA_ENCODER', permissions } }) }));
@@ -82,7 +83,8 @@ describe('Store work', () => {
     await user.clear(search);
     await user.type(search, '0003');
     await user.click(screen.getByRole('button', { name: /Dell Latitude 5540.*MOA-IT-2026-0003 · with Almaz Ayana/ }));
-    expect(JSON.parse(localStorage.getItem(assetsViewKey('me'))!).search).toBe('MOA-IT-2026-0003');
+    // It opens as its own page in the register, and goes back to Store work
+    expect(takePendingItem(() => true)).toEqual({ itemId: 'i1', from: { tab: 'store-work', label: 'Store work' } });
     expect(onNavigate).toHaveBeenLastCalledWith('assets');
   });
 

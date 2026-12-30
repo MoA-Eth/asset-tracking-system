@@ -208,6 +208,22 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           icon: ClipboardList,
           iconColor: 'text-emerald-700',
         };
+      case 'dispose':
+        return {
+          title: 'Dispose of items',
+          am: '',
+          subtitle: 'Choose items in store to write off, sell or donate',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
+      case 'receive':
+        return {
+          title: 'Receive goods',
+          am: '',
+          subtitle: 'Enter the Model 19 from IFMIS',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
       case 'people':
         return {
           title: 'Who holds what',

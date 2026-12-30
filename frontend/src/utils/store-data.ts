@@ -63,3 +63,9 @@ export function holdingsByEmployee(items: ItemWithRelations[]): Map<string, Hold
   }
   return map;
 }
+
+/** What can be disposed of: records in store with no request of any kind waiting on them */
+export function disposableItems(items: ItemWithRelations[], approvals: TransactionApproval[]): ItemWithRelations[] {
+  const waiting = new Set(approvals.filter((a) => a.status === ApprovalStatus.PENDING).map((a) => a.itemId));
+  return items.filter((i) => i.status === ItemStatus.AVAILABLE && !waiting.has(i.id));
+}
