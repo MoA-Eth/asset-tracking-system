@@ -410,6 +410,9 @@ describe('Assets page', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     // Issued from the item's own menu, the Model 22 is for that item only: no lines can be added
     expect(within(record).queryByRole('button', { name: 'Add item' })).toBeNull();
+    // ...and the item itself is fixed: no picker to switch to another one
+    expect(record.querySelector('#stock-out-item')).toBeNull();
+    expect(within(record).getByText(/Issued from this item's menu/)).toBeInTheDocument();
   });
 
   describe('reading a Model 21 PDF into the transfer form', () => {

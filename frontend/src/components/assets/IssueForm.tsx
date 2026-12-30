@@ -977,6 +977,11 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                             <span className="font-mono font-semibold">{editApproval?.itemCode}</span> — {editApproval?.itemName}
                             <span className="block text-[10px] text-slate-500">The item can't be changed. To issue a different item, ask an approver to reject this request.</span>
                           </p>
+                        ) : forOneItem && item ? (
+                          <p className="pt-2 text-slate-800">
+                            <span className="font-mono font-semibold">{item.itemCode}</span> — {item.name}
+                            <span className="block text-[10px] text-slate-500">Issued from this item's menu. To issue a different item, use its own menu.</span>
+                          </p>
                         ) : (
                           <>
                             <label htmlFor={itemId} className="sr-only">{n === 1 ? 'Store item' : `Item ${n} store item`}</label>
