@@ -14,6 +14,15 @@
   --color-moa-green-deep: #06542D; /* the bottom of the side menu, and its popups */
   --color-moa-gold: #FCDD09; /* gold accents */
 
+  /* The side menu, as in the tip reporting system's staff area: deep navy, set apart from the page, with a
+     lighter blue pill for the current page */
+  --color-nav: #0f2744;
+  --color-nav-hover: #183659;
+  --color-nav-active: #22477a;
+  --color-nav-rule: #1d3a5f;
+  --color-nav-text: #d5e1ef;
+  --color-nav-muted: #9fb3c9;
+
   /* Shapes, fields and lines from the tip reporting system, so both MoA apps look alike. Fields: a slate edge
      that still meets the 3:1 contrast a field's border needs, navy under the pointer, a 2px blue edge when
      focused. Lines and dividers are lighter (decorative only). */

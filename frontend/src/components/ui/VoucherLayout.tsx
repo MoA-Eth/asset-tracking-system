@@ -93,7 +93,7 @@ export const VoucherShell: React.FC<VoucherShellProps> = ({
   const approvalState = useLiveApprovalState(model, number, openedState, isOpen);
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 backdrop-blur-xs animate-fadeIn overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 animate-fadeIn overflow-y-auto">
       <div className="bg-white border border-slate-300 rounded-2xl w-full max-w-6xl overflow-hidden shadow-2xl flex flex-col max-h-[96vh]">
         {/* Toolbar (not printed) */}
         <div className="p-3.5 bg-slate-900 text-white flex items-center justify-between print:hidden shrink-0 gap-3">

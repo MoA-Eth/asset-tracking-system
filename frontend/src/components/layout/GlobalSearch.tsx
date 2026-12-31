@@ -222,7 +222,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
           <ul role="listbox" aria-label="Search results">
             {canSearchItems && term.length >= 2 && (
               <>
-                <li role="presentation" className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <li role="presentation" className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10px] font-bold text-slate-500">
                   Items
                   {searching && <RefreshCw className="h-3 w-3 animate-spin text-emerald-700" />}
                   {!searching && items.length > MAX_ITEMS && <span className="font-normal normal-case tracking-normal text-slate-400">first {MAX_ITEMS} of {items.length}; type more to narrow</span>}
@@ -272,7 +272,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
 
             {pageHits.length > 0 && (
               <>
-                <li role="presentation" className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <li role="presentation" className="px-3 pb-1 pt-2 text-[10px] font-bold text-slate-500">
                   {term ? 'Pages' : 'Go to'}
                 </li>
                 {pageHits.map((hit, i) => {

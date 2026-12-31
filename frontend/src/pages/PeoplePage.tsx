@@ -257,11 +257,11 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
 
         <section className="rounded-[10px] border border-line-soft bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-extrabold text-moa-green-deep">
+            <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-moa-green-deep">
               {initialsOf(person.fullNameEn)}
             </span>
             <div className="min-w-0">
-              <h1 className="flex flex-wrap items-center gap-2 text-lg font-extrabold text-ink">
+              <h1 className="flex flex-wrap items-center gap-2 text-lg font-bold text-ink">
                 {person.fullNameEn}
                 {person.isActive === false && (
                   <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">No longer active</span>
@@ -504,7 +504,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         </div>
       ) : (
         <header>
-          <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+          <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
             <Users className="h-5 w-5 text-moa-green" />
             Who holds what
           </h1>

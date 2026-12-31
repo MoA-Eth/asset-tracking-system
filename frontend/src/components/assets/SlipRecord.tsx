@@ -353,7 +353,7 @@ export const SlipUnitCost: React.FC<SlipUnitCostProps> = ({ rows, isOpen, onView
               left: `${pos.left}px`,
               zIndex: 9999,
             }}
-            className="w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xl ring-1 ring-black/5 text-left animate-in fade-in zoom-in-95 duration-150"
+            className="w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_12px_32px_rgba(25,33,43,0.18)] ring-1 ring-black/5 text-left animate-in fade-in zoom-in-95 duration-150"
           >
             <div
               className={`absolute h-2.5 w-2.5 rotate-45 border-slate-200 bg-white ${
@@ -479,7 +479,7 @@ export const SlipRecord: React.FC<SlipRecordProps> = ({ rows, partly, onOpenItem
                   {isCount ? `Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
                 </span>
               </nav>
-              <h3 className="truncate text-base font-extrabold text-slate-900">
+              <h3 className="truncate text-base font-bold text-slate-900">
                 {isCount ? `Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
               </h3>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">

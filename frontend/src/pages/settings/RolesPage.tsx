@@ -475,7 +475,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                   </div>
                   {directory?.permissionGroups.map((group) => (
                     <div key={group.name}>
-                      <h5 className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                      <h5 className="text-[10px] font-bold text-slate-500 mb-2">
                         {group.name}
                       </h5>
                       <ul className="space-y-2">

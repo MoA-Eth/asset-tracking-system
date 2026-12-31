@@ -93,7 +93,7 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
 
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+          <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
             <PackagePlus className="h-5 w-5 text-moa-green" />
             Receive goods
             <span className="text-[13px] font-semibold text-ink-muted">Model 19</span>

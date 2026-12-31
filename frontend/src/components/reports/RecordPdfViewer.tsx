@@ -140,7 +140,7 @@ export const RecordPdfViewer: React.FC<{ itemId: string; onClose: () => void }> 
   return (
     <>
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn"
+        className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/60 animate-fadeIn"
         role="dialog"
         aria-modal="true"
         aria-label={`Item record ${item?.itemCode ?? ''}`}

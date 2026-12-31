@@ -63,7 +63,7 @@ export const CustodyVoucherModal: React.FC<CustodyVoucherModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs animate-fadeIn overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 animate-fadeIn overflow-y-auto">
       <div className="bg-white border border-slate-300 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[95vh]">
         {/* Modal Action Header (Non-printable controls) */}
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between print:hidden shrink-0">

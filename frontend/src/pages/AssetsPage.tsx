@@ -2318,7 +2318,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       </span>
                     </nav>
                     <div className="flex items-center gap-2.5">
-                      <h3 className="text-base font-extrabold text-slate-900">
+                      <h3 className="text-base font-bold text-slate-900">
                         {receipt.editBatch && receipt.editBatch.length > 1
                           ? `Edit receipt · Model 19 #${receipt.edit?.ifmisSlipNumber || ''} (${receipt.editBatch.length} items)`
                           : receipt.edit
@@ -3090,7 +3090,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                                   <td colSpan={7} className="px-5 py-3 border-l-4 border-l-emerald-600">
                                     <div className="rounded-lg border border-slate-200/90 bg-white overflow-hidden shadow-xs">
                                       <table className="min-w-full text-left text-xs divide-y divide-slate-100" aria-label={`Line items in ${entry.slip}`}>
-                                        <thead className="bg-slate-100/90 text-slate-700 font-semibold text-[11px] uppercase tracking-wider">
+                                        <thead className="bg-slate-100/90 text-slate-700 font-semibold text-[11px]">
                                           <tr>
                                             <th className="px-3.5 py-2.5 w-16">Line #</th>
                                             <th className="px-3.5 py-2.5 w-32">Asset Tag</th>

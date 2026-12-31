@@ -712,7 +712,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
                   <div className="rounded-lg border border-rose-200/80 bg-rose-50/20 p-3.5 flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider">
+                        <span className="text-[10px] font-bold text-rose-800">
                           Incoming (Receive Pending)
                         </span>
                         <span className="text-xs font-mono font-bold text-slate-500">
@@ -750,7 +750,7 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
                   <div className="rounded-lg border border-slate-200 bg-slate-50/40 p-3.5 flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className={`text-[10px] font-bold uppercase tracking-wider ${
+                        <span className={`text-[10px] font-bold ${
                           c.existingItem.status === ItemStatus.DISPOSED ? 'text-amber-700' : 'text-emerald-800'
                         }`}>
                           {c.existingItem.status === ItemStatus.DISPOSED
@@ -796,8 +796,8 @@ export const DuplicateAuditPage: React.FC<DuplicateAuditPageProps> = ({ onNaviga
 
       {/* Confirmation Modal for Deletion */}
       {confirmConflict && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-[0_12px_32px_rgba(25,33,43,0.18)] border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
             <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                 <Trash2 size={16} className="text-rose-600" />

@@ -155,7 +155,7 @@ export const CreatePasswordPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="auth-flow-form space-y-4">
             {employeeInfo && (
               <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 text-xs">
-                <p className="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">Invited User</p>
+                <p className="text-[11px] font-semibold text-emerald-800">Invited User</p>
                 <p className="mt-0.5 font-bold text-slate-900 text-sm">{employeeInfo.fullNameEn}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center rounded-full bg-emerald-200/70 px-2 py-0.5 text-[10px] font-bold text-emerald-900">

@@ -25,8 +25,6 @@ import {
   Bike,
   Tractor,
   ArrowRight,
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
   RotateCw,
 } from 'lucide-react';
@@ -159,7 +157,7 @@ type Tone = 'emerald' | 'sky' | 'amber' | 'violet' | 'slate';
 const TONES: Record<Tone, { chip: string; line: string; ring: string; sparkStroke: string; sparkFill: string; badge: string }> = {
   emerald: {
     chip: 'bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-2xs',
-    line: 'bg-gradient-to-r from-emerald-500 to-teal-600',
+    line: 'bg-emerald-500',
     ring: 'hover:border-emerald-300/80',
     sparkStroke: '#10b981',
     sparkFill: '#ecfdf5',
@@ -167,7 +165,7 @@ const TONES: Record<Tone, { chip: string; line: string; ring: string; sparkStrok
   },
   sky: {
     chip: 'bg-sky-50 text-blue-600 border border-blue-100 shadow-2xs',
-    line: 'bg-gradient-to-r from-blue-500 to-indigo-600',
+    line: 'bg-blue-500',
     ring: 'hover:border-blue-300/80',
     sparkStroke: '#3b82f6',
     sparkFill: '#eff6ff',
@@ -175,7 +173,7 @@ const TONES: Record<Tone, { chip: string; line: string; ring: string; sparkStrok
   },
   amber: {
     chip: 'bg-amber-50 text-amber-600 border border-amber-100 shadow-2xs',
-    line: 'bg-gradient-to-r from-amber-500 to-orange-500',
+    line: 'bg-amber-500',
     ring: 'hover:border-amber-300/80',
     sparkStroke: '#f59e0b',
     sparkFill: '#fffbeb',
@@ -183,7 +181,7 @@ const TONES: Record<Tone, { chip: string; line: string; ring: string; sparkStrok
   },
   violet: {
     chip: 'bg-purple-50 text-purple-600 border border-purple-100 shadow-2xs',
-    line: 'bg-gradient-to-r from-purple-500 to-violet-600',
+    line: 'bg-purple-500',
     ring: 'hover:border-purple-300/80',
     sparkStroke: '#8b5cf6',
     sparkFill: '#f5f3ff',
@@ -198,59 +196,6 @@ const TONES: Record<Tone, { chip: string; line: string; ring: string; sparkStrok
     badge: 'bg-slate-50 text-slate-700 border border-slate-200',
   },
 };
-
-const SparklineWave: React.FC<{ tone: Tone; badge?: string }> = ({ tone, badge }) => {
-  const t = TONES[tone];
-  return (
-    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100/90 mt-2">
-      <svg className="h-7 w-28 overflow-visible shrink-0" viewBox="0 0 100 28" fill="none" aria-hidden="true">
-        <path
-          d="M0 20 C20 22, 35 8, 55 14 C75 20, 85 4, 100 8 L100 28 L0 28 Z"
-          fill={t.sparkFill}
-        />
-        <path
-          d="M0 20 C20 22, 35 8, 55 14 C75 20, 85 4, 100 8"
-          stroke={t.sparkStroke}
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-      {badge && (
-        <span className={`inline-flex items-center gap-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${t.badge} shadow-2xs shrink-0`}>
-          {badge}
-        </span>
-      )}
-    </div>
-  );
-};
-
-const IconChip: React.FC<{ icon: React.ElementType; tone: Tone; size?: 'sm' | 'md' | 'lg' }> = ({ icon: Icon, tone, size = 'md' }) => (
-  <span
-    className={`flex shrink-0 items-center justify-center rounded-xl ${TONES[tone].chip} ${
-      size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-12 w-12' : 'h-11 w-11'
-    }`}
-    aria-hidden
-  >
-    <Icon className={size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-6 w-6' : 'h-5 w-5'} />
-  </span>
-);
-
-const ClockIllustration: React.FC = () => (
-  <div className="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-    <div className="absolute inset-0 rounded-full bg-amber-200/50 blur-md transform scale-110" />
-    <div className="absolute inset-1 rounded-full bg-amber-100/70" />
-    <svg className="relative w-20 h-20 sm:w-24 sm:h-24 text-amber-600 drop-shadow-xs" viewBox="0 0 100 100" fill="none">
-      <circle cx="50" cy="50" r="42" stroke="#d97706" strokeWidth="5" fill="#fef3c7" fillOpacity="0.5" />
-      <line x1="50" y1="14" x2="50" y2="20" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
-      <line x1="86" y1="50" x2="80" y2="50" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
-      <line x1="50" y1="86" x2="50" y2="80" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
-      <line x1="14" y1="50" x2="20" y2="50" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
-      <line x1="50" y1="50" x2="68" y2="50" stroke="#92400e" strokeWidth="4.5" strokeLinecap="round" />
-      <line x1="50" y1="50" x2="50" y2="28" stroke="#92400e" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx="50" cy="50" r="4" fill="#78350f" />
-    </svg>
-  </div>
-);
 
 const Panel: React.FC<{
   title: string;
@@ -311,7 +256,7 @@ const LinkButton: React.FC<{ onClick: () => void; children: React.ReactNode }> =
 /** Meter in the brand accent: same-ramp track and fill. */
 const Meter: React.FC<{ pct: number }> = ({ pct }) => (
   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-    <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-700" style={{ width: `${pct}%` }} />
+    <div className="h-full rounded-full bg-emerald-500 transition-all duration-700" style={{ width: `${pct}%` }} />
   </div>
 );
 
@@ -333,8 +278,7 @@ const StatTile: React.FC<{
   trendDirection?: 'up' | 'down' | 'neutral';
   className?: string;
   onClick?: () => void;
-}> = ({ label, action, headline, value, subtext, tableData, meterPct, footer, icon: Icon, tone = 'slate', trendBadge, trendTitle, trendDirection = 'up', className = '', onClick }) => {
-  const t = TONES[tone];
+}> = ({ label, action, headline, value, subtext, tableData, meterPct, footer, tone = 'slate', trendBadge, trendTitle, trendDirection = 'up', className = '', onClick }) => {
   const displayHeadline = headline ?? value;
   const barFill =
     tone === 'emerald'
@@ -358,32 +302,19 @@ const StatTile: React.FC<{
         onClick ? 'cursor-pointer hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring' : ''
       } ${className}`}
     >
-      {/* Top Accent Gradient Line */}
-
       <div className="min-w-0">
-        {/* Top: Icon + Title */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          {Icon && (
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${t.chip} transition-transform group-hover:scale-105`}>
-              <Icon className="w-5 h-5" />
-            </div>
+        {/* Title: plain text, no icon tile, as on the tip reporting system's dashboard */}
+        <div className="flex items-center justify-between gap-1">
+          <h3 className="text-sm font-medium text-slate-600 truncate">{label}</h3>
+          {onClick && (
+            <span className="text-xs font-medium text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 shrink-0">
+              View <ArrowRight className="w-3 h-3" />
+            </span>
           )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1">
-              <h3 className="text-xs font-semibold text-slate-700 tracking-wide truncate">
-                {label}
-              </h3>
-              {onClick && (
-                <span className="text-[10px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 shrink-0">
-                  View <ArrowRight className="w-2.5 h-2.5" />
-                </span>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Full-width headline so numbers never crowd or clip */}
-        <div className="mt-3 text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none tabular-nums">
+        <div className="mt-2 text-xl sm:text-2xl font-semibold text-slate-900 leading-none tabular-nums">
           {displayHeadline}
         </div>
 
@@ -398,60 +329,30 @@ const StatTile: React.FC<{
         {tableData && <div className="sr-only">{tableData}</div>}
       </div>
 
-      {/* Bottom: Share bar (when meterPct is given) or wave sparkline + badge */}
-      <div className="mt-3.5 pt-2.5 border-t border-slate-100/90 flex items-center justify-between gap-3">
-        {typeof meterPct === 'number' ? (
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-            <div
-              className={`h-full rounded-full ${barFill} transition-all duration-500`}
-              style={{ width: `${Math.max(meterPct > 0 ? 3 : 0, Math.min(100, meterPct))}%` }}
-            />
-          </div>
-        ) : (
-          <svg className="h-6 w-24 overflow-visible shrink-0" viewBox="0 0 120 28" fill="none" aria-hidden="true">
-            {trendDirection === 'down' ? (
-              <>
-                <path d="M0 8 C25 4, 45 22, 70 14 C95 6, 105 24, 120 20 L120 28 L0 28 Z" fill={t.sparkFill} />
-                <path d="M0 8 C25 4, 45 22, 70 14 C95 6, 105 24, 120 20" stroke={t.sparkStroke} strokeWidth="2.5" strokeLinecap="round" />
-              </>
-            ) : trendDirection === 'neutral' ? (
-              <>
-                <path d="M0 14 C30 14, 60 14, 90 14 C105 14, 115 14, 120 14 L120 28 L0 28 Z" fill={t.sparkFill} />
-                <path d="M0 14 C30 14, 60 14, 90 14 C105 14, 115 14, 120 14" stroke={t.sparkStroke} strokeWidth="2" strokeLinecap="round" />
-              </>
-            ) : (
-              <>
-                <path d="M0 20 C25 24, 45 6, 70 14 C95 22, 105 4, 120 8 L120 28 L0 28 Z" fill={t.sparkFill} />
-                <path d="M0 20 C25 24, 45 6, 70 14 C95 22, 105 4, 120 8" stroke={t.sparkStroke} strokeWidth="2.5" strokeLinecap="round" />
-              </>
-            )}
-          </svg>
-        )}
-
-        {trendBadge && (
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${
-              trendDirection === 'down'
-                ? 'bg-rose-50 text-rose-700 border-rose-200'
-                : trendDirection === 'neutral'
-                ? 'bg-slate-50 text-slate-600 border-slate-200'
-                : t.badge
-            } shadow-2xs shrink-0 whitespace-nowrap tabular-nums`}
-            title={trendTitle ?? `30-day trend: ${trendDirection === 'down' ? '-' : trendDirection === 'up' ? '+' : ''}${trendBadge.replace(/^[↑+-\s]+/, '')}`}
-          >
-            {typeof meterPct !== 'number' && (
-              trendDirection === 'down' ? (
-                <TrendingDown className="w-3 h-3 text-current" />
-              ) : trendDirection === 'neutral' ? (
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" aria-hidden="true" />
-              ) : (
-                <TrendingUp className="w-3 h-3 text-current" />
-              )
-            )}
-            <span>{trendBadge.replace(/^[↑+-\s]+/, '')}</span>
-          </span>
-        )}
-      </div>
+      {/* Bottom: a share bar only where it says something (a part of the whole, not the whole itself); no drawn
+          "trend" line, since there is no trend data behind it */}
+      {(typeof meterPct === 'number' ? meterPct < 100 : !!trendBadge) && (
+        <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
+          {typeof meterPct === 'number' && (
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+              <div
+                className={`h-full rounded-full ${barFill}`}
+                style={{ width: `${Math.max(meterPct > 0 ? 3 : 0, Math.min(100, meterPct))}%` }}
+              />
+            </div>
+          )}
+          {trendBadge && (
+            <span
+              className={`shrink-0 whitespace-nowrap tabular-nums text-xs font-medium ${
+                trendDirection === 'down' ? 'text-rose-700' : 'text-slate-600'
+              }`}
+              title={trendTitle}
+            >
+              {trendBadge.replace(/^[↑+-\s]+/, '')}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Accessible footer for test assertions & screen readers */}
       {footer && <span className="sr-only">{footer}</span>}
@@ -472,7 +373,7 @@ const DualMetricHeadline: React.FC<{
         <span>Fixed</span>
       </div>
       <div className="mt-1 flex items-baseline gap-1 whitespace-nowrap">
-        <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight tabular-nums">
+        <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
           {fixed.toLocaleString()}
         </span>
         <span className="text-[11px] font-medium text-slate-400">
@@ -486,7 +387,7 @@ const DualMetricHeadline: React.FC<{
         <span>Consumables</span>
       </div>
       <div className="mt-1 flex items-baseline gap-1 whitespace-nowrap">
-        <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight tabular-nums">
+        <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
           {consumables.toLocaleString()}
         </span>
         <span className="text-[11px] font-medium text-slate-400">
@@ -604,7 +505,7 @@ const TypeRows: React.FC<{
               </span>
             )}
           </th>
-          <td className="py-1.5 text-right text-[26px] sm:text-[28px] leading-none font-black tracking-tight text-slate-900">
+          <td className="py-1.5 text-right text-[26px] sm:text-[28px] leading-none font-bold tracking-tight text-slate-900">
             {r.n.toLocaleString()}
           </td>
           <td className="w-12 py-1.5 pl-1.5 text-left text-xs font-semibold text-slate-400">
@@ -641,7 +542,7 @@ const WorkTile: React.FC<{
   const content = (
     <div className="min-w-0 w-full">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-2xl font-black font-mono leading-tight text-slate-900 tracking-tight">{count}</span>
+        <span className="text-2xl font-bold font-mono leading-tight text-slate-900 tracking-tight">{count}</span>
         {note && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeTone}`}>{note}</span>}
       </div>
       <span className="block text-xs font-bold text-slate-700 mt-1">{label}</span>
@@ -1190,12 +1091,6 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
 
   const headerContent = (
     <div className="flex items-center gap-2">
-      {/* Live Indicator */}
-      <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
-        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-        Live
-      </span>
-
       {/* Refresh Button */}
       <button
         type="button"
@@ -1254,7 +1149,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           onClick={canOpenAssets ? () => openAssets({ filter: 'ALL' }) : undefined}
         />
         <StatTile
-          label="Assets in Use"
+          label="Assets in use"
           icon={UserCheck}
           tone="emerald"
           meterPct={inUseShare}
@@ -1633,7 +1528,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                       </div>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-700" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-emerald-500 transition-all duration-700" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -1703,7 +1598,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   <Car className="h-5 w-5" />
                 </div>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-blue-700 transition-colors">Vehicles</p>
-                <p className="text-xl font-black tabular-nums text-slate-900 tracking-tight">
+                <p className="text-xl font-bold tabular-nums text-slate-900 tracking-tight">
                   {fleetStats.totalVehicles.toLocaleString()}
                 </p>
               </button>
@@ -1719,7 +1614,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   <Bike className="h-5 w-5" />
                 </div>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-emerald-700 transition-colors">Motorcycles</p>
-                <p className="text-xl font-black tabular-nums text-slate-900 tracking-tight">
+                <p className="text-xl font-bold tabular-nums text-slate-900 tracking-tight">
                   {(fleetStats.totalMotorcycles ?? 0).toLocaleString()}
                 </p>
               </button>
@@ -1735,7 +1630,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   <Tractor className="h-5 w-5" />
                 </div>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-amber-700 transition-colors">Machinery</p>
-                <p className="text-xl font-black tabular-nums text-slate-900 tracking-tight">
+                <p className="text-xl font-bold tabular-nums text-slate-900 tracking-tight">
                   {fleetStats.totalMachinery.toLocaleString()}
                 </p>
               </button>
@@ -1809,7 +1704,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         >
           <div className="space-y-2 py-0.5 min-w-0">
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+              <span className="text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
                 {stale.itemCount}
               </span>
               <span className="text-xs text-slate-500 font-medium">
@@ -1843,7 +1738,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           ) : (
             <div className="space-y-4">
               {/* Summary: what is overdue in total */}
-              <div className="flex flex-col gap-4 rounded-xl border border-amber-200/90 border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50/90 via-amber-50/50 to-white p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between shadow-xs">
+              <div className="flex flex-col gap-4 rounded-xl border border-amber-200/90 border-l-4 border-l-amber-500 bg-amber-50/90 p-4 sm:p-5 sm:flex-row sm:items-center sm:justify-between shadow-xs">
                 <div className="flex items-start gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 ring-1 ring-amber-200/70" aria-hidden>
                     <Clock className="h-4 w-4" />
@@ -1864,7 +1759,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                     ...(SHOW_VALUES ? [{ label: 'Value', value: formatETBTotal(stale.valueETB), of: undefined }] : []),
                   ].map((s) => (
                     <div key={s.label}>
-                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-amber-800/70">{s.label}</dt>
+                      <dt className="text-[10px] font-semibold text-amber-800/70">{s.label}</dt>
                       <dd className="text-base font-semibold text-slate-900 whitespace-nowrap">
                         {s.value}
                         {typeof s.of === 'number' && <span className="text-xs font-normal text-slate-500"> of {s.of.toLocaleString()} in store</span>}
@@ -1878,7 +1773,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
               <div className="border-t border-slate-100 pt-3 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    <p className="text-xs font-semibold text-slate-700">
                       Overdue items for accountability
                     </p>
                     <p className="text-[11px] text-slate-500">
@@ -1906,7 +1801,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                     {/* Concise Category Accountability Table */}
                     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs max-h-96 overflow-y-auto">
                       <table className="min-w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
                           <tr>
                             <th className="py-2.5 px-3">Asset Category</th>
                             <th className="py-2.5 px-3 text-right">Overdue Quantity</th>
@@ -1994,7 +1889,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                     <tr className="bg-slate-50/60">
                                       <td colSpan={SHOW_VALUES ? 6 : 5} className="py-2 px-4">
                                         <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 shadow-2xs">
-                                          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                          <p className="text-[10px] font-semibold text-slate-500">
                                             Overdue items in {style.en}:
                                           </p>
                                           <div className="divide-y divide-slate-100 text-xs">
@@ -2092,7 +1987,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-xs" aria-label="Consumables in stock by unit">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                     <th className="py-2 pr-3">Unit</th>
                     <th className="px-3 py-2 text-right" title="Different products measured in this unit (each IFMIS item code once)">
                       Items
@@ -2200,7 +2095,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                             {loc.siteName}
                           </button>
                           {loc.isCentralStore && (
-                            <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-emerald-800">
+                            <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[9px] font-semibold text-emerald-800">
                               Central
                             </span>
                           )}
@@ -2263,7 +2158,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-sm font-semibold text-slate-900">{loc.siteName}</span>
                         {loc.isCentralStore && (
-                          <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                          <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-px text-[10px] font-semibold text-slate-600">
                             Central
                           </span>
                         )}
@@ -2303,7 +2198,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
 
                   {topCats.length > 0 && (
                     <div className="mt-3 border-t border-slate-100 pt-3">
-                      <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">Top categories</p>
+                      <p className="mb-1.5 text-[10px] font-medium text-slate-400">Top categories</p>
                       <div className="flex flex-wrap gap-1">
                         {topCats.map((cat: any) => (
                           <span key={cat.category} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] text-slate-700">

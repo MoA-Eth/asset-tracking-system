@@ -84,7 +84,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 
 const Card: React.FC<{ title: string; children: React.ReactNode; className?: string }> = ({ title, children, className = '' }) => (
   <section className={`min-w-0 rounded-md border border-slate-200 bg-white p-3 ${className}`}>
-    <h4 className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">{title}</h4>
+    <h4 className="mb-1.5 text-[10px] font-bold text-slate-500">{title}</h4>
     <dl className="space-y-1">{children}</dl>
   </section>
 );

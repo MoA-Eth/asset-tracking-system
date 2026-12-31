@@ -27,7 +27,7 @@ export const OfflineBanner: React.FC = () => {
     <>
       {!isOnline && (
         <div className="bg-amber-600/90 text-amber-50 px-4 py-2 text-xs md:text-sm font-medium flex items-center justify-center gap-2 shadow-inner">
-          <WifiOff className="w-4 h-4 animate-pulse" />
+          <WifiOff className="w-4 h-4" />
           <span>You are currently <strong>Offline</strong>. MoA-ATS PWA is serving cached asset records.</span>
         </div>
       )}

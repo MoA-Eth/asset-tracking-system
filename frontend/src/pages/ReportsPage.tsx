@@ -694,7 +694,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-[10px] uppercase font-bold tracking-widest text-slate-700">Federal Democratic Republic of Ethiopia</p>
-            <h1 className="text-lg font-black uppercase text-slate-950">Ministry of Agriculture (MoA)</h1>
+            <h1 className="text-lg font-bold uppercase text-slate-950">Ministry of Agriculture (MoA)</h1>
             <p className="text-xs font-semibold text-slate-700">Asset & Store Management — Statutory Inventory Report</p>
           </div>
           <div className="text-right text-[11px] font-mono space-y-0.5">
@@ -739,7 +739,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
               >
                 <div className="flex items-center justify-between gap-1.5 mb-1.5">
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] uppercase tracking-wider ${
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] ${
                       isSelected
                         ? 'bg-slate-100 text-slate-900 font-bold'
                         : 'bg-slate-100/70 text-slate-500 font-medium'
@@ -773,7 +773,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
               className="p-3 rounded-md text-left transition cursor-pointer select-none border bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 text-slate-600 shadow-2xs"
             >
               <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] uppercase tracking-wider bg-slate-100/70 text-slate-500 font-medium">By person</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] bg-slate-100/70 text-slate-500 font-medium">By person</span>
                 <span className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full tabular-nums font-mono font-bold bg-slate-100/70 text-slate-500">
                   {holderCount.toLocaleString()} <span className="font-sans font-medium">{holderCount === 1 ? 'person' : 'people'}</span>
                 </span>
@@ -788,7 +788,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
             {/* Active Ledger Identity */}
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-[3px] uppercase tracking-wider bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
+              <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-[3px] bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
                 {activeReportDef.tag}
               </span>
               <div className="min-w-0">

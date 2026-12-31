@@ -26,7 +26,6 @@ import {
   PackageMinus,
   RotateCcw,
   Trash2,
-  Sparkles,
   Layers,
   ChevronRight,
   ShieldCheck,
@@ -894,7 +893,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
   const visibleQueueTabsList = useMemo(() => {
     return [
-      { id: 'MY_QUEUE' as TabFilter, label: 'Pending My Action', count: metrics.myQueueCount },
+      { id: 'MY_QUEUE' as TabFilter, label: 'Waiting for me', count: metrics.myQueueCount },
       { id: 'STAGE_1' as TabFilter, label: 'Stage 1 (Team Leader)', count: metrics.stage1Count },
       { id: 'STAGE_2' as TabFilter, label: 'Stage 2 (Dept Head)', count: metrics.stage2Count },
       { id: 'APPROVED' as TabFilter, label: 'Approved History', count: metrics.approvedCount },
@@ -935,11 +934,10 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
           <div className="p-1 rounded-md bg-slate-100 text-slate-700">
             <FileCheck2 className="w-5 h-5 text-slate-800" />
           </div>
-          <h1 className="text-lg font-bold text-slate-900 tracking-tight">Approval Requests</h1>
+          <h1 className="text-lg font-bold text-slate-900 tracking-tight">Approval requests</h1>
           {metrics.myQueueCount > 0 && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/90 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              {metrics.myQueueCount} Action Required
+              {metrics.myQueueCount} waiting for you
             </span>
           )}
         </div>
@@ -1131,7 +1129,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         ) : filteredApprovals.length === 0 ? (
           <div className="py-16 text-center space-y-2">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-900">No Approvals Matching Criteria</h3>
+            <h3 className="text-sm font-bold text-slate-900">Nothing here</h3>
             <div className="text-xs text-slate-500 max-w-md mx-auto space-y-3">
               {searchTerm.trim() && metrics.totalCount > 0 ? (
                 <>
@@ -1147,7 +1145,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                   </button>
                 </>
               ) : (
-                <p>All registered stock transactions are fully cleared for the selected filters.</p>
+                <p>No vouchers match these filters.</p>
               )}
             </div>
           </div>
@@ -1529,7 +1527,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
             )}
           </div>
           <div className="text-right tabular-nums flex items-center gap-1.5 ml-auto">
-            <span className="text-slate-500">Cumulative Value Pending:</span>
+            <span className="text-slate-500">Value waiting:</span>
             <strong className="text-slate-900 font-bold text-xs">{formatETB(cumulativePendingValue)}</strong>
             <span className="sr-only">Queue Valuation: {formatETB(queueStats.totalVal)}</span>
           </div>
@@ -1538,7 +1536,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
       {/* ── 5. Sticky Floating Batch Action Bar ── */}
       {selectedIds.length > 0 && canReview && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md text-slate-800 px-4 py-2.5 rounded-lg shadow-xl border border-slate-300 ring-1 ring-slate-900/5 flex items-center gap-4 animate-slideUp">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 text-slate-800 px-4 py-2.5 rounded-lg shadow-[0_12px_32px_rgba(25,33,43,0.18)] border border-slate-300 ring-1 ring-slate-900/5 flex items-center gap-4 animate-slideUp">
           <div className="flex items-center gap-2">
             <span className="min-w-5 h-5 px-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs flex items-center justify-center tabular-nums">
               {selectedIds.length}
@@ -1633,9 +1631,9 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       )}
 
       {selectedApproval && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 animate-fadeIn">
           {/* Fits the screen at either stage: the header and the buttons stay, the middle scrolls */}
-          <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col rounded-md border border-slate-200 bg-white text-slate-900 shadow-2xl">
+          <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col rounded-md border border-slate-200 bg-white text-slate-900 shadow-[0_12px_32px_rgba(25,33,43,0.18)]">
             <div className="flex shrink-0 items-start justify-between border-b border-slate-200 px-5 py-3 gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <BackButton
@@ -2140,8 +2138,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
       {/* ── 7. Multi-Item Batch Confirmation Modal ── */}
       {isBatchModalOpen && batchActionType && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-md w-full max-w-md p-5 space-y-4 shadow-2xl text-slate-900">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-md w-full max-w-md p-5 space-y-4 shadow-[0_12px_32px_rgba(25,33,43,0.18)] text-slate-900">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 {batchActionType === 'REJECT' ? (
@@ -2162,7 +2160,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
             <div className="space-y-3 text-xs">
               <div className="p-3 rounded-md bg-slate-50 border border-slate-200 text-slate-700">
                 You are about to batch {batchActionType.toLowerCase()}{' '}
-                <strong className="font-extrabold text-slate-900">{selectedIds.length}</strong> selected transaction requests in a single action.
+                <strong className="font-bold text-slate-900">{selectedIds.length}</strong> selected transaction requests in a single action.
               </div>
 
               <div>

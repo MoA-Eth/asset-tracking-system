@@ -108,7 +108,7 @@ export const DisposePage: React.FC<DisposePageProps> = ({ onNavigate }) => {
       </nav>
 
       <header>
-        <h1 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+        <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
           <Trash2 className="h-5 w-5 text-moa-green" />
           Choose what to dispose of
         </h1>

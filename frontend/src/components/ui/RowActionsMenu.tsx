@@ -130,7 +130,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
             style={{ top: pos.top, left: pos.left, width: MENU_WIDTH }}
             className="fixed z-[60] overflow-hidden rounded-md border border-slate-200 bg-white text-left shadow-[0_16px_40px_-12px_rgba(15,23,42,0.35)] animate-fadeIn"
           >
-            <div role="presentation" className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div role="presentation" className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 text-[10px] font-semibold text-slate-500">
               Actions · <span className="font-mono normal-case tracking-normal text-slate-700">{label}</span>
             </div>
             <div className="p-1">

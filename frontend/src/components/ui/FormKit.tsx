@@ -166,7 +166,6 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
           `Only ${availableInStore}${uomSuffix} ${labelText}`
         ) : isFocused ? (
           <>
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1 align-middle animate-pulse" />
             {availableInStore}{uomSuffix} available {labelText === 'in store' ? 'in store' : labelText}
           </>
         ) : (
@@ -419,7 +418,7 @@ export const SummaryGrid: React.FC<{ items: { label: string; value: React.ReactN
   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-4">
     {items.map((it) => (
       <div key={it.label} className="min-w-0">
-        <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{it.label}</dt>
+        <dt className="text-[11px] font-medium text-slate-500">{it.label}</dt>
         <dd className={`truncate text-[13px] font-medium text-slate-900 ${it.mono ? 'font-mono' : ''}`}>{it.value || '—'}</dd>
       </div>
     ))}
@@ -614,7 +613,7 @@ export const FormFooter: React.FC<FormFooterProps> = ({
   return (
   <div
     ref={footer}
-    className={`flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/95 py-2.5 backdrop-blur ${
+    className={`flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/95 py-2.5 ${
       sticky ? 'sticky -bottom-4 z-10 -mx-6 -mb-4 px-6 shadow-[0_-6px_12px_-8px_rgba(15,23,42,0.18)]' : 'pt-3'
     }`}
   >

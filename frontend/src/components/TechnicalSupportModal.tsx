@@ -23,7 +23,7 @@ export function TechnicalSupportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -32,7 +32,7 @@ export function TechnicalSupportModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="support-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-[0_12px_32px_rgba(25,33,43,0.18)]"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex gap-3">

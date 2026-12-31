@@ -81,7 +81,7 @@ export const Donut: React.FC<{
             />
           ))
         )}
-        <text x={cx} y={cy - 4} textAnchor="middle" className="fill-slate-900 text-[20px] font-extrabold tabular-nums">
+        <text x={cx} y={cy - 4} textAnchor="middle" className="fill-slate-900 text-[20px] font-bold tabular-nums">
           {(focus ? focus.value : total).toLocaleString()}
         </text>
         <text x={cx} y={cy + 13} textAnchor="middle" className="fill-slate-500 text-[10px]">

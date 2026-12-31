@@ -299,7 +299,7 @@ export const LoginPage: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="change-pw-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 animate-fadeIn"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) resetForgotDialog();
           }}

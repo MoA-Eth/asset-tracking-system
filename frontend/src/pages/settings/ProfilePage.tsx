@@ -12,7 +12,6 @@ import {
   BadgeCheck,
   Copy,
   Check,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -94,12 +93,12 @@ export const ProfilePage: React.FC = () => {
       {/* ── Executive Profile Hero Card ── */}
       <section className="rounded-md bg-white border border-slate-200 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)] overflow-hidden">
         {/* Banner with MoA accents */}
-        <div className="relative bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 px-6 py-6 text-white">
+        <div className="relative bg-emerald-800 px-6 py-6 text-white">
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-200">
                 <Shield className="w-3.5 h-3.5 text-emerald-300" />
-                <span className="uppercase tracking-wider">Account Profile</span>
+                <span className="">Account Profile</span>
                 <span className="text-emerald-300/70 font-normal">&bull;</span>
                 <span className="text-emerald-100 font-sans">የተጠቃሚ መገለጫ</span>
               </div>
@@ -118,7 +117,7 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-white/15 backdrop-blur-xs text-white text-xs font-semibold border border-white/20 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-white/15 text-white text-xs font-semibold border border-white/20 shadow-xs">
                 <BadgeCheck className="w-3.5 h-3.5 text-emerald-300" />
                 <span>{roleTitle}</span>
                 {roleTitleAm && (
@@ -134,7 +133,7 @@ export const ProfilePage: React.FC = () => {
           {/* Avatar and Quick Summary */}
           <div className="flex items-start sm:items-center gap-4">
             <div className="relative shrink-0">
-              <div className="size-16 rounded-full bg-gradient-to-tr from-emerald-800 to-emerald-600 text-white flex items-center justify-center font-bold text-xl ring-4 ring-white shadow-md">
+              <div className="size-16 rounded-full bg-emerald-800 text-white flex items-center justify-center font-bold text-xl ring-4 ring-white shadow-md">
                 {getInitials(user?.fullNameEn || user?.email)}
               </div>
               <span
@@ -275,7 +274,6 @@ export const ProfilePage: React.FC = () => {
                 {roleTitle}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-emerald-600" />
                 <span>{user?.permissions?.length ? `${user.permissions.length} active permissions` : 'Standard role access'}</span>
               </div>
             </div>

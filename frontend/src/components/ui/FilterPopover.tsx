@@ -127,7 +127,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
       {/* Backdrop overlay on mobile: closes popover on tap */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs sm:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-slate-900/40 sm:hidden transition-opacity"
           onClick={() => setIsOpen(false)}
           aria-hidden="true"
         />
@@ -137,7 +137,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
       <div
         className={`${
           isOpen ? 'flex' : 'hidden'
-        } fixed inset-x-0 bottom-0 z-50 max-h-[85vh] w-full flex-col rounded-t-2xl border-t border-slate-200 bg-white p-4 shadow-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:absolute sm:inset-auto sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[75vh] sm:w-88 sm:rounded-md sm:border sm:border-slate-200 sm:p-4 sm:shadow-lg sm:pb-4 ${
+        } fixed inset-x-0 bottom-0 z-50 max-h-[85vh] w-full flex-col rounded-t-2xl border-t border-slate-200 bg-white p-4 shadow-[0_12px_32px_rgba(25,33,43,0.18)] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:absolute sm:inset-auto sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[75vh] sm:w-88 sm:rounded-md sm:border sm:border-slate-200 sm:p-4 sm:shadow-lg sm:pb-4 ${
           align === 'right' ? 'sm:right-0 sm:left-auto' : 'sm:left-0 sm:right-auto'
         } animate-fadeIn`}
         aria-label={title}
