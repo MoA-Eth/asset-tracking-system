@@ -1467,6 +1467,8 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   /** The items of a Model 19 with some units issued and the rest still in store */
   const partlyIn = (members: AssetGroup[]) => new Set(members.filter((g) => batchSummary(g.row, g.children).partly).map((g) => g.row.item.id));
   const rowTotal = (row: AssetRow, children: AssetRow[]) => {
+    // Written off: it counts nowhere in the totals, so it shows no value either
+    if (row.item.status === ItemStatus.DISPOSED) return 0;
     const { isBatch, totalUnits } = batchSummary(row, children);
     return valueOf(row.item, isBatch ? totalUnits : row.units);
   };

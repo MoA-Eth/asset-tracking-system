@@ -1,9 +1,36 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Printer, FileText, ChevronRight, Pencil } from 'lucide-react';
 import { CloseButton } from './CloseButton';
 import { BackButton } from './BackButton';
 import { MoaLogo } from './MoaLogo';
 import { VoucherStatusBanner, VoucherApprovalState } from './VoucherStatusBanner';
+import { api } from '../../api/client';
+import { useRealtimeSync } from '../../utils/realtime-sync';
+
+/** The requests each printed form records */
+const TYPES_OF: Record<string, string[]> = { 'Model 19': ['STOCK_IN'], 'Model 22': ['STOCK_OUT'], 'Model 21': ['TRANSFER', 'RETURN'], Disposal: ['DISPOSAL'] };
+
+/**
+ * A voucher opened while its request waits: decided meanwhile (here or in another tab), its banner follows, so an
+ * approved voucher is not left reading NOT YET APPROVED until it is opened again.
+ */
+function useLiveApprovalState(model: string, number: string, opened?: VoucherApprovalState, isOpen = true): VoucherApprovalState | undefined {
+  const [state, setState] = useState(opened);
+  const [from, setFrom] = useState(opened);
+  if (from !== opened) { setFrom(opened); setState(opened); }
+  const types = TYPES_OF[model];
+  const watch = isOpen && opened === 'PENDING' && Boolean(types && number?.trim());
+  useRealtimeSync(() => {
+    api.getApprovals().then((all) => {
+      const lines = (Array.isArray(all) ? all : []).filter((a) => types.includes(a.transactionType as string) && (a.ifmisSlipNumber ?? '').trim().toLowerCase() === number.trim().toLowerCase());
+      if (lines.length === 0) return;
+      if (lines.every((a) => a.status === 'APPROVED')) setState(undefined);
+      else if (lines.some((a) => a.status === 'REJECTED')) setState('REJECTED');
+      else if (lines.every((a) => a.status === 'CANCELLED')) setState('CANCELLED');
+    }).catch(() => undefined);
+  }, { enabled: watch, intervalMs: 15000 });
+  return state;
+}
 
 /**
  * The one layout every printed voucher (Model 19, 21, 22) shares, so they read the same on screen and on paper:
@@ -61,8 +88,9 @@ interface VoucherShellProps {
 }
 
 export const VoucherShell: React.FC<VoucherShellProps> = ({
-  isOpen, onClose, onEdit, model, toolbarTitle, title, number, subheading, approvalState, approvalNote, printedBy, children,
+  isOpen, onClose, onEdit, model, toolbarTitle, title, number, subheading, approvalState: openedState, approvalNote, printedBy, children,
 }) => {
+  const approvalState = useLiveApprovalState(model, number, openedState, isOpen);
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 backdrop-blur-xs animate-fadeIn overflow-y-auto">

@@ -594,3 +594,9 @@ input:-webkit-autofill:active {
     animation: none;
   }
 }
+
+/* While a dialog is open its buttons sit at the bottom right: a new-voucher notice moves up so it never covers them */
+body:has([aria-modal="true"]) .arrival-snackbar {
+  top: 5rem;
+  bottom: auto;
+}

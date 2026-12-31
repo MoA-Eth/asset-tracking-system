@@ -58,6 +58,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SlipViewerModal } from '../components/ui/SlipViewerModal';
 import { ApprovalSteps, ApprovalVoucher, hasSignedCopy } from '../components/ui/ApprovalSteps';
+import { useSystemSettings } from '../utils/system-settings';
 import { Modal } from '../components/ui/Modal';
 import { BackButton } from '../components/ui/BackButton';
 import { CloseButton } from '../components/ui/CloseButton';
@@ -155,6 +156,8 @@ const dayMonth = (gc?: string): string => {
 
 export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefreshPendingCount }) => {
   const { user, role } = useAuth();
+  // Read from IFMIS, a voucher needs its signed copy only when the rule asks for it
+  const signedRequired = useSystemSettings().slipAttachmentPolicy === 'REQUIRED';
   const toast = useToast();
   const isChiefDirector = role === UserRole.CHIEF_DIRECTOR;
   const isDeptHead = role === UserRole.DEPARTMENT_HEAD;
@@ -1305,11 +1308,15 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                     <span>Slip</span>
                                   </button>
                                 )}
-                                {isPending && !hasSignedCopy(appr) && (
+                                {isPending && !hasSignedCopy(appr) && (appr.ifmisSourceFileUrl && !signedRequired ? (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-white text-slate-600 border border-slate-200">
+                                    No signed copy (optional)
+                                  </span>
+                                ) : (
                                   <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300">
                                     Signed voucher missing
                                   </span>
-                                )}
+                                ))}
                                 <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium border ${appr.ifmisSourceFileUrl ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-white text-slate-600 border-slate-200'}`}>
                                   {appr.ifmisSourceFileUrl ? 'from IFMIS' : 'typed by hand'}
                                 </span>

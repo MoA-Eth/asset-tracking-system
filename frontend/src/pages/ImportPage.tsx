@@ -29,6 +29,9 @@ const CHIP: Record<ReadVoucher['check'], [string, string]> = {
   look: ['Needs a look', 'bg-[#fff1dc] text-amber-800'],
   dup: ['Already in ATS', 'bg-[#ecf0f4] text-ink-muted'],
 };
+/** The files last read, and the store chosen for them: still here after Fix it, read again so what was recorded meanwhile shows */
+let kept: { files: File[]; storeId: string } | null = null;
+
 const vouchers = (n: number) => `${n} voucher${n === 1 ? '' : 's'}`;
 
 async function send(r: ImportRequest) {
@@ -67,6 +70,8 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Map<string, Sent>>(new Map());
   const [dragging, setDragging] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [storeId, setStoreId] = useState(kept?.storeId ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -86,6 +91,14 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
   useEffect(() => {
     load();
   }, [load]);
+  // Back from Fix it: the same files, read again against the register as it is now
+  const restored = useRef(false);
+  useEffect(() => {
+    if (loading || restored.current || !kept || keepers.locations.length === 0) return;
+    restored.current = true;
+    void readFiles(kept.files, defaultStore ?? stores.find((s) => s.id === kept?.storeId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, keepers.locations.length]);
 
   // Where this store man works: a receipt goes there when the voucher doesn't say (the only store, when there is one)
   const stores = useMemo(() => keepers.locations.map((l) => ({ id: l.id, label: l.label })), [keepers.locations]);
@@ -94,10 +107,15 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
     const mine = own ? keepers.locations.filter((l) => l.storeId === own) : keepers.locations.length === 1 ? keepers.locations : [];
     return mine.length === 1 ? { id: mine[0].id, label: mine[0].label } : undefined;
   }, [keepers, user?.id]);
+  // Someone who works in more than one store (or an administrator) says once which store the receipts go into
+  const pickStore = !defaultStore && stores.length > 1;
+  const receiveInto = defaultStore ?? stores.find((s) => s.id === storeId);
 
-  const readFiles = async (list: FileList | File[]) => {
+  const readFiles = async (list: FileList | File[], into = receiveInto) => {
     const files = Array.from(list);
     if (files.length === 0 || !user) return;
+    setFiles(files);
+    kept = { files, storeId: into?.id ?? '' };
     setReading(true);
     setSent(new Map());
     setOff(new Set());
@@ -107,7 +125,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
       employees,
       departments,
       stores,
-      defaultStore,
+      defaultStore: into,
       keepersOf: (locationId) => keepers.ofLocation(locationId),
       userId: user.id,
     };
@@ -217,7 +235,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
   return (
     <div className="space-y-4">
       <header>
-        <p className="text-xs font-semibold text-ink-muted min-h-4">{defaultStore?.label ?? ''}</p>
+        <p className="text-xs font-semibold text-ink-muted min-h-4">{receiveInto?.label ?? ''}</p>
         <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">Import from IFMIS</h1>
         <p className="mt-1 text-sm text-ink-muted">
           Upload vouchers already approved in IFMIS. ATS reads them, you check what it found, and they go to the Team Leader and Department Head, like any voucher.
@@ -245,15 +263,15 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
             ref={inputRef}
             type="file"
             multiple
-            accept=".pdf,.xlsx,.csv"
+            accept=".pdf,.xlsx,.csv,image/*"
             aria-label="Choose IFMIS voucher files"
             onChange={onChoose}
             disabled={reading || sending}
             className="sr-only"
           />
           <FileUp aria-hidden="true" className="h-8 w-8 text-moa-green" />
-          <strong className="text-[15px] font-bold text-ink">Drop IFMIS voucher PDFs or an IFMIS Excel export</strong>
-          <span className="text-[13px] text-ink-muted">Model 19, Model 22 and Model 21 are recognised. Several files at once is fine.</span>
+          <strong className="text-[15px] font-bold text-ink">Drop IFMIS voucher PDFs, photos or an IFMIS Excel export</strong>
+          <span className="text-[13px] text-ink-muted">Model 19, Model 22 and Model 21 are recognised. Several files at once is fine. A photo is read too, then checked on its form.</span>
           <span className={`${btn.primary} mt-1 pointer-events-none`}>{reading ? 'Reading…' : 'Choose files'}</span>
           <span role="status" className="text-[13px] font-semibold text-moa-green-deep min-h-5">
             {reading ? 'Reading the files…' : filesRead ? `${filesRead} file${filesRead === 1 ? '' : 's'} read` : ''}
@@ -281,11 +299,34 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
           </ul>
           {series?.latest && (
             <p className="mt-1 text-xs text-ink-muted">
-              Latest voucher recorded: {series.latest.form} {series.latest.number}, {formatGcToEcText(series.latest.dateGc)}
+              Last recorded: {series.latest.form} {series.latest.number}, dated {formatGcToEcText(series.latest.dateGc)}
             </p>
           )}
         </section>
       </div>
+
+      {pickStore && (
+        <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-line-soft bg-white px-5 py-3">
+          <label htmlFor="import-store" className="text-sm font-semibold text-ink">Receive Model 19s into</label>
+          <select
+            id="import-store"
+            value={storeId}
+            disabled={reading || sending}
+            onChange={(e) => {
+              const id = e.target.value;
+              setStoreId(id);
+              if (files.length) void readFiles(files, stores.find((s) => s.id === id));
+            }}
+            className="min-w-[240px] rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink"
+          >
+            <option value="">Choose the store…</option>
+            {stores.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </select>
+          <span className="text-[13px] text-ink-muted">You work in more than one store: the receipts read here go into this one.</span>
+        </div>
+      )}
 
       {(rows.length > 0 || unread.length > 0) && (
         <section aria-label="What was read" className="flex min-w-0 flex-col gap-3 rounded-[10px] border border-line-soft bg-white p-5">

@@ -57,7 +57,7 @@ export const ArrivalBottomSnackbar: React.FC<ArrivalBottomSnackbarProps> = ({
       aria-atomic="true"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`no-print fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-[80] w-[calc(100%-1.5rem)] sm:w-auto sm:max-w-md transition-all duration-200 ease-out select-none ${
+      className={`arrival-snackbar no-print fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-[80] w-[calc(100%-1.5rem)] sm:w-auto sm:max-w-md transition-all duration-200 ease-out select-none ${
         leaving
           ? 'opacity-0 translate-y-2 pointer-events-none'
           : 'opacity-100 translate-y-0'

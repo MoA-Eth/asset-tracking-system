@@ -1,5 +1,5 @@
 /**
- * Importing vouchers already approved in IFMIS: each file (a Model 19, 22 or 21 PDF, or the Model 19 Excel/CSV) is read
+ * Importing vouchers already approved in IFMIS: each file (a Model 19, 22 or 21 PDF or photo, or the Model 19 Excel/CSV) is read
  * the way the hand forms read it, checked against the register, and turned into the same requests the hand forms send.
  * Nothing is recorded here: a voucher that is ready goes to the Team Leader and Department Head like any other.
  */
@@ -89,8 +89,14 @@ let seq = 0;
 const nextKey = () => `v${++seq}`;
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 const isSheet = (f: File) => /\.(xlsx|csv)$/i.test(f.name) || f.type === 'text/csv';
+const isPhoto = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(f.name);
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const word = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+/** Every problem found, not only the first: a few in full, then how many more */
+const noteOf = (problems: string[], ok: string) =>
+  problems.length === 0 ? ok : problems.length <= 3 ? problems.join(' ') : `${problems.slice(0, 3).join(' ')} And ${problems.length - 3} more.`;
+/** A photo can be misread: what is read from one is always checked on its form */
+const FROM_PHOTO = 'Read from a photo: open it and check every value against the paper.';
 
 const employeeByName = (employees: Employee[], name?: string) => {
   if (!name?.trim()) return undefined;
@@ -151,7 +157,7 @@ function receiptVoucher(file: File, r: ImportReceipt, ctx: ImportContext, extra:
     sub: `ETB ${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · into ${r.storeLabel || 'no store named'}`,
     items: r.lines.length,
     check: problems.length ? 'look' : 'ready',
-    note: problems[0] ?? 'Store, items and totals check out.',
+    note: noteOf(problems, 'Store, items and totals check out.'),
     requests: problems.length ? [] : [{ kind: 'stock-in', payload: stockInRequestFor(r, ctx.userId) }],
   };
 }
@@ -187,7 +193,7 @@ function model19FromPdf(file: File, rows: PdfRow[], ctx: ImportContext): ReadVou
     };
     return { row: i + 1, get: (c: (typeof TEMPLATE_COLUMNS)[number]) => cells[c] };
   });
-  const extra = [...(store ? [] : ['Choose the receiving store on the form: you work in more than one.']), ...totalsOff];
+  const extra = [...(store ? [] : ['Choose the store the receipts go into, above the list.']), ...totalsOff];
   if (slip.lines.length === 0) extra.push('No item lines could be read.');
   const [receipt] = receiptsFromRows(sheet, ctx.stores);
   const r: ImportReceipt = receipt ?? {
@@ -263,7 +269,7 @@ function model22FromPdf(file: File, rows: PdfRow[], ctx: ImportContext): ReadVou
     sub: [receiver?.jobTitle, dept ? departmentLabel(dept) : slip.destination].filter(Boolean).join(' · ') || word(slip.lines.length, 'line'),
     items: slip.lines.reduce((s, l) => s + (l.quantity ?? 0), 0) || slip.lines.length,
     check: ok ? 'ready' : 'look',
-    note: problems[0] ?? 'People and items match ATS.',
+    note: noteOf(problems, 'People and items match ATS.'),
     personId: receiver?.id,
     requests: payload ? [{ kind: 'stock-out', payload }] : [],
   };
@@ -325,7 +331,7 @@ function model21FromPdf(file: File, rows: PdfRow[], ctx: ImportContext): ReadVou
     sub: isReturn ? `Into ${returnTo!.label} · condition: good` : slip.lines.length > 1 ? `${firstName} and ${word(slip.lines.length - 1, 'other asset')}` : firstName,
     items: slip.lines.length,
     check: ok ? 'ready' : 'look',
-    note: problems[0] ?? (isReturn ? `${from?.fullNameEn ?? 'They'} hold${from ? 's' : ''} ${slip.lines.length === 1 ? 'this item' : 'these items'} in ATS.` : 'People and tags match ATS.'),
+    note: problems.length ? noteOf(problems, '') : (isReturn ? `${from?.fullNameEn ?? 'They'} hold${from ? 's' : ''} ${slip.lines.length === 1 ? 'this item' : 'these items'} in ATS.` : 'People and tags match ATS.'),
     personId: from?.id,
     itemIds: assets.flatMap((a) => (a.asset ? [a.asset.id] : [])),
     requests,
@@ -340,11 +346,13 @@ export async function readIfmisFile(file: File, ctx: ImportContext): Promise<Rea
       if (receipts.length === 0) return { file, note: 'No Model 19 lines were found in it.' };
       return receipts.map((r) => receiptVoucher(file, r, ctx));
     }
-    if (!isPdf(file)) return { file, note: 'Not a PDF, Excel or CSV file.' };
-    let { rows } = await readPdfPages(file, 5);
+    const photo = isPhoto(file);
+    if (!isPdf(file) && !photo) return { file, note: 'Not a PDF, photo, Excel or CSV file.' };
+    let rows: PdfRow[] = photo ? await ocrRows(file, 1).catch(() => [] as PdfRow[]) : (await readPdfPages(file, 5)).rows;
     let text = rowsToText(rows);
+    if (photo && !text.trim()) return { file, note: "Nothing could be read from this photo. Take it again flat and in good light, or use the IFMIS PDF." };
     // A scanned PDF has no text: read it with OCR
-    if (!text.trim() || !(isModel19(text) || isModel22(text) || isModel21(text))) {
+    if (!photo && (!text.trim() || !(isModel19(text) || isModel22(text) || isModel21(text)))) {
       try {
         const scanned = await ocrRows(file, 2);
         if (rowsToText(scanned).trim()) { rows = scanned; text = rowsToText(scanned); }
@@ -353,10 +361,9 @@ export async function readIfmisFile(file: File, ctx: ImportContext): Promise<Rea
       }
     }
     if (isDisposalForm(text)) return { file, note: 'This is a disposal form: record it from Dispose under Store operations.' };
-    if (isModel19(text)) return [model19FromPdf(file, rows, ctx)];
-    if (isModel22(text)) return [model22FromPdf(file, rows, ctx)];
-    if (isModel21(text)) return [model21FromPdf(file, rows, ctx)];
-    return { file, note: 'Not a Model 19, 22 or 21 from IFMIS.' };
+    const read = isModel19(text) ? model19FromPdf(file, rows, ctx) : isModel22(text) ? model22FromPdf(file, rows, ctx) : isModel21(text) ? model21FromPdf(file, rows, ctx) : undefined;
+    if (read) return [photo ? { ...read, check: read.check === 'ready' ? 'look' : read.check, requests: [], note: read.check === 'ready' ? FROM_PHOTO : `${FROM_PHOTO} ${read.note}` } : read];
+    return { file, note: photo ? 'This photo could not be read as a Model 19, 22 or 21.' : 'Not a Model 19, 22 or 21 from IFMIS.' };
   } catch (err) {
     return { file, note: err instanceof Error ? err.message : 'The file could not be read.' };
   }

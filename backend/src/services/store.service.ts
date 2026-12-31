@@ -1347,7 +1347,7 @@ export class StoreService {
     const types = Object.values(IFMIS_FORMS).flat();
     const rows = await prisma.transactionApproval.findMany({
       where: { transactionType: { in: types as any }, status: { in: LIVE_VOUCHER_STATUSES as any } },
-      select: { transactionType: true, ifmisSlipNumber: true, ifmisSlipDateGc: true, ifmisSlipDateEc: true, status: true },
+      select: { transactionType: true, ifmisSlipNumber: true, ifmisSlipDateGc: true, ifmisSlipDateEc: true, status: true, createdAt: true },
     });
     const formOf = (type: string): IfmisForm | undefined => (Object.keys(IFMIS_FORMS) as IfmisForm[]).find((f) => IFMIS_FORMS[f].includes(type));
     return rows
@@ -1368,7 +1368,7 @@ export class StoreService {
 
   /**
    * For each IFMIS form, the last voucher number ATS holds and the numbers missing below it (looked for among the
-   * last 500 numbers, so an old series does not list thousands), plus the date of the latest voucher recorded.
+   * last 500 numbers, so an old series does not list thousands), plus the voucher entered last and its date.
    */
   public async ifmisSeries() {
     const rows = await this.liveIfmisVouchers();
@@ -1390,7 +1390,8 @@ export class StoreService {
       for (let n = min + 1; n < max; n++) if (!have.has(n)) gaps.push(String(n).padStart(width, '0'));
       return { form, last: top.raw, missing: gaps.slice(-5), missingCount: gaps.length };
     });
-    const latest = rows.filter((r) => r.ifmisSlipDateGc).sort((a, b) => b.ifmisSlipDateGc.localeCompare(a.ifmisSlipDateGc))[0];
+    // The voucher entered last, with the date printed on it
+    const latest = rows.filter((r) => r.ifmisSlipDateGc).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
     return {
       series,
       latest: latest ? { form: latest.form, number: typedVoucherNo(latest.ifmisSlipNumber), dateGc: latest.ifmisSlipDateGc.slice(0, 10), dateEc: latest.ifmisSlipDateEc } : null,
@@ -5451,7 +5452,7 @@ export class StoreService {
       .sort((a, b) => b.daysInStore - a.daysInStore);
     const staleItems = inStoreAges.filter((i) => i.daysInStore > STALE_IN_STORE_DAYS);
 
-    // The four records in store the longest, and the four people holding the most (a supply counts once, an asset by its units)
+    // The four records in store the longest, and the four people holding the most units, counted as on the People page
     const longestInStore = inStoreAges.slice(0, 4).map((i) => ({
       id: i.id, itemCode: i.itemCode, name: i.name, unitsInStore: i.unitsInStore, uom: i.uom,
       storeName: i.storeName, daysInStore: i.daysInStore, inStoreSinceGc: i.inStoreSinceGc,
@@ -5461,7 +5462,7 @@ export class StoreService {
       const who = i.currentCustodian;
       if (!who || !WITH_CUSTODIAN_STATUSES.includes(i.status)) continue;
       const entry = holderMap.get(who.id) ?? { employeeId: who.id, name: who.fullNameEn, jobTitle: who.jobTitle ?? null, departmentName: i.assignedDepartment?.nameEn ?? null, items: 0 };
-      entry.items += (i.itemType ?? 'FIXED') === 'CONSUMABLE' ? 1 : unitsOf(i);
+      entry.items += unitsOf(i);
       holderMap.set(who.id, entry);
     }
     const topHolders = [...holderMap.values()].sort((a, b) => b.items - a.items || a.name.localeCompare(b.name)).slice(0, 4);

@@ -5,9 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { Employee, ItemStatus, ItemWithRelations, Location, Model19Voucher, UserRole } from '../types/asset-management';
 import { StockInForm } from '../components/assets/ReceiptForm';
 import { Model19PrintModal } from '../components/ui/Model19PrintModal';
-import { Model19ImportModal } from '../components/assets/Model19ImportModal';
 import { btn } from '../components/ui/theme';
-import { storeLocationLabel } from '../utils/location';
 import { takeIfmisForm } from '../utils/store-action';
 
 /**
@@ -32,7 +30,6 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
   const [sent, setSent] = useState(false);
   // A new form after each receipt
   const [round, setRound] = useState(0);
-  const [importing, setImporting] = useState(false);
   // A Model 19 from Import from IFMIS that needed a look: read in when the form opens
   const [ifmisSlip, setIfmisSlip] = useState<File | undefined>(() => takeIfmisForm(['receive'])?.file);
 
@@ -103,9 +100,10 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
           </h1>
           <p className="text-[13px] text-ink-muted">Enter the Model 19 from IFMIS, or read it from its PDF. It goes to the Team Leader for approval.</p>
         </div>
-        <button type="button" onClick={() => setImporting(true)} className={btn.secondary}>
+        {/* Several vouchers at once (PDFs, photos or the IFMIS Excel export) are read on Import from IFMIS */}
+        <button type="button" onClick={() => onNavigate('import')} className={btn.secondary}>
           <FileUp className="h-4 w-4" />
-          Import several Model 19s
+          Import from IFMIS
         </button>
       </header>
 
@@ -148,12 +146,6 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
       )}
 
       <Model19PrintModal isOpen={!!voucher} voucher={voucher} onClose={() => setVoucher(null)} />
-      <Model19ImportModal
-        isOpen={importing}
-        onClose={() => setImporting(false)}
-        onImported={() => void load()}
-        stores={locations.filter((l) => l.isActive !== false).map((l) => ({ id: l.id, label: storeLocationLabel(l) }))}
-      />
     </div>
   );
 };

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ExternalLink, Eye, EyeOff } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import { useSlip, SlipContent } from '../ui/SlipViewerModal';
 import { getSlipDisplayName } from '../../utils/slip-upload';
 
@@ -15,6 +15,33 @@ export const Part: React.FC<{ title: string; aside?: React.ReactNode; children: 
     {children}
   </section>
 );
+
+/**
+ * The optional fields of a voucher form, folded under More until wanted. It opens by itself when one of them already
+ * holds something (read from the slip, or a correction), so nothing filled in is hidden.
+ */
+export const More: React.FC<{ summary: string; filled?: boolean; children: React.ReactNode }> = ({ summary, filled, children }) => {
+  const [open, setOpen] = useState(Boolean(filled));
+  useEffect(() => {
+    if (filled) setOpen(true);
+  }, [filled]);
+  return (
+    <section aria-label="More" className="space-y-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-baseline justify-between gap-3 border-b border-slate-100 pb-2 text-left cursor-pointer"
+      >
+        <span className="text-sm font-semibold text-slate-800">
+          More <span className="ml-1 text-xs font-normal text-slate-500">{summary} (optional)</span>
+        </span>
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && children}
+    </section>
+  );
+};
 
 /**
  * The uploaded slip, shown open under the form as soon as it is chosen, so what was filled in can be checked

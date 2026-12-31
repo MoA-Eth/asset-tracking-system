@@ -1,11 +1,11 @@
 import React from 'react';
-import { ItemStatus, ItemType, ItemWithRelations } from '../../types/asset-management';
+import { ItemStatus, ItemWithRelations } from '../../types/asset-management';
 import { daysInStore } from '../assets/asset-state';
 import { formatGcToEcText } from '../../utils/eth-date';
 
 /**
  * What has sat in store the longest (issue it before buying new) and who holds the most, beside the dashboard's cards,
- * with the date of the latest IFMIS voucher ATS holds.
+ * with the IFMIS voucher entered last.
  */
 
 export interface LongestInStore {
@@ -22,6 +22,7 @@ export interface TopHolder {
   name: string;
   jobTitle?: string | null;
   departmentName?: string | null;
+  /** Units held, as the People page counts them */
   items: number;
 }
 export interface LatestVoucher {
@@ -47,8 +48,8 @@ export function highlightsOf(items: ItemWithRelations[], today = new Date()): { 
     const who = i.currentCustodian;
     if (!who || !WITH_PEOPLE.includes(i.status)) continue;
     const h = byHolder.get(who.id) ?? { employeeId: who.id, name: who.fullNameEn, jobTitle: who.jobTitle, departmentName: i.assignedDepartment?.nameEn, items: 0 };
-    // A supply counts once; an asset by its units
-    h.items += (i.itemType ?? ItemType.FIXED) === ItemType.CONSUMABLE ? 1 : units(i);
+    // Units, as the People page counts them
+    h.items += units(i);
     byHolder.set(who.id, h);
   }
   const holders = [...byHolder.values()].sort((a, b) => b.items - a.items || a.name.localeCompare(b.name)).slice(0, 4);
@@ -101,7 +102,7 @@ export const DashboardHighlights: React.FC<{
           </li>
         ))}
       </Card>
-      <Card title="Who holds the most" subtitle="Items signed out to each person" action={onSeePeople ? { label: 'Everyone', onClick: onSeePeople } : undefined}>
+      <Card title="Who holds the most" subtitle="Units signed out to each person" action={onSeePeople ? { label: 'Everyone', onClick: onSeePeople } : undefined}>
         {holders.length === 0 && <li className="border-t border-line-soft py-2.5 text-[13px] text-ink-muted">No items are with people.</li>}
         {holders.map((h) => (
           <li key={h.employeeId} className="flex justify-between gap-3 border-t border-line-soft py-2.5 text-sm">
@@ -113,14 +114,14 @@ export const DashboardHighlights: React.FC<{
               )}
               <span className="block text-[13px] text-ink-muted">{[h.jobTitle, h.departmentName].filter(Boolean).join(' · ')}</span>
             </span>
-            <strong className="shrink-0 font-bold text-ink">{h.items} item{h.items === 1 ? '' : 's'}</strong>
+            <strong className="shrink-0 font-bold text-ink">{h.items} unit{h.items === 1 ? '' : 's'}</strong>
           </li>
         ))}
       </Card>
     </div>
     {latest && (
       <p className="text-[13px] text-ink-muted">
-        Matches IFMIS up to <strong className="font-semibold text-ink">{formatGcToEcText(latest.dateGc)}</strong>: the latest voucher recorded is {latest.form} {latest.number}.
+        Last IFMIS voucher recorded: <strong className="font-semibold text-ink">{latest.form} {latest.number}</strong>, dated {formatGcToEcText(latest.dateGc)}.
       </p>
     )}
   </div>

@@ -16,7 +16,12 @@ import { voucherSize } from './slip-groups';
 
 /** What a line of a receipt cost, as on its Model 19 (VAT or other charges included) */
 export const slipLineTotal = (item: ItemWithRelations): number => {
-  if (Number(item.totalAmount) > 0) return Number(item.totalAmount);
+  if (Number(item.totalAmount) > 0) {
+    // Once some units were issued, the record keeps only what is left: the line on the voucher is all it was received with
+    const left = Number(item.quantity) || 1;
+    const received = item.balance?.total ?? left;
+    return received > left ? Math.round((Number(item.totalAmount) / left) * received * 100) / 100 : Number(item.totalAmount);
+  }
   const qty = item.balance?.total || Number(item.quantity) || 1;
   const base = (Number(item.unitCostETB) || 0) * qty;
   return item.vatApplicable ? base + Math.round(base * 0.15 * 100) / 100 : base + (Number(item.additionalCharges) || 0);
