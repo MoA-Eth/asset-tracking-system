@@ -14,8 +14,8 @@ How code gets from GitHub to the staging and production servers, and how to set 
 ```
 
 1. A pull request is merged into `main`. GitHub Actions has already run the tests on it.
-2. Jenkins checks GitHub every 5 minutes. When `main` has a new commit, it **deploys to production by itself**.
-3. **Staging** is deployed by hand in Jenkins (TARGET `staging`). A **release** (a version tag such as `v2.1.0`) can still be deployed by hand, e.g. to go back to an earlier version.
+2. Jenkins checks GitHub every 5 minutes. When `main` has a new commit, it **deploys to staging by itself**.
+3. **Production** is deployed only by hand in Jenkins (TARGET `production`), after the change has been checked on staging. Usually with a **release** (a version tag such as `v2.1.0`), so production gets exactly what staging ran.
 
 Each deploy: build images → back up the database → send images over SSH → restart the app → health check.
 
@@ -88,10 +88,10 @@ It is already in the repository. The parts you might change:
 | Part | Purpose |
 |---|---|
 | `agent { label 'docker' }` | Runs on the Jenkins node that has Docker |
-| `parameters` | `TARGET`: production (default) or staging. `VERSION`: a release tag, or empty for the latest `main` |
-| Stage *Select Version* | Checks out the release tag when VERSION is given, names the run (e.g. `#9 production main`) |
-| `triggers { pollSCM('H/5 * * * *') }` | Checks GitHub every 5 minutes; new commits deploy to production |
-| `DEPLOY_HOST`, `DEPLOY_USER` | Server address and SSH account per target |
+| `parameters` | `TARGET`: staging (default) or production. `VERSION`: a release tag, or empty for the latest `main` |
+| Stage *Select Version* | Picks the server (a run started by the 5-minute check always goes to staging), checks out the release tag when VERSION is given, names the run (e.g. `#9 staging main`) |
+| `triggers { pollSCM('H/5 * * * *') }` | Checks GitHub every 5 minutes; new commits deploy to staging |
+| `DEPLOY_HOST`, `DEPLOY_USER` | Server address and SSH account per target, set in *Select Version* |
 | `sshagent(['moa-ams-deploy-ssh'])` | The credential from step 3 |
 | Stages | Select Version → Build Images → Backup Database → Send Images → Deploy → Health Check |
 
@@ -125,9 +125,8 @@ curl -X POST -u '<user>:<api-token>' -F "jenkinsfile=<Jenkinsfile" \
 
 | Task | How |
 |---|---|
-| Get a change onto production | Merge the PR into `main`. Within 5 minutes production deploys itself (database backed up first). |
-| Deploy a specific release to production | **Build with Parameters → TARGET `production`, VERSION `v2.1.0` → Build** |
-| Deploy to staging | **Build with Parameters → `staging` → Build** (VERSION empty for the latest `main`) |
+| Get a change onto staging | Merge the PR into `main`. Within 5 minutes staging deploys itself (database backed up first). To deploy it right away: **Build with Parameters → TARGET `staging` → Build** |
+| Get a change onto production | Check it on staging, publish a release ([Releasing](#releasing)), then **Build with Parameters → TARGET `production`, VERSION `v2.1.0` → Build** |
 | See what each server runs | Bottom of the app's sidebar (or the Profile page), or `https://<server>/api/health` |
 | Follow a run | Click the run (named e.g. `#9 production v2.1.0`) → **Stages** or **Console Output** |
 | Roll back a bad release | Quick: [DEPLOYMENT.md → Rolling back](DEPLOYMENT.md#rolling-back) (`:previous` images). Or deploy the previous release tag to production. |
@@ -152,16 +151,17 @@ What each environment takes, and the steps in order:
 
 | | Takes | Starts |
 |---|---|---|
-| **Production** | the latest `main` (or a release tag chosen by hand, e.g. to go back) | by itself, within 5 minutes of a merge |
-| **Staging** | the latest `main`, or a release tag | by hand in Jenkins, TARGET `staging` |
+| **Staging** | the latest `main` (or a release tag chosen by hand) | by itself, within 5 minutes of a merge |
+| **Production** | a release tag (or the latest `main`) | only by hand in Jenkins, TARGET `production` |
 
-Every merge to `main` reaches production: merge only what is ready for users.
+Every merge to `main` reaches staging; production changes only when someone deploys it.
 
 1. **Branch and pull request.** Work on a branch (`feat/…`, `fix/…`, `docs/…`), open a pull request into `main`. `main` is protected: the 3 CI checks must pass and one other person must approve (repository admins can bypass). Use a clear commit message and PR description: what changed, how it was tested, and anything to do on deploy.
-2. **Try risky changes before merging.** Jenkins deploys only `main` or a release tag, so a change can't go to staging before it goes to production: run it locally (or have a reviewer do so) first.
-3. **Merge.** Within 5 minutes production deploys itself; it backs up the database first. Check the run is green in Jenkins.
-4. **Check production** ([After a deploy](#after-a-deploy)). If something is wrong, roll back ([DEPLOYMENT.md → Rolling back](DEPLOYMENT.md#rolling-back)): fast with `:previous`, or deploy an earlier release tag.
-5. **Release notes (optional).** To mark a version, create the tag `vMAJOR.MINOR.PATCH` on `main` and publish it with release notes ([Releasing](#releasing), template below).
+2. **Try risky changes before merging.** Jenkins deploys only `main` or a release tag, so a branch can't go to staging: run it locally (or have a reviewer do so) first.
+3. **Merge.** Within 5 minutes staging deploys itself; it backs up the database first. Check the run is green in Jenkins.
+4. **Check staging** ([After a deploy](#after-a-deploy)): the sidebar shows `main · <commit>`, and the change works.
+5. **Release and deploy to production.** Publish a release `vMAJOR.MINOR.PATCH` on that commit with release notes ([Releasing](#releasing), template below), then **Build with Parameters → TARGET `production`, VERSION `vX.Y.Z` → Build**.
+6. **Check production.** If something is wrong, roll back ([DEPLOYMENT.md → Rolling back](DEPLOYMENT.md#rolling-back)): fast with `:previous`, or deploy the earlier release tag.
 
 ### After a deploy
 
@@ -197,6 +197,6 @@ Every merge to `main` reaches production: merge only what is ready for users.
 | *"Could not find specified credentials: moa-ams-deploy-ssh"* | The credential is missing or its ID differs from the `Jenkinsfile`. |
 | *"Permission denied (publickey,password)"* at Backup Database | The credential's private key doesn't match the public key in the server's `~/.ssh/authorized_keys`. |
 | `git checkout` fails in *Select Version* | The tag doesn't exist on GitHub: check the spelling, or publish the release first. |
-| Merges don't reach production by themselves | Run the job once by hand; check **Git Polling Log** on the job page. |
+| Merges don't reach staging by themselves | Run the job once by hand; check **Git Polling Log** on the job page. |
 | Health Check fails | The run prints the server logs. On the server: `cd /opt/moa-ams && docker compose logs backend`. |
 | Backend log: *"The database needs an upgrade step"* | Run the upgrade scripts: [DEPLOYMENT.md → Database upgrades](DEPLOYMENT.md#database-upgrades). |
