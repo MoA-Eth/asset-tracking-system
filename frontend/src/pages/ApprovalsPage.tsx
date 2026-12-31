@@ -1633,7 +1633,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       )}
 
       {selectedApproval && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
           {/* Fits the screen at either stage: the header and the buttons stay, the middle scrolls */}
           <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col rounded-md border border-slate-200 bg-white text-slate-900 shadow-2xl">
             <div className="flex shrink-0 items-start justify-between border-b border-slate-200 px-5 py-3 gap-3">
@@ -2140,7 +2140,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
       {/* ── 7. Multi-Item Batch Confirmation Modal ── */}
       {isBatchModalOpen && batchActionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-md w-full max-w-md p-5 space-y-4 shadow-2xl text-slate-900">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">

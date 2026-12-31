@@ -81,7 +81,7 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'import',
     label: 'Import',
     items: [
-      { id: 'import', label: 'Import from IFMIS', icon: FileUp, hint: 'Upload IFMIS vouchers (PDF or Excel) and send them for approval' },
+      { id: 'import', label: 'Import from IFMIS', icon: FileUp, hint: 'Upload IFMIS vouchers (PDF, photo or Excel) and send them for approval' },
     ],
   },
   {

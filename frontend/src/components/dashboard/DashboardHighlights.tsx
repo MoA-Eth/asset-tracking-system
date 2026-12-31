@@ -121,7 +121,7 @@ export const DashboardHighlights: React.FC<{
     </div>
     {latest && (
       <p className="text-[13px] text-ink-muted">
-        Last IFMIS voucher recorded: <strong className="font-semibold text-ink">{latest.form} {latest.number}</strong>, dated {formatGcToEcText(latest.dateGc)}.
+        Last IFMIS voucher recorded: <strong className="font-semibold text-ink">{latest.form} {latest.number}</strong>, dated {formatGcToEcText(latest.dateGc)}
       </p>
     )}
   </div>
