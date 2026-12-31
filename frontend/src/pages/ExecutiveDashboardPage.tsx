@@ -42,6 +42,9 @@ import { Store, UserRole } from '../types/asset-management';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { AssetsPreset, presetAssetsView } from '../utils/assets-view';
+import { DashboardHighlights } from '../components/dashboard/DashboardHighlights';
+import { requestOpenItem } from '../components/assets/slip-groups';
+import { requestPerson } from '../utils/store-action';
 
 /**
  * Prices on record are still being checked and will be corrected: until then money shows on the Total valuation card
@@ -1549,6 +1552,17 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           </div>
         </div>
       )}
+
+      {/* What has sat in store longest, who holds the most, and how far ATS matches IFMIS */}
+      <DashboardHighlights
+        longest={data?.longestInStore ?? []}
+        holders={data?.topHolders ?? []}
+        latest={data?.latestIfmisVoucher ?? null}
+        onSeeStock={canAccessTab('assets') ? () => onNavigate('assets') : undefined}
+        onSeePeople={canAccessTab('people') ? () => onNavigate('people') : undefined}
+        onOpenItem={canAccessTab('assets') ? (id) => { requestOpenItem(id); onNavigate('assets'); } : undefined}
+        onOpenPerson={canAccessTab('people') ? (id) => { requestPerson(id); onNavigate('people'); } : undefined}
+      />
 
       {/* ── Middle Row: Directorate Allocation (6), Asset Categories (3), Fleet Overview (3) aligned with top 4 cards ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

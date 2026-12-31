@@ -278,6 +278,20 @@ export const api = {
   },
 
   /** Pre-flight check whether a Model 19 slip already exists and what items are on it */
+  /** Which IFMIS vouchers are already in ATS, by form ("Model 19", "Model 22", "Model 21") and number */
+  checkIfmisVouchers: (vouchers: { form: string; number: string }[]) =>
+    request<{ form: string; number: string; exists: boolean; status?: string }[]>('/items/ifmis/check', {
+      method: 'POST',
+      body: JSON.stringify({ vouchers }),
+    }),
+
+  /** The last number ATS holds for each IFMIS form, the numbers missing below it, and the latest voucher recorded */
+  getIfmisSeries: () =>
+    request<{
+      series: { form: string; last: string | null; missing: string[]; missingCount: number }[];
+      latest: { form: string; number: string; dateGc: string; dateEc: string } | null;
+    }>('/items/ifmis/series'),
+
   checkSlip: (slip: string) => {
     const q = new URLSearchParams({ slip });
     return request<{

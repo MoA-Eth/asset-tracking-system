@@ -10,6 +10,9 @@ import { roleName } from '../utils/roles';
 import { isConsumable, supplyKey } from '../utils/counting';
 import { presetAssetsView } from '../utils/assets-view';
 import { MyWork } from '../components/home/MyWork';
+import { DashboardHighlights, LatestVoucher, highlightsOf } from '../components/dashboard/DashboardHighlights';
+import { requestOpenItem } from '../components/assets/slip-groups';
+import { requestPerson } from '../utils/store-action';
 import { ApprovalStatus, AuditLogEntry, Employee, ItemStatus, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
 
 /**
@@ -114,6 +117,8 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // How far ATS matches IFMIS: the latest voucher recorded (for the store, who records them)
+  const [latest, setLatest] = useState<LatestVoucher | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -130,6 +135,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
       setApprovals(Array.isArray(a) ? a : []);
       setItems(Array.isArray(i) ? i : []);
       setError(false);
+      if (view === 'encoder') api.getIfmisSeries().then((r) => setLatest(r.latest)).catch(() => setLatest(null));
     } catch {
       setError(true);
     } finally {
@@ -227,6 +233,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [approvals, items, me, user?.departmentId, today]);
+  const highlights = useMemo(() => highlightsOf(items), [items]);
 
   if (loading) return <DashboardSkeleton />;
   if (error) {
@@ -346,6 +353,15 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
     <div className="space-y-6">
       {/* What needs them first: sent back, missing vouchers, waiting, and what was approved lately */}
       <MyWork onNavigate={onNavigate} />
+      <DashboardHighlights
+        longest={highlights.longest}
+        holders={highlights.holders}
+        latest={latest}
+        onSeeStock={() => onNavigate('assets')}
+        onSeePeople={() => onNavigate('people')}
+        onOpenItem={(id) => { requestOpenItem(id); onNavigate('assets'); }}
+        onOpenPerson={(id) => { requestPerson(id); onNavigate('people'); }}
+      />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <Card label="Sent back to me" value={f.mySentBack.length} note="To correct and resubmit, or cancel" tone={f.mySentBack.length ? 'warning' : 'neutral'} onClick={toAssets} action="Correct" />
         <Card label="My requests waiting" value={f.myWaiting.length} note={waitingNote(f.myWaiting)} onClick={toAssets} action="View requests" />

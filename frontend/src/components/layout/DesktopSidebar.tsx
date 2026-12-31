@@ -83,22 +83,23 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const hideTip = () => setTip(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  // Operations: the store's operations, a group that opens like Settings and stays as it was left
+  // Record by hand: the store's operations typed in by hand (importing from IFMIS is the main way in). A group that
+  // opens like Settings, closed until opened, and stays as it was left
   const OPERATION_PAGES: Record<string, string> = { receive: 'op-receive', dispose: 'op-dispose' };
   const isOperationActive = activeTab in OPERATION_PAGES;
   const [opsOpen, setOpsOpenState] = useState<boolean>(() => {
     if (isOperationActive) return true;
     try {
-      return localStorage.getItem('moa_operations_open') !== '0';
+      return localStorage.getItem('moa_record_by_hand_open') === '1';
     } catch {
-      return true;
+      return false;
     }
   });
   const setOpsOpen = (next: boolean | ((open: boolean) => boolean)) => {
     setOpsOpenState((open) => {
       const value = typeof next === 'function' ? next(open) : next;
       try {
-        localStorage.setItem('moa_operations_open', value ? '1' : '0');
+        localStorage.setItem('moa_record_by_hand_open', value ? '1' : '0');
       } catch {
         // The choice just isn't remembered
       }
@@ -153,10 +154,37 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       isActive ? 'text-[#FCDD09]' : 'text-white/85 group-hover:text-white'
     }`;
 
+  // Import from IFMIS stands out: it is how vouchers usually come in
+  const importClass = (isActive: boolean) =>
+    `group relative w-full flex items-center ${
+      collapsed ? 'justify-center px-0 h-10' : 'gap-3 px-3 py-2.5'
+    } mb-2 rounded-[5px] text-[13px] font-bold transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 text-moa-green-deep ${
+      isActive ? 'bg-[#FCDD09]' : 'bg-white hover:bg-emerald-50'
+    }`;
+
   const renderItem = (item: NavItem) => {
     const isActive = activeTab === item.id || (item.activeOn?.includes(activeTab) ?? false);
     const Icon = item.icon;
     const showCount = item.showsPendingCount && pendingApprovalsCount > 0;
+    if (item.id === 'import') {
+      return (
+        <button
+          key={item.id}
+          onClick={() => setActiveTab(item.id)}
+          className={importClass(isActive)}
+          title={collapsed ? undefined : item.hint}
+          aria-label={collapsed ? item.label : undefined}
+          onMouseEnter={(e) => showTip(e.currentTarget, item.label, item.hint)}
+          onMouseLeave={hideTip}
+          onFocus={(e) => showTip(e.currentTarget, item.label, item.hint)}
+          onBlur={hideTip}
+          aria-current={isActive ? 'page' : undefined}
+        >
+          <Icon className="w-5 h-5 shrink-0" />
+          {!collapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
+        </button>
+      );
+    }
 
     return (
       <button
@@ -195,13 +223,13 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     );
   };
 
-  // Operations: each opens the screen it starts on (Issue, Transfer and Return start from the person)
+  // Record by hand: each opens the screen it starts on (Issue, Transfer and Return start from the person)
   const renderOperations = () => {
     if (operations.length === 0) return null;
-    const label = 'Operations';
-    const hint = 'Receive, issue, transfer, return or dispose';
+    const label = 'Record by hand';
+    const hint = 'Type in a voucher yourself: receive, issue, transfer, return or dispose';
     return (
-      <div key="operations">
+      <div key="record-by-hand" className="pt-1">
         <button
           type="button"
           onClick={() => {
@@ -298,9 +326,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 </div>
               )}
               {section.items.map(renderItem)}
-              {section.id === 'overview' && renderOperations()}
             </div>
           ))}
+          {renderOperations()}
         </div>
 
         {settingsGroups.length > 0 && (

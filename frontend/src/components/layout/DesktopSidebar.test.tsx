@@ -23,7 +23,7 @@ describe('Side menu', () => {
     const names = within(nav).getAllByRole('button').map((b) => b.textContent?.trim());
     expect(names).not.toContain('Help');
     expect(names).not.toContain('Documentation');
-    expect(names.indexOf('Assets')).toBeLessThan(names.indexOf('Reports'));
+    expect(names.indexOf('Stock & assets')).toBeLessThan(names.indexOf('Reports'));
   });
 
   it('has Help in the account menu, right under Profile, and opens the manual', async () => {
@@ -54,12 +54,12 @@ describe('Side menu: collapsed rail', () => {
     auth.user = { id: 'u1', fullNameEn: 'Store Encoder', role: 'DATA_ENCODER', allowedTabs: ['assets', 'reports', 'settings-employees', 'settings-stores'] };
     const user = userEvent.setup();
     render(<DesktopSidebar activeTab="assets" setActiveTab={vi.fn()} currentRole={UserRole.DATA_ENCODER} collapsed onToggleCollapse={vi.fn()} />);
-    const assets = screen.getByRole('button', { name: 'Assets' });
+    const assets = screen.getByRole('button', { name: 'Stock & assets' });
     expect(screen.queryByRole('tooltip')).toBeNull();
     await user.hover(assets);
     const tip = await screen.findByRole('tooltip');
-    expect(tip).toHaveTextContent('Assets');
-    expect(tip).toHaveTextContent('Assets');
+    expect(tip).toHaveTextContent('Stock & assets');
+    expect(tip).toHaveTextContent('Stock & assets');
     await user.unhover(assets);
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
@@ -82,19 +82,21 @@ describe('Side menu: remembered Settings group', () => {
   });
 });
 
-describe('Side menu: Operations', () => {
+describe('Side menu: Record by hand', () => {
   const onToggleCollapse = vi.fn();
   const renderOn = (activeTab: string, collapsed = false) => {
     auth.user = { ...auth.user, allowedTabs: ['home', 'receive', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
     return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={collapsed} onToggleCollapse={onToggleCollapse} />);
   };
 
-  it('lists the operations this account may record under Operations, which folds like Settings', async () => {
-    localStorage.removeItem('moa_operations_open');
+  it('lists the operations this account may record by hand, folded until opened, like Settings', async () => {
+    localStorage.removeItem('moa_record_by_hand_open');
     setActiveTab.mockClear();
     renderOn('assets');
-    // Open at first, and as it was left after that
-    const group = screen.getByRole('button', { name: /^Operations/ });
+    // Closed at first, and as it was left after that
+    const group = screen.getByRole('button', { name: /^Record by hand/ });
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Transfer/ })).toBeNull();
@@ -104,26 +106,26 @@ describe('Side menu: Operations', () => {
     await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('button', { name: /^IssueM22/ })).toBeNull();
-    expect(localStorage.getItem('moa_operations_open')).toBe('0');
+    expect(localStorage.getItem('moa_record_by_hand_open')).toBe('0');
   });
 
   it('opens on an operation screen, with it marked as current', () => {
-    localStorage.setItem('moa_operations_open', '0');
+    localStorage.setItem('moa_record_by_hand_open', '0');
     renderOn('receive');
-    expect(screen.getByRole('button', { name: /^Operations/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Record by hand/ })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toHaveAttribute('aria-current', 'page');
   });
 
   it('opens the menu out from the collapsed rail, to show the operations', async () => {
     onToggleCollapse.mockClear();
     renderOn('assets', true);
-    await userEvent.click(screen.getByRole('button', { name: 'Operations' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Record by hand' }));
     expect(onToggleCollapse).toHaveBeenCalled();
   });
 
-  it('has no Operations for an account that records nothing', () => {
+  it('has no Record by hand for an account that records nothing', () => {
     auth.user = { ...auth.user, allowedTabs: ['approvals', 'assets', 'reports'], permissions: ['approvals.endorse'] };
     renderSidebar();
-    expect(screen.queryByRole('button', { name: /^Operations/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Record by hand/ })).toBeNull();
   });
 });

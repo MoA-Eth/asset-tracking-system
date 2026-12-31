@@ -41,6 +41,8 @@ export interface StockOutFormProps {
   initialItemIds?: string[];
   /** The employee receiving, chosen before the form opened (issuing from the person, on the People page) */
   initialRecipientId?: string;
+  /** An IFMIS Model 22 to read in when the form opens (from Import from IFMIS) */
+  initialSlip?: File;
 }
 
 /** Splits the stored "purpose (Remark: remark)" text back into its two fields */
@@ -99,6 +101,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   initialItemId,
   initialItemIds,
   initialRecipientId,
+  initialSlip,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -654,6 +657,14 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
         readScan(file);
       });
   };
+  // Opened from Import from IFMIS: the Model 22 is read in once, as if it had been chosen here
+  const initialSlipRead = useRef(false);
+  useEffect(() => {
+    if (!initialSlip || initialSlipRead.current) return;
+    initialSlipRead.current = true;
+    takeSlip(initialSlip);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSlip]);
   const fileChosen = (take: (file: File) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -747,13 +758,15 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     const subInventory = firstItem?.subInventory || firstItem?.storeLocation?.roomNumber || '';
 
     try {
-      const slipUrl = copyFile ? (await api.uploadSlip(copyFile)).url : undefined;
+      const sourceUrl = ifmisFile ? (await api.uploadSlip(ifmisFile)).url : undefined;
+      const slipUrl = signedFile ? (await api.uploadSlip(signedFile)).url : sourceUrl;
       const shared = {
         issuedByEmployeeId: issuerId || undefined,
         ...effectiveRecipientFields,
         ifmisSlipNumber: effectiveModel22No,
         ifmisSlipDateGc: effectiveIssuedDate,
         ifmisSlipAttachmentUrl: slipUrl,
+        ifmisSourceFileUrl: sourceUrl,
         purpose: purpose.trim() || undefined,
         registeredById: user?.id || '',
         transactionType: effectiveTransactionType,
@@ -866,7 +879,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
       {(!isEdit || !showScannedSlipField) && (
         <div className="space-y-2">
           <FileDropField
-            label="IFMIS Model 22 PDF"
+            label="Read IFMIS PDF (Model 22)"
             accent="emerald"
             required={false}
             fileName={ifmisFile?.name ?? (!showScannedSlipField && editApproval?.ifmisSlipAttachmentUrl ? getSlipDisplayName(editApproval.ifmisSlipAttachmentUrl) : '')}

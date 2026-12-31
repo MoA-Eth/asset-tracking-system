@@ -276,10 +276,11 @@ describe('RBAC Permission Matrix Enforcement', () => {
     });
 
     it('opens the Receive and Dispose screens for those who record store work, and People for whoever sees the register', () => {
-      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['receive', 'dispose', 'people']));
+      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['import', 'receive', 'dispose', 'people']));
       // Their operations start from the menu, not a page of their own
       for (const role of Object.values(UserRole)) expect(tabsOf(role)).not.toContain('store-work');
       expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('receive');
+      expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('import');
       // Approvers follow the register read-only: they see who holds what, but record no store work
       expect(tabsOf(UserRole.TEAM_LEADER)).toContain('people');
       // Managers read it as a report (Who holds what), from Reports

@@ -285,6 +285,7 @@ function mapApproval(raw: any): TransactionApproval {
     ifmisSlipDateGc: raw.ifmisSlipDateGc,
     ifmisSlipDateEc: raw.ifmisSlipDateEc,
     ifmisSlipAttachmentUrl: raw.ifmisSlipAttachmentUrl ?? undefined,
+    ifmisSourceFileUrl: raw.ifmisSourceFileUrl ?? undefined,
     requestedById: raw.requestedById,
     recipientEmployeeId: raw.recipientEmployeeId ?? undefined,
     targetDepartmentId: raw.targetDepartmentId ?? undefined,
@@ -956,6 +957,46 @@ async function assertNotAlreadyOnVoucher(
   );
 }
 
+
+/** The IFMIS forms and the record types each one is kept under (names on screen only; the types are unchanged) */
+export const IFMIS_FORMS: Record<'Model 19' | 'Model 22' | 'Model 21', string[]> = {
+  'Model 19': ['STOCK_IN'],
+  'Model 22': ['STOCK_OUT'],
+  'Model 21': ['TRANSFER', 'RETURN'],
+};
+export type IfmisForm = keyof typeof IFMIS_FORMS;
+/** A voucher that still counts: waiting, with its requester, or approved */
+const LIVE_VOUCHER_STATUSES = ['PENDING', 'REJECTED', 'APPROVED'];
+/** The number IFMIS printed, compared without padding or suffix: "0000121/A Inventory" and "121" are the same voucher */
+export const ifmisNumberKey = (no: unknown): string => {
+  const parts = voucherParts(no);
+  return parts ? `${parts.series}#${parts.n}` : typedVoucherNo(no).toLowerCase();
+};
+/**
+ * A voucher number as its series and its place in it: the last run of digits, and the text before it (so
+ * "IFMIS-GRN-2024-0994" is number 994 of "ifmis-grn-2024-", and "0000121/A Inventory" number 121 of the plain series)
+ */
+export function voucherParts(no: unknown): { series: string; digits: string; n: number } | undefined {
+  const m = typedVoucherNo(no).match(/^(.*?)(\d+)(\D*)$/);
+  if (!m) return undefined;
+  return { series: m[1].replace(/\s+/g, '').toLowerCase(), digits: m[2], n: Number(m[2]) };
+}
+
+/**
+ * A voucher read from an IFMIS file is entered once: when another file already brought the same form and number into
+ * ATS (or it was typed), it is refused. Lines of one voucher share their source file, so they don't block each other.
+ */
+async function assertNotImportedTwice(form: IfmisForm, number: unknown, sourceFileUrl?: string): Promise<void> {
+  if (!sourceFileUrl) return;
+  const key = ifmisNumberKey(number);
+  if (!key) return;
+  const others = await prisma.transactionApproval.findMany({
+    where: { transactionType: { in: IFMIS_FORMS[form] as any }, status: { in: LIVE_VOUCHER_STATUSES as any } },
+    select: { ifmisSlipNumber: true, ifmisSourceFileUrl: true },
+  });
+  const same = others.find((o) => ifmisNumberKey(o.ifmisSlipNumber) === key && o.ifmisSourceFileUrl !== sourceFileUrl);
+  if (same) throw new ConflictError(`${form} No. ${typedVoucherNo(number)} is already in ATS. A voucher is recorded once.`);
+}
 /**
  * Normalizes an item description for comparison:
  * lowercase, stripped of punctuation, and collapsed whitespace.
@@ -1299,6 +1340,61 @@ export class StoreService {
       };
     }
     return { available: true };
+  }
+
+  /** The vouchers ATS holds for the IFMIS forms (waiting, with their requester, or approved), with their form */
+  private async liveIfmisVouchers() {
+    const types = Object.values(IFMIS_FORMS).flat();
+    const rows = await prisma.transactionApproval.findMany({
+      where: { transactionType: { in: types as any }, status: { in: LIVE_VOUCHER_STATUSES as any } },
+      select: { transactionType: true, ifmisSlipNumber: true, ifmisSlipDateGc: true, ifmisSlipDateEc: true, status: true },
+    });
+    const formOf = (type: string): IfmisForm | undefined => (Object.keys(IFMIS_FORMS) as IfmisForm[]).find((f) => IFMIS_FORMS[f].includes(type));
+    return rows
+      .filter((r) => typedVoucherNo(r.ifmisSlipNumber))
+      .map((r) => ({ ...r, form: formOf(r.transactionType as string)!, key: ifmisNumberKey(r.ifmisSlipNumber) }))
+      .filter((r) => r.form);
+  }
+
+  /** Which IFMIS vouchers are already in ATS: the same form and number is never recorded twice */
+  public async checkIfmisVouchers(vouchers: { form: string; number: string }[]) {
+    const known = new Map<string, string>();
+    for (const r of await this.liveIfmisVouchers()) known.set(`${r.form}|${r.key}`, r.status as string);
+    return (Array.isArray(vouchers) ? vouchers : []).slice(0, 500).map((v) => {
+      const status = known.get(`${v.form}|${ifmisNumberKey(v.number)}`);
+      return { form: v.form, number: v.number, exists: Boolean(status), status };
+    });
+  }
+
+  /**
+   * For each IFMIS form, the last voucher number ATS holds and the numbers missing below it (looked for among the
+   * last 500 numbers, so an old series does not list thousands), plus the date of the latest voucher recorded.
+   */
+  public async ifmisSeries() {
+    const rows = await this.liveIfmisVouchers();
+    const series = (Object.keys(IFMIS_FORMS) as IfmisForm[]).map((form) => {
+      const mine = rows.filter((r) => r.form === form);
+      // The form's main series: the one most of its vouchers are numbered in
+      const all = mine.map((r) => ({ raw: typedVoucherNo(r.ifmisSlipNumber), parts: voucherParts(r.ifmisSlipNumber) })).filter((r) => r.parts);
+      const count = new Map<string, number>();
+      for (const r of all) count.set(r.parts!.series, (count.get(r.parts!.series) ?? 0) + 1);
+      const main = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0]?.[0];
+      const numbered = all.filter((r) => r.parts!.series === main).map((r) => ({ raw: r.raw, digits: r.parts!.digits }));
+      if (numbered.length === 0) return { form, last: null as string | null, missing: [] as string[], missingCount: 0 };
+      const have = new Set(numbered.map((r) => Number(r.digits)));
+      const top = numbered.reduce((a, b) => (Number(b.digits) > Number(a.digits) ? b : a));
+      const max = Number(top.digits);
+      const min = Math.max(Math.min(...have), max - 500);
+      const width = top.digits.length;
+      const gaps: string[] = [];
+      for (let n = min + 1; n < max; n++) if (!have.has(n)) gaps.push(String(n).padStart(width, '0'));
+      return { form, last: top.raw, missing: gaps.slice(-5), missingCount: gaps.length };
+    });
+    const latest = rows.filter((r) => r.ifmisSlipDateGc).sort((a, b) => b.ifmisSlipDateGc.localeCompare(a.ifmisSlipDateGc))[0];
+    return {
+      series,
+      latest: latest ? { form: latest.form, number: typedVoucherNo(latest.ifmisSlipNumber), dateGc: latest.ifmisSlipDateGc.slice(0, 10), dateEc: latest.ifmisSlipDateEc } : null,
+    };
   }
 
   public async checkSlipNumber(slipNumber: string) {
@@ -1717,6 +1813,7 @@ export class StoreService {
     if (isBlank(payload.ifmisSlipNumber)) {
       payload.ifmisSlipNumber = `PENDING-${Date.now()}`;
     }
+    await assertNotImportedTwice('Model 19', payload.ifmisSlipNumber, payload.ifmisSourceFileUrl);
     assertMaxLength(payload.ifmisSlipNumber, 100, 'IFMIS Slip Number');
     assertSlipDate(payload.ifmisSlipDateGc);
     const isDraft = payload.action === 'SAVE_AS_DRAFT' || payload.isDraft === true;
@@ -2029,6 +2126,7 @@ export class StoreService {
             ifmisSlipDateGc: payload.ifmisSlipDateGc || today.gc,
             ifmisSlipDateEc: slipDateEc,
             ifmisSlipAttachmentUrl: payload.ifmisSlipAttachmentUrl,
+            ifmisSourceFileUrl: payload.ifmisSourceFileUrl || undefined,
             requestedById: payload.registeredById,
             purposeOrRemarks: lineItem.remark || payload.notes || `Received into store (Model 19 #${payload.ifmisSlipNumber})`,
             status: 'PENDING' as any,
@@ -2597,6 +2695,7 @@ export class StoreService {
   public async registerStockOut(payload: CreateStockOutRequest): Promise<TransactionApproval> {
     const item = await prisma.item.findUnique({ where: { id: payload.itemId } });
     if (!item) throw new NotFoundError(`Item ${payload.itemId} not found.`);
+    await assertNotImportedTwice('Model 22', payload.ifmisSlipNumber, payload.ifmisSourceFileUrl);
     // A record whose earlier issue still waits can be issued again: each Model 22 takes its own units
     if (item.status !== 'AVAILABLE' && item.status !== 'PENDING_STOCK_OUT') {
       throw new ConflictError(`Item ${item.itemCode} must be in store to be issued. Current: ${item.status}`);
@@ -2692,6 +2791,7 @@ export class StoreService {
         ifmisSlipDateGc: payload.ifmisSlipDateGc || today.gc,
         ifmisSlipDateEc: slipDateEc,
         ifmisSlipAttachmentUrl: payload.ifmisSlipAttachmentUrl,
+        ifmisSourceFileUrl: payload.ifmisSourceFileUrl || undefined,
         requestedById: payload.registeredById,
         recipientEmployeeId: disposal || external ? undefined : payload.recipientEmployeeId,
         targetDepartmentId: disposal || external ? undefined : payload.targetDepartmentId,
@@ -2738,6 +2838,7 @@ export class StoreService {
   public async registerStockOuts(payload: CreateStockOutRequest): Promise<{ approval: TransactionApproval; approvals: TransactionApproval[] }> {
     const lines = payload.lines ?? [];
     if (lines.length === 0) throw new BadRequestError('Add at least one item to issue.');
+    await assertNotImportedTwice('Model 22', payload.ifmisSlipNumber, payload.ifmisSourceFileUrl);
     const ids = lines.map((l) => l.itemId);
     if (new Set(ids).size !== ids.length) throw new BadRequestError('The same store item is on two lines: put its quantities on one line.');
     const items = await prisma.item.findMany({ where: { id: { in: ids } }, include: { storeLocation: true } });
@@ -2870,6 +2971,7 @@ export class StoreService {
         ifmisSlipDateGc: dateGc,
         ifmisSlipDateEc: formatGcToEc(dateGc),
         ifmisSlipAttachmentUrl: payload.ifmisSlipAttachmentUrl,
+        ifmisSourceFileUrl: payload.ifmisSourceFileUrl || undefined,
         requestedById: payload.registeredById,
         purposeOrRemarks: notesText,
         requestDetails: details as any,
@@ -3012,6 +3114,7 @@ export class StoreService {
   public async registerReturn(payload: CreateReturnRequest): Promise<TransactionApproval> {
     const item = await prisma.item.findUnique({ where: { id: payload.itemId } });
     if (!item) throw new NotFoundError(`Item ${payload.itemId} not found.`);
+    await assertNotImportedTwice('Model 21', payload.model21No || payload.ifmisSlipNumber, payload.ifmisSourceFileUrl);
     // Only what someone holds can come back; an item in store never left it
     if (item.status === 'AVAILABLE') {
       throw new ConflictError(`${item.itemCode} is already in store. Only an issued item can be returned.`);
@@ -3136,6 +3239,7 @@ export class StoreService {
         ifmisSlipDateGc: payload.ifmisSlipDateGc || today.gc,
         ifmisSlipDateEc: slipDateEc,
         ifmisSlipAttachmentUrl: payload.ifmisSlipAttachmentUrl,
+        ifmisSourceFileUrl: payload.ifmisSourceFileUrl || undefined,
         requestedById: payload.registeredById,
         recipientEmployeeId: payload.returningEmployeeId || item.currentCustodianId || undefined,
         // Only a store other than the one it came from is recorded
@@ -4869,6 +4973,7 @@ export class StoreService {
   public async transferItem(payload: CreateTransferRequest): Promise<TransactionApproval> {
     const item = await prisma.item.findUnique({ where: { id: payload.itemId } });
     if (!item) throw new NotFoundError(`Item ${payload.itemId} not found.`);
+    await assertNotImportedTwice('Model 21', payload.model21No, payload.ifmisSourceFileUrl);
     // A consumable in store can be transferred (Model 21); once issued, it is used up and can't be transferred
     if (item.itemType === 'CONSUMABLE' && item.status !== 'AVAILABLE') {
       throw new ConflictError(`${item.itemCode} is an issued consumable item. Consumables are used up once issued and can't be transferred.`);
@@ -5016,6 +5121,7 @@ export class StoreService {
         ifmisSlipDateEc: payload.ifmisSlipDateGc ? formatGcToEc(payload.ifmisSlipDateGc) : today.ec,
         // The signed Model 21, when one was attached (optional for a transfer)
         ifmisSlipAttachmentUrl: payload.ifmisSlipAttachmentUrl || undefined,
+        ifmisSourceFileUrl: payload.ifmisSourceFileUrl || undefined,
         requestedById: payload.performedById,
         recipientEmployeeId: payload.toEmployeeId,
         targetDepartmentId: payload.toDepartmentId,
@@ -5304,7 +5410,7 @@ export class StoreService {
 
     // Units that have stayed in store longer than the distribution limit, oldest first
     const todayMs = Date.parse(getTodayGcAndEc().gc);
-    const staleItems = scopedItems
+    const inStoreAges = scopedItems
       .filter((i) => IN_STORE_STATUSES.includes(i.status))
       .map((i) => {
         const since = inStoreSince(i);
@@ -5342,8 +5448,24 @@ export class StoreService {
           remark: i.remark ?? null,
         };
       })
-      .filter((i) => i.daysInStore > STALE_IN_STORE_DAYS)
       .sort((a, b) => b.daysInStore - a.daysInStore);
+    const staleItems = inStoreAges.filter((i) => i.daysInStore > STALE_IN_STORE_DAYS);
+
+    // The four records in store the longest, and the four people holding the most (a supply counts once, an asset by its units)
+    const longestInStore = inStoreAges.slice(0, 4).map((i) => ({
+      id: i.id, itemCode: i.itemCode, name: i.name, unitsInStore: i.unitsInStore, uom: i.uom,
+      storeName: i.storeName, daysInStore: i.daysInStore, inStoreSinceGc: i.inStoreSinceGc,
+    }));
+    const holderMap = new Map<string, { employeeId: string; name: string; jobTitle: string | null; departmentName: string | null; items: number }>();
+    for (const i of scopedItems) {
+      const who = i.currentCustodian;
+      if (!who || !WITH_CUSTODIAN_STATUSES.includes(i.status)) continue;
+      const entry = holderMap.get(who.id) ?? { employeeId: who.id, name: who.fullNameEn, jobTitle: who.jobTitle ?? null, departmentName: i.assignedDepartment?.nameEn ?? null, items: 0 };
+      entry.items += (i.itemType ?? 'FIXED') === 'CONSUMABLE' ? 1 : unitsOf(i);
+      holderMap.set(who.id, entry);
+    }
+    const topHolders = [...holderMap.values()].sort((a, b) => b.items - a.items || a.name.localeCompare(b.name)).slice(0, 4);
+    const latestIfmisVoucher = (await this.ifmisSeries()).latest;
 
     // Consumable supplies with low available stock in store (at or below reorder threshold)
     const LOW_STOCK_DEFAULT_THRESHOLD = 5;
@@ -5648,6 +5770,9 @@ export class StoreService {
       stockMovement,
       fixedMovement,
       trends,
+      longestInStore,
+      topHolders,
+      latestIfmisVoucher,
       staleInStore: {
         thresholdDays: STALE_IN_STORE_DAYS,
         itemCount: staleItems.length,

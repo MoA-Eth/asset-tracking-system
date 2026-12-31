@@ -194,7 +194,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         };
       case 'assets':
         return {
-          title: 'Assets & Inventory Registry',
+          title: 'Stock & assets',
           am: 'ንብረቶች',
           subtitle: 'Fixed assets, consumable supplies & catalog item records',
           icon: Boxes,
@@ -205,6 +205,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           title: 'Dispose of items',
           am: '',
           subtitle: 'Choose items in store to write off, sell or donate',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
+      case 'import':
+        return {
+          title: 'Import from IFMIS',
+          am: '',
+          subtitle: 'Read vouchers from IFMIS files and send them for approval',
           icon: ClipboardList,
           iconColor: 'text-emerald-700',
         };

@@ -65,7 +65,7 @@ describe('Navigation consumes the server policy', () => {
   });
 });
 
-describe('Operations in the side menu', () => {
+describe('Record by hand in the side menu', () => {
   it("offers the operations the account may record, and all for a Super Admin", () => {
     expect(getNavOperations(['stock-out.write']).map((o) => o.id)).toEqual(['op-issue']);
     expect(getNavOperations().map((o) => o.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
@@ -77,7 +77,7 @@ describe('Operations in the side menu', () => {
 
   it('has no Home page: its lists are on the dashboard, and old links to it land there', () => {
     const items = getNavSections(['home', 'assets']).flatMap((s) => s.items);
-    expect(items.map((i) => [i.id, i.label])).toEqual([['home', 'Dashboard'], ['assets', 'Assets']]);
+    expect(items.map((i) => [i.id, i.label])).toEqual([['home', 'Dashboard'], ['assets', 'Stock & assets']]);
     expect(getValidTab({ allowedTabs: ['home', 'assets'], landingTab: 'home' }, 'store-work')).toBe('home');
   });
 

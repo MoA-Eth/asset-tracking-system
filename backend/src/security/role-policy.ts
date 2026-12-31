@@ -61,7 +61,7 @@ export const ROLE_POLICY: Record<UserRole, {
     approvalResponsibility: 'Submits requests; cannot approve',
     permissions: [...readPermissions, 'stock-in.write', 'stock-out.write', 'transfers.write', 'disposals.write', 'slips.upload', 'approvals.read', 'reports.read'],
     // Opens on Store work: what they come to do is receive, issue, transfer, return or dispose
-    allowedTabs: ['home', 'receive', 'dispose', 'assets', 'people', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'home',
+    allowedTabs: ['home', 'import', 'receive', 'dispose', 'assets', 'people', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'home',
   },
   TEAM_LEADER: {
     name: 'Team Leader', description: 'Reviews technical details before final authorization.',
@@ -188,7 +188,7 @@ export function hasPermission(role: unknown, permission: Permission): boolean {
 export function computeAllowedTabs(role: UserRole, permissions: Permission[]): { allowedTabs: string[]; landingTab: string } {
   if (role === UserRole.SUPER_ADMIN) {
     return {
-      allowedTabs: ['dashboard', 'receive', 'dispose', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
+      allowedTabs: ['import', 'dashboard', 'receive', 'dispose', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
       landingTab: 'dashboard',
     };
   }
@@ -212,6 +212,8 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   if (permissions.includes('stock-in.write')) tabs.add('receive');
   // So does choosing what to dispose of
   if (permissions.includes('disposals.write')) tabs.add('dispose');
+  // Import from IFMIS: vouchers read from IFMIS files and sent for approval, for whoever records store work
+  if (['stock-in.write', 'stock-out.write', 'transfers.write'].some((p) => permissions.includes(p as Permission))) tabs.add('import');
   if (permissions.includes('approvals.endorse') || permissions.includes('approvals.authorize')) {
     tabs.add('approvals');
   }

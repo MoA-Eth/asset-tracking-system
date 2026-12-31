@@ -13,6 +13,7 @@ const AssetsPage = lazy(() => import('./pages/AssetsPage').then(m => ({ default:
 const PeoplePage = lazy(() => import('./pages/PeoplePage').then(m => ({ default: m.PeoplePage })));
 const DisposePage = lazy(() => import('./pages/DisposePage').then(m => ({ default: m.DisposePage })));
 const ReceivePage = lazy(() => import('./pages/ReceivePage').then(m => ({ default: m.ReceivePage })));
+const ImportPage = lazy(() => import('./pages/ImportPage').then(m => ({ default: m.ImportPage })));
 const MyAssetsPage = lazy(() => import('./pages/MyAssetsPage').then(m => ({ default: m.MyAssetsPage })));
 const DocsPage = lazy(() => import('./pages/DocsPage').then(m => ({ default: m.DocsPage })));
 const ApprovalsPage = lazy(() => import('./pages/ApprovalsPage').then(m => ({ default: m.ApprovalsPage })));
@@ -299,6 +300,7 @@ const AuthenticatedPortal: React.FC = () => {
               />
             )}
             {activeTab === 'home' && <HomePage currentRole={role} onNavigate={handleTabChange} />}
+            {activeTab === 'import' && <ImportPage onNavigate={handleTabChange} />}
             {activeTab === 'receive' && <ReceivePage onNavigate={handleTabChange} />}
             {activeTab === 'dispose' && <DisposePage onNavigate={handleTabChange} />}
             {activeTab === 'assets' && <AssetsPage currentRole={role} onNavigate={handleTabChange} />}

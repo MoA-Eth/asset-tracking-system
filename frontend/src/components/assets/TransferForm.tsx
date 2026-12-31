@@ -688,9 +688,9 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
     const tireList = tireSerials.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
     setSubmittingLock(true);
     try {
-      // The signed copy, or else the IFMIS PDF the form was read from
-      const copy = attachmentFile ?? readFile;
-      const slipUrl = copy ? (await api.uploadSlip(copy)).url : undefined;
+      // The IFMIS PDF the form was read from is kept as the voucher's source; the signed copy, or else that PDF, is attached
+      const sourceUrl = readFile ? (await api.uploadSlip(readFile)).url : undefined;
+      const slipUrl = attachmentFile ? (await api.uploadSlip(attachmentFile)).url : sourceUrl;
       // ── Return to store: the asset goes back to a store instead of to an employee
       if (isReturn) {
         const item = selectedItemObj;
@@ -725,6 +725,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
           ifmisSlipNumber: effectiveModel21No,
           ifmisSlipDateGc: transferDateGc,
           ifmisSlipAttachmentUrl: slipUrl,
+          ifmisSourceFileUrl: sourceUrl,
           returnReason: effectiveReason,
           condition,
           returningEmployeeId: item?.currentCustodianId || undefined,
@@ -760,6 +761,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
               ifmisSlipNumber: effectiveModel21No,
               ifmisSlipDateGc: transferDateGc,
               ifmisSlipAttachmentUrl: slipUrl,
+              ifmisSourceFileUrl: sourceUrl,
               returnReason: effectiveReason,
               condition,
               returningEmployeeId: extraItem.currentCustodianId || undefined,
@@ -795,6 +797,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
               ifmisSlipNumber: effectiveModel21No,
               ifmisSlipDateGc: transferDateGc,
               ifmisSlipAttachmentUrl: slipUrl,
+              ifmisSourceFileUrl: sourceUrl,
               returnReason: effectiveReason,
               condition,
               returningEmployeeId: other.asset.currentCustodianId || undefined,
@@ -915,6 +918,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
         itemId: selectedItemId,
         quantity: transferQuantity,
         ifmisSlipAttachmentUrl: slipUrl,
+        ifmisSourceFileUrl: sourceUrl,
         toEmployeeId: targetEmployeeId,
         toDepartmentId: targetDepartmentId || undefined,
         toLocationId: targetLocationId || undefined,
@@ -949,6 +953,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
             itemId: extra.itemId,
             quantity: extra.quantity,
             ifmisSlipAttachmentUrl: slipUrl,
+            ifmisSourceFileUrl: sourceUrl,
             toEmployeeId: targetEmployeeId,
             toDepartmentId: targetDepartmentId || undefined,
             toLocationId: targetLocationId || undefined,
@@ -983,6 +988,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
             itemId: other.asset.id,
             quantity: otherQty,
             ifmisSlipAttachmentUrl: slipUrl,
+            ifmisSourceFileUrl: sourceUrl,
             toEmployeeId: targetEmployeeId,
             toDepartmentId: targetDepartmentId || undefined,
             performedById: user?.id || '',
@@ -1149,7 +1155,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
       {/* The IFMIS PDF first: it fills in the form */}
       {(!editTransfer || !showScannedSlipField) && (
         <FileDropField
-          label="IFMIS Model 21 PDF"
+          label="Read IFMIS PDF (Model 21)"
           accent="emerald"
           required={false}
           fileName={readFile?.name ?? (!showScannedSlipField && editTransfer?.ifmisSlipAttachmentUrl ? getSlipDisplayName(editTransfer.ifmisSlipAttachmentUrl) : '')}

@@ -15,7 +15,7 @@ export async function discardUnusedSlip(url: unknown): Promise<void> {
   try {
     const used =
       (await prisma.item.count({ where: { ifmisSlipAttachmentUrl: url } })) +
-      (await prisma.transactionApproval.count({ where: { ifmisSlipAttachmentUrl: url } }));
+      (await prisma.transactionApproval.count({ where: { OR: [{ ifmisSlipAttachmentUrl: url }, { ifmisSourceFileUrl: url }] } }));
     if (used === 0) await fs.unlink(path.join(SLIP_UPLOAD_DIR, name));
   } catch {
     // The file may already be gone, or the database unreachable: leave it

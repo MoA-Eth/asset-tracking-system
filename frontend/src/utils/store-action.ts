@@ -60,3 +60,28 @@ export function takePerson(): string | null {
   pendingPerson = null;
   return id;
 }
+
+/** A voucher read on Import from IFMIS that needs a look: its hand form opens with the file read in */
+export interface IfmisHandoff {
+  op: Exclude<StoreOp, 'dispose'>;
+  file: File;
+  /** The person the form is for, when ATS knows them */
+  personId?: string;
+  /** The assets a transfer or return is of, when found on the register */
+  itemIds?: string[];
+}
+
+let pendingIfmis: IfmisHandoff | null = null;
+
+/** Opens the hand form of an operation on its next visit, with the IFMIS file read in */
+export function requestIfmisForm(handoff: IfmisHandoff): void {
+  pendingIfmis = handoff;
+}
+
+/** The IFMIS file asked for, once, when it is for one of these operations: taking it clears it */
+export function takeIfmisForm(only: IfmisHandoff['op'][]): IfmisHandoff | null {
+  const h = pendingIfmis;
+  if (!h || !only.includes(h.op)) return null;
+  pendingIfmis = null;
+  return h;
+}

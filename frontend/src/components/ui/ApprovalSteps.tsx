@@ -74,10 +74,19 @@ const InlineSlip: React.FC<{ url: string }> = ({ url }) => {
   );
 };
 
+/**
+ * Whether a request carries its signed copy: an attachment other than the IFMIS file it was read from (a voucher read
+ * from IFMIS keeps that file as its copy until the signed one is added)
+ */
+export const hasSignedCopy = (a: Pick<TransactionApproval, 'ifmisSlipAttachmentUrl' | 'ifmisSourceFileUrl'>): boolean =>
+  Boolean(a.ifmisSlipAttachmentUrl) && a.ifmisSlipAttachmentUrl !== a.ifmisSourceFileUrl;
+
 /** The signed voucher, to compare names and tags against before deciding: shown here, or opened full size */
 export const ApprovalVoucher: React.FC<{ approval: TransactionApproval; onOpen: (url: string) => void }> = ({ approval, onOpen }) => {
   const [shown, setShown] = useState(false);
-  const url = approval.ifmisSlipAttachmentUrl;
+  const signed = hasSignedCopy(approval);
+  // Without its signed copy, a voucher read from IFMIS shows the IFMIS file instead
+  const url = signed ? approval.ifmisSlipAttachmentUrl : approval.ifmisSourceFileUrl ?? approval.ifmisSlipAttachmentUrl;
   if (!url) {
     return (
       <div role="note" className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs">
@@ -95,7 +104,7 @@ export const ApprovalVoucher: React.FC<{ approval: TransactionApproval; onOpen: 
         <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-5 w-5 shrink-0 text-emerald-700" />
           <div className="min-w-0">
-            <p className="truncate font-bold text-slate-900">Signed voucher attached</p>
+            <p className="truncate font-bold text-slate-900">{signed ? 'Signed voucher attached' : 'Read from IFMIS · no signed copy attached'}</p>
             <p className="truncate text-[11px] text-slate-500">{getSlipDisplayName(url)} · compare the names and tags before you decide</p>
           </div>
         </div>

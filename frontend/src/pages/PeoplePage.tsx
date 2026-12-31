@@ -20,7 +20,7 @@ import { btn, table } from '../components/ui/theme';
 import { formatETBTotal } from '../utils/eth-date';
 import { valueOf } from '../utils/item-cost';
 import { firstOpenRequest, holdingsByEmployee, issuableItems, openRequestsByItem, Holdings } from '../utils/store-data';
-import { onStoreAction, requestPerson, StoreOp, takePerson, takeStoreAction } from '../utils/store-action';
+import { onStoreAction, requestPerson, StoreOp, takeIfmisForm, takePerson, takeStoreAction } from '../utils/store-action';
 import { requestOpenItem } from '../components/assets/slip-groups';
 import { RecordDetailModal } from '../components/ui/RecordDetailModal';
 import { CustodyListModal } from '../components/ui/CustodyListModal';
@@ -86,6 +86,8 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const [form, setForm] = useState<Form | null>(null);
   const [voucher22, setVoucher22] = useState<Model22Voucher | null>(null);
   const [voucher21, setVoucher21] = useState<Model21Voucher | null>(null);
+  // An IFMIS voucher from Import from IFMIS that needed a look: its form opens with the file read in
+  const [ifmisSlip, setIfmisSlip] = useState<File | undefined>(undefined);
 
   const load = useCallback(async () => {
     setError(null);
@@ -118,6 +120,16 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   useEffect(() => {
     const id = takePerson();
     if (id) setPersonId(id);
+    const fromIfmis = takeIfmisForm(['issue', 'transfer', 'return']);
+    if (fromIfmis && (fromIfmis.op === 'issue' || fromIfmis.op === 'transfer' || fromIfmis.op === 'return')) {
+      setIfmisSlip(fromIfmis.file);
+      setPick(fromIfmis.op);
+      setShow(fromIfmis.op === 'issue' ? 'all' : 'holders');
+      if (fromIfmis.personId) {
+        setPersonId(fromIfmis.personId);
+        setForm(fromIfmis.op === 'issue' ? { kind: 'issue' } : { kind: fromIfmis.op, itemIds: fromIfmis.itemIds ?? [] });
+      }
+    }
   }, []);
 
   // Issue, Transfer or Return chosen under Operations: choose the person first
@@ -172,8 +184,8 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const openPerson = (id: string) => {
     setPersonId(id);
     setTicked(new Set());
-    // Chosen to receive an issue: the form opens straight away
-    setForm(pick === 'issue' ? { kind: 'issue' } : null);
+    // Chosen to receive an issue: the form opens straight away (so does a transfer or return read from IFMIS)
+    setForm(pick === 'issue' ? { kind: 'issue' } : ifmisSlip && pick ? { kind: pick, itemIds: [] } : null);
   };
   const backToList = () => {
     setPersonId(null);
@@ -182,6 +194,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   };
   const saved = async () => {
     setForm(null);
+    setIfmisSlip(undefined);
     setTicked(new Set());
     setPick(null);
     await load();
@@ -322,6 +335,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                   departments={departments}
                   employees={employees.filter((e) => e.isActive !== false)}
                   initialRecipientId={person.id}
+                  initialSlip={ifmisSlip}
                   onCancel={() => setForm(null)}
                   onSuccess={(_result, voucher) => {
                     if (voucher) setVoucher22(voucher);
@@ -339,6 +353,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                   openByItem={openByItem}
                   initialItemIds={form.itemIds}
                   asReturn={form.kind === 'return'}
+                  slip={ifmisSlip}
                   onCancel={() => setForm(null)}
                   onSaved={(voucher) => {
                     if (voucher) setVoucher21(voucher);

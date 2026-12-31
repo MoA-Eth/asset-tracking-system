@@ -1320,7 +1320,8 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
         tireNos: tireList.length > 0 ? tireList : undefined,
       }, ...extraPayload()];
 
-      const slipUrl = copyFile ? (await api.uploadSlip(copyFile)).url : undefined;
+      const sourceUrl = ifmisFile ? (await api.uploadSlip(ifmisFile)).url : undefined;
+      const slipUrl = signedFile ? (await api.uploadSlip(signedFile)).url : sourceUrl;
 
       stockInPayload = {
         name: name.trim(),
@@ -1334,6 +1335,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
         ifmisSlipNumber: slipNo,
         ifmisSlipDateGc,
         ifmisSlipAttachmentUrl: slipUrl,
+        ifmisSourceFileUrl: sourceUrl,
         isHistoricalData: false,
         registeredById,
         notes: item1Remark.trim() || remark.trim() || undefined,
@@ -1934,7 +1936,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
       {/* The Model 19 PDF first: it fills in most of what follows */}
       <div className="space-y-2">
         <FileDropField
-          label="IFMIS Model 19 PDF"
+          label="Read IFMIS PDF (Model 19)"
           accent="emerald"
           required={false}
           fileName={ifmisFile?.name ?? ''}

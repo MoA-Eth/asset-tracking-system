@@ -8,6 +8,7 @@ import { Model19PrintModal } from '../components/ui/Model19PrintModal';
 import { Model19ImportModal } from '../components/assets/Model19ImportModal';
 import { btn } from '../components/ui/theme';
 import { storeLocationLabel } from '../utils/location';
+import { takeIfmisForm } from '../utils/store-action';
 
 /**
  * Receiving goods on a Model 19, as its own screen, started from Operations: the same form as before, so the receipt, its
@@ -32,6 +33,8 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
   // A new form after each receipt
   const [round, setRound] = useState(0);
   const [importing, setImporting] = useState(false);
+  // A Model 19 from Import from IFMIS that needed a look: read in when the form opens
+  const [ifmisSlip, setIfmisSlip] = useState<File | undefined>(() => takeIfmisForm(['receive'])?.file);
 
   const load = useCallback(async () => {
     setError(null);
@@ -51,6 +54,7 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
   }, [load]);
 
   const another = () => {
+    setIfmisSlip(undefined);
     setSent(false);
     setRound((r) => r + 1);
   };
@@ -123,6 +127,7 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
           {locations.length > 0 ? (
             <StockInForm
               key={round}
+              initialSlip={ifmisSlip}
               locations={locations}
               employees={employees}
               // Lines already received, to warn when a Model 19 line is entered a second time

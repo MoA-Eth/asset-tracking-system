@@ -25,6 +25,7 @@ import {
   ArrowRightLeft,
   Undo2,
   Trash2,
+  FileUp,
 } from 'lucide-react';
 import { STORE_OPS, StoreOp, opTabId } from '../../utils/store-action';
 import { AuthUser } from '../../types/asset-management';
@@ -42,7 +43,7 @@ export interface NavItem {
   activeOn?: string[];
 }
 
-/** An operation in the menu's Operations list: it opens the page the operation starts on, not a page of its own */
+/** An operation in the menu's Record by hand list: it opens the page the operation starts on, not a page of its own */
 export interface NavOperation {
   id: string;
   label: string;
@@ -63,7 +64,7 @@ const NAV_OPERATIONS: NavOperation[] = STORE_OPS.map((o) => ({
   id: opTabId(o.op), label: o.label, icon: OP_ICONS[o.op], formTag: o.form, permission: o.permission,
 }));
 
-/** The operations the Operations button offers: those the permissions given allow (all of them when none are given) */
+/** The operations Record by hand offers: those the permissions given allow (all of them when none are given) */
 export function getNavOperations(permissions?: readonly string[]): NavOperation[] {
   return NAV_OPERATIONS.filter((o) => !permissions || permissions.includes(o.permission));
 }
@@ -75,6 +76,14 @@ export interface NavSection {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    // The main way vouchers come in: read from IFMIS files; typing one by hand is under Record by hand
+    id: 'import',
+    label: 'Import',
+    items: [
+      { id: 'import', label: 'Import from IFMIS', icon: FileUp, hint: 'Upload IFMIS vouchers (PDF or Excel) and send them for approval' },
+    ],
+  },
   {
     id: 'overview',
     label: 'Overview',
@@ -88,7 +97,7 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'operations',
     label: 'Inventory',
     items: [
-      { id: 'assets', label: 'Assets', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
+      { id: 'assets', label: 'Stock & assets', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
     ],
   },
   {
@@ -163,7 +172,7 @@ const RETIRED_TABS: Record<string, string> = {
   'assign-asset': 'assets',
   'transfer-asset': 'assets',
   'return-asset': 'assets',
-  // Store work (later Home): its lists are on the dashboard, its operations under Operations
+  // Store work (later Home): its lists are on the dashboard, its operations under Record by hand
   'store-work': 'home',
 };
 

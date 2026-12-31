@@ -57,7 +57,7 @@ import { getTodayGcAndEc } from '../utils/eth-date';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SlipViewerModal } from '../components/ui/SlipViewerModal';
-import { ApprovalSteps, ApprovalVoucher } from '../components/ui/ApprovalSteps';
+import { ApprovalSteps, ApprovalVoucher, hasSignedCopy } from '../components/ui/ApprovalSteps';
 import { Modal } from '../components/ui/Modal';
 import { BackButton } from '../components/ui/BackButton';
 import { CloseButton } from '../components/ui/CloseButton';
@@ -680,6 +680,25 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     }
   };
 
+  // Vouchers imported from IFMIS that carry their signed copy can be decided together, one stage at a time
+  const approveAll = useMemo(() => {
+    const eligible = filteredApprovals.filter(
+      (a) => a.status === ApprovalStatus.PENDING && Boolean(a.ifmisSourceFileUrl) && hasSignedCopy(a) && a.requestedById !== user?.id,
+    );
+    const s1 = canEndorse ? eligible.filter((a) => (a.currentStage ?? 1) === 1) : [];
+    const s2 = canApprove ? eligible.filter((a) => a.currentStage === 2) : [];
+    const stage: 1 | 2 = activeTab === 'STAGE_2' || (activeTab !== 'STAGE_1' && s1.length === 0) ? 2 : 1;
+    const ids = (stage === 1 ? s1 : s2).map((a) => a.id);
+    return { stage, ids, action: (stage === 1 ? 'ENDORSE' : 'APPROVE') as 'ENDORSE' | 'APPROVE' };
+  }, [filteredApprovals, canEndorse, canApprove, activeTab, user?.id]);
+  const startApproveAll = () => {
+    if (approveAll.ids.length === 0) return;
+    setSelectedIds(approveAll.ids);
+    setBatchActionType(approveAll.action);
+    setBatchRemarks('');
+    setIsBatchModalOpen(true);
+  };
+
   // Batch Multi-Item Processing
   const handleOpenBatchModal = (action: 'ENDORSE' | 'APPROVE' | 'REJECT') => {
     if (selectedIds.length === 0) return;
@@ -1049,6 +1068,18 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       {/* ── 2. Unified Container (Tab Strip + Table + Footer) ── */}
       <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)] border border-slate-200">
         
+        {approveAll.ids.length > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 bg-emerald-50/60 px-4 py-2.5">
+            <p className="text-[13px] text-emerald-950">
+              <strong className="font-semibold">{approveAll.ids.length} vouchers imported from IFMIS</strong>, each with its signed copy, are waiting for {approveAll.stage === 1 ? 'Team Leader endorsement' : 'final approval'}.
+            </p>
+            <button type="button" onClick={startApproveAll} className="inline-flex h-9 items-center gap-1.5 rounded-[3px] bg-moa-green px-4 text-[13px] font-semibold text-white hover:bg-moa-green-hover cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <CheckCircle2 className="h-4 w-4" />
+              Approve all {approveAll.ids.length}
+            </button>
+          </div>
+        )}
+
         {/* Status Tab Strip */}
         <div className="border-b border-slate-200/90 bg-slate-50/70 px-3.5 sm:px-4 py-2">
           <div role="group" aria-label="Review Queue" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 scrollbar-thin">
@@ -1274,11 +1305,14 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                     <span>Slip</span>
                                   </button>
                                 )}
-                                {isPending && !appr.ifmisSlipAttachmentUrl && (
+                                {isPending && !hasSignedCopy(appr) && (
                                   <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300">
                                     Signed voucher missing
                                   </span>
                                 )}
+                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium border ${appr.ifmisSourceFileUrl ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-white text-slate-600 border-slate-200'}`}>
+                                  {appr.ifmisSourceFileUrl ? 'from IFMIS' : 'typed by hand'}
+                                </span>
                               </div>
                               {/* Reason subline when expanded */}
                               {isExpanded && appr.purposeOrRemarks && (
