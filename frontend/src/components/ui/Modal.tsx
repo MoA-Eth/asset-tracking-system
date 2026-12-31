@@ -87,7 +87,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(25,33,43,0.5)] animate-fadeIn"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -102,7 +102,7 @@ export const Modal: React.FC<ModalProps> = ({
         `}
       >
         {/* Modal Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-200 shrink-0">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-line-soft shrink-0">
           <div className="flex items-start gap-2.5 min-w-0">
             {onBack && (
               <BackButton
@@ -120,7 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
                         <button
                           type="button"
                           onClick={crumb.onClick}
-                          className="font-medium text-slate-500 hover:text-emerald-700 hover:underline transition cursor-pointer"
+                          className="font-medium text-slate-500 hover:text-moa-green hover:underline transition cursor-pointer"
                         >
                           {crumb.label}
                         </button>

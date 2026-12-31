@@ -132,7 +132,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         aria-controls={`${id}-list`}
         autoFocus={autoFocus}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex ${compact ? 'h-9' : 'h-10'} w-full items-center justify-between gap-2 rounded-[3px] border border-field hover:border-field-hover focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] bg-white px-3 text-left text-[13px] transition-colors focus:outline-none cursor-pointer`}
+        className={`flex ${compact ? 'h-9' : 'h-10'} w-full items-center justify-between gap-2 rounded-[3px] border border-field hover:border-field-hover focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] bg-white px-3 text-left text-base transition-colors focus:outline-none cursor-pointer`}
       >
         <span className={`truncate ${selected ? 'text-slate-900' : 'text-slate-400'}`}>{selected ? selected.label : placeholder}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -152,14 +152,14 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               aria-label="Search the list"
               aria-controls={`${id}-list`}
               autoComplete="off"
-              className="h-8 w-full rounded-[3px] border border-slate-200 bg-white pl-7 pr-2 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-focus-ring focus:bg-white focus:outline-none"
+              className="h-8 w-full rounded-[3px] border border-slate-200 bg-white pl-7 pr-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-focus-ring focus:bg-white focus:outline-none"
             />
           </div>
-          <ul id={`${id}-list`} ref={listRef} role="listbox" className="max-h-60 overflow-auto p-1 text-[13px]">
+          <ul id={`${id}-list`} ref={listRef} role="listbox" className="max-h-60 overflow-auto p-1 text-base">
             {total === 0 && !canCreate && <li className="px-3 py-3 text-center text-xs text-slate-500">Nothing matches “{query}”.</li>}
             {shown.map((group) => (
               <li key={group.label} role="presentation">
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-bold text-slate-500">
+                <p className="px-2.5 pb-1 pt-2 text-xs font-bold text-slate-500">
                   {group.label} ({group.options.length})
                 </p>
                 <ul role="group" aria-label={group.label}>
@@ -174,8 +174,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                         data-active={isActive}
                         onMouseEnter={() => !option.disabled && setActive(pickable.findIndex((o) => o.value === option.value))}
                         onClick={() => choose(option)}
-                        className={`flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors ${
-                          option.disabled ? 'cursor-not-allowed text-slate-400' : `cursor-pointer ${isActive ? 'bg-emerald-50 text-emerald-900' : 'text-slate-900'}`
+                        className={`flex items-center justify-between gap-3 rounded-[3px] px-2.5 py-2 transition-colors ${
+                          option.disabled ? 'cursor-not-allowed text-slate-400' : `cursor-pointer ${isActive ? 'bg-ghost-hover text-ink' : 'text-slate-900'}`
                         }`}
                       >
                         <span className="min-w-0 truncate">
@@ -194,7 +194,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             <button
               type="button"
               onClick={create}
-              className="flex w-full items-center gap-1.5 border-t border-slate-200 px-3.5 py-2.5 text-left text-[13px] font-semibold text-emerald-800 transition hover:bg-emerald-50 cursor-pointer"
+              className="flex w-full items-center gap-1.5 border-t border-slate-200 px-3.5 py-2.5 text-left text-base font-semibold text-moa-green transition-colors hover:bg-ghost-hover cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{createLabel(typed)}</span>

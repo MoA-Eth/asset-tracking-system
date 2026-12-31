@@ -13,12 +13,12 @@ export type FormAccent = 'emerald';
 
 const ACCENT = {
   emerald: {
-    step: 'bg-emerald-600 text-white',
-    icon: 'text-emerald-700',
+    step: 'bg-moa-green text-white',
+    icon: 'text-moa-green',
     focus: 'focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]',
     button: 'bg-moa-green hover:bg-moa-green-hover focus-visible:ring-focus-ring',
-    dropHover: 'hover:border-emerald-400 hover:bg-emerald-50/40',
-    total: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+    dropHover: 'hover:border-moa-green hover:bg-ghost-hover',
+    total: 'bg-surface-muted border-line text-ink',
   },
 } as const;
 

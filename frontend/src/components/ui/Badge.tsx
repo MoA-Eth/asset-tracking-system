@@ -24,7 +24,7 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const variantStyles: Record<BadgeVariant, string> = {
-    success: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    success: 'bg-[#cce2d8] text-[#005a30] border-transparent',
     emerald: 'bg-emerald-100 text-emerald-800 border-emerald-300',
     warning: 'bg-amber-100 text-amber-800 border-amber-300',
     amber: 'bg-amber-100 text-amber-800 border-amber-300',

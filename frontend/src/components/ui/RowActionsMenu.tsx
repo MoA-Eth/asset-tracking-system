@@ -153,7 +153,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
                       className={`group flex w-full items-start gap-2.5 rounded-[3px] px-2 py-1.5 text-left text-[13px] font-medium transition focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent cursor-pointer ${
                         kind === 'danger'
                           ? 'text-rose-700 hover:bg-rose-50 focus:bg-rose-50'
-                          : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 focus:bg-emerald-50 focus:text-emerald-900'
+                          : 'text-slate-700 hover:bg-ghost-hover hover:text-ink focus:bg-ghost-hover focus:text-ink'
                       }`}
                     >
                       <span

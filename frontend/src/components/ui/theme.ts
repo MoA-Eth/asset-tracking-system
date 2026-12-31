@@ -1,64 +1,65 @@
 /**
- * One look for every page. MoA green is the only action color; other colors only describe status.
- * Pages are told apart by their icon and title, not by button colors.
+ * One look for every page, the tip reporting system's staff area: blue (moa-green, see index.css) is the only
+ * action color; other colors only describe status. Pages are told apart by their icon and title, not by button
+ * colors.
  */
 
 /** Buttons */
 export const btn = {
   /** Main action of a page, e.g. "Register goods received", "Issue asset" */
   primary:
-    'inline-flex items-center justify-center gap-2 h-10 px-5 bg-moa-green hover:bg-moa-green-hover active:bg-moa-green-deep disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-[3px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+    'inline-flex items-center justify-center gap-2 h-10 px-4 border border-moa-green bg-moa-green hover:border-moa-green-hover hover:bg-moa-green-hover active:border-moa-green-deep active:bg-moa-green-deep disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-base whitespace-nowrap rounded-[3px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
   /** Second action next to the main one, e.g. "Return to store" beside "New transfer" */
   secondary:
-    'inline-flex items-center justify-center gap-2 h-10 px-4 bg-white active:bg-slate-100 text-moa-green border border-line hover:border-moa-green font-semibold text-sm rounded-[3px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+    'inline-flex items-center justify-center gap-2 h-10 px-4 bg-white active:bg-ghost-active text-moa-green border border-line hover:border-moa-green disabled:opacity-60 disabled:cursor-not-allowed font-semibold text-base whitespace-nowrap rounded-[3px] transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
   /** Small action inside a table row: Edit, Print, Return… */
-  row: 'inline-flex items-center justify-center gap-1 px-2 py-1 bg-white text-slate-700 hover:text-moa-green border border-line hover:border-moa-green rounded-[3px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
+  row: 'inline-flex items-center justify-center gap-1 px-2 py-1 bg-white text-ink-muted hover:text-moa-green border border-line hover:border-moa-green rounded-[3px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap',
   /** Icon inside a row action */
-  rowIcon: 'w-3.5 h-3.5 text-emerald-700',
+  rowIcon: 'w-3.5 h-3.5 text-moa-green',
   /** Row action that isn't available right now (the reason goes in its title) */
   rowLocked:
-    'inline-flex items-center justify-center gap-1 px-2 py-1 bg-slate-50 text-slate-400 border border-slate-200 rounded-[3px] text-xs font-semibold cursor-not-allowed whitespace-nowrap',
+    'inline-flex items-center justify-center gap-1 px-2 py-1 bg-surface-muted text-slate-400 border border-line-soft rounded-[3px] text-xs font-semibold cursor-not-allowed whitespace-nowrap',
   /** Active tab in a page's tab switcher */
-  tabActive: 'bg-moa-green text-white shadow-xs',
+  tabActive: 'bg-moa-green text-white',
 } as const;
 
 /** Tables */
 export const table = {
-  /** Header row: small uppercase labels on a light background */
-  headRow: 'table-head bg-slate-100 border-b border-slate-200 text-left text-[13px] font-normal text-slate-600',
+  /** Header row: small labels on a light background */
+  headRow: 'table-head bg-table-head border-b border-line-soft text-left text-sm font-semibold text-ink-muted',
   /** Body row */
-  row: 'hover:bg-slate-50 transition',
+  row: 'hover:bg-row-hover transition',
   /** Row just created or updated by the user */
-  rowHighlight: 'bg-emerald-50/80 border-l-4 border-emerald-600',
+  rowHighlight: 'bg-[#e8f1fc] border-l-4 border-moa-green',
   /** Item / tracking code: a quiet second line under the name */
-  code: 'text-xs text-slate-500 tabular-nums',
+  code: 'text-xs text-ink-muted tabular-nums',
   /** Actions column ("⋮"), pinned to the right edge so it stays visible when the table scrolls */
-  actionsHead: 'sticky right-0 z-[1] bg-slate-100 w-12 text-right',
-  actionsCell: 'sticky right-0 z-[1] bg-white w-12 text-right whitespace-nowrap shadow-[-10px_0_10px_-10px_rgba(15,23,42,0.18)]',
+  actionsHead: 'sticky right-0 z-[1] bg-table-head w-12 text-right',
+  actionsCell: 'sticky right-0 z-[1] bg-white w-12 text-right whitespace-nowrap shadow-[-10px_0_10px_-10px_rgba(25,33,43,0.18)]',
   /** Search box above a table */
   search:
-    'w-full h-10 pl-8 pr-8 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors',
+    'w-full h-10 pl-8 pr-8 bg-white border border-field hover:border-field-hover rounded-[3px] text-base text-ink placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors',
 } as const;
 
-/** Status colors, shared by every badge and chip */
+/** Status colors, shared by every badge and chip: the tip reporting system's status tags */
 export type StatusTone = 'inStore' | 'issued' | 'partly' | 'pending' | 'approved' | 'rejected' | 'neutral';
 
 export const statusTone: Record<StatusTone, string> = {
-  /** Units in store / available */
-  inStore: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  /** Units with custodians */
-  issued: 'bg-blue-100 text-blue-800 border-blue-200',
-  /** Some units out, the rest in store */
-  partly: 'bg-sky-100 text-sky-800 border-sky-200',
-  /** Waiting for approval, a pending request, or being transferred */
-  pending: 'bg-amber-100 text-amber-800 border-amber-200',
-  /** A request that was approved */
-  approved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  /** A request that was rejected */
-  rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+  /** Units in store / available: done (green) */
+  inStore: 'bg-[#cce2d8] text-[#005a30] border-transparent',
+  /** Units with custodians: in progress (blue) */
+  issued: 'bg-[#d2e2f1] text-[#0c2d4a] border-transparent',
+  /** Some units out, the rest in store: a lighter blue */
+  partly: 'bg-[#e4eef8] text-[#0c2d4a] border-transparent',
+  /** Waiting for approval, a pending request, or being transferred: needs someone (yellow) */
+  pending: 'bg-[#fff7bf] text-[#594d00] border-transparent',
+  /** A request that was approved: done (green) */
+  approved: 'bg-[#cce2d8] text-[#005a30] border-transparent',
+  /** A request that was rejected (red) */
+  rejected: 'bg-[#f4cdc6] text-[#2a0b06] border-transparent',
   /** Disposed or unknown */
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+  neutral: 'bg-surface-muted text-ink border-transparent',
 };
 
 /** Shape shared by status badges */
-export const pill = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap';
+export const pill = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap';

@@ -22,9 +22,9 @@ const TYPE_STYLES: Record<
 > = {
   success: {
     icon: CheckCircle2,
-    accent: 'bg-emerald-600',
-    badge: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
-    bar: 'bg-emerald-500',
+    accent: 'bg-[#00703c]',
+    badge: 'bg-[#cce2d8] text-[#005a30] ring-transparent',
+    bar: 'bg-[#00703c]',
     label: 'Success',
   },
   error: {

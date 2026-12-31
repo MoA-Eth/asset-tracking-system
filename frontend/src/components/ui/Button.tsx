@@ -24,22 +24,25 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
+  // The tip reporting system's staff buttons: flat, 3px corners, semibold, a blue focus ring
   const baseStyles =
-    'inline-flex items-center justify-center font-bold rounded-[3px] transition shadow-xs active:scale-95 cursor-pointer disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100';
+    'inline-flex items-center justify-center font-semibold whitespace-nowrap rounded-[3px] border transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring';
 
   const sizeStyles: Record<ButtonSize, string> = {
-    sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-xs gap-2',
-    lg: 'px-5 py-2.5 text-sm gap-2.5',
+    sm: 'h-9 px-3 text-sm gap-1.5',
+    md: 'h-10 px-4 text-base gap-2',
+    lg: 'h-11 px-5 text-base gap-2',
   };
 
+  // primary: solid blue, the main action. secondary: white with blue text, its edge turns blue on hover.
+  // outline: white with grey text (neutral). danger: solid red. ghost: no edge, a light grey square on hover.
   const variantStyles: Record<ButtonVariant, string> = {
-    primary: 'bg-moa-green hover:bg-moa-green-hover text-white shadow-emerald-900/10',
-    success: 'bg-moa-green hover:bg-moa-green-hover text-white',
-    secondary: 'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200',
-    outline: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-300',
-    danger: 'bg-red-700 hover:bg-red-800 text-white shadow-red-900/10',
-    ghost: 'bg-transparent hover:bg-slate-100 text-slate-700 shadow-none',
+    primary: 'border-moa-green bg-moa-green hover:border-moa-green-hover hover:bg-moa-green-hover active:bg-moa-green-deep text-white',
+    success: 'border-moa-green bg-moa-green hover:border-moa-green-hover hover:bg-moa-green-hover active:bg-moa-green-deep text-white',
+    secondary: 'border-line bg-white text-moa-green hover:border-moa-green active:bg-ghost-active',
+    outline: 'border-line bg-white text-ink-muted hover:border-ink-muted active:bg-ghost-active',
+    danger: 'border-error bg-error hover:border-error-hover hover:bg-error-hover text-white',
+    ghost: 'border-transparent bg-transparent text-ink hover:bg-ghost-hover active:bg-ghost-active',
   };
 
   return (

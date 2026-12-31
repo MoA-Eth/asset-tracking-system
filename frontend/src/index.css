@@ -36,6 +36,28 @@
   --color-line: #c1cfdc;
   --color-line-soft: #e2e8ee;
   --color-page: #f2f4f7;
+  /* Hover and pressed for quiet buttons and list options, table head and row hover, and the error red: the tip
+     reporting system's */
+  --color-surface-muted: #f3f6f9;
+  --color-ghost-hover: #e5ebf0;
+  --color-ghost-active: #ecf0f4;
+  --color-table-head: #ecf0f4;
+  --color-row-hover: #f5f8fa;
+  --color-error: #c0281c;
+  --color-error-hover: #a0201a;
+  /* The old green accent scale (emerald-*), used across pages for links, hovers and selected states, now
+     reads as the EthicsPoint blue; success states use the tip reporting green tag colours instead */
+  --color-emerald-50: #eef5fd;
+  --color-emerald-100: #d9e8fa;
+  --color-emerald-200: #b4d1f5;
+  --color-emerald-300: #82b3ee;
+  --color-emerald-400: #4a90e4;
+  --color-emerald-500: #1f76de;
+  --color-emerald-600: #0265d9;
+  --color-emerald-700: #0153b4;
+  --color-emerald-800: #01458f;
+  --color-emerald-900: #013674;
+  --color-emerald-950: #01264f;
   /* The greys, as the tip reporting system's: a cool grey-blue from page tint to ink, so a slate-* class anywhere
      reads as one of its colours (surface, lines, field edge, muted text, ink) */
   --color-slate-50: #f3f6f9;
@@ -85,6 +107,17 @@
   --color-moa-green: #00843D;
   --color-moa-green-hover: #0B6B3A;
   --color-moa-green-deep: #06542D;
+  --color-emerald-50: oklch(97.9% 0.021 166.113);
+  --color-emerald-100: oklch(95% 0.052 163.051);
+  --color-emerald-200: oklch(90.5% 0.093 164.15);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-emerald-500: oklch(69.6% 0.17 162.48);
+  --color-emerald-600: oklch(59.6% 0.145 163.225);
+  --color-emerald-700: oklch(50.8% 0.118 165.612);
+  --color-emerald-800: oklch(43.2% 0.095 166.913);
+  --color-emerald-900: oklch(37.8% 0.077 168.94);
+  --color-emerald-950: oklch(26.2% 0.051 172.552);
 }
 
 /* One keyboard focus style everywhere: a blue ring, the same one fields and buttons use */
@@ -132,10 +165,10 @@ html {
 select:not([multiple]):not([size]) {
   appearance: none;
   -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23576977'%3E%3Cpath d='M2 5h12L8 12z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
-  background-size: 1rem;
+  background-size: 0.875rem;
   padding-right: 2.25rem;
   white-space: nowrap;
   overflow: hidden;
@@ -200,7 +233,7 @@ table,
 }
 
 /*
- * Plain selects: a clean option list with the same emerald hover as the actions menu.
+ * Plain selects: a clean option list with the same blue hover as the actions menu.
  * Browsers that can style a select's list (Chrome and Edge 135+) get the full look; the rest keep their own list.
  * Selects that draw their own arrow (appearance-none) and multi-selects are left alone.
  */
