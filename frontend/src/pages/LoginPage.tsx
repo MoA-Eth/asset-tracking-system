@@ -171,7 +171,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="auth-theme flex min-h-screen flex-col bg-white">
       {/* The logo's three colours, as on the tip reporting system's sign-in page */}
       <div aria-hidden="true" className="flex h-1.5 shrink-0">
         <span className="flex-1 bg-[#f2c230]" />
