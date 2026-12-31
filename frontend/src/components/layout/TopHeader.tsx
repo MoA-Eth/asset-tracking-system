@@ -194,7 +194,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         };
       case 'assets':
         return {
-          title: 'Stock & assets',
+          title: 'Inventory',
           am: 'ንብረቶች',
           subtitle: 'Fixed assets, consumable supplies & catalog item records',
           icon: Boxes,
