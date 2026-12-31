@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { findByTag } from '../utils/asset-tag';
 import {
   Boxes,
-  Plus,
+  PackagePlus,
   Search,
   RefreshCw,
   AlertCircle,
@@ -2325,7 +2325,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                             // A copy keeps the item's real name; the title says which record it was copied from
                             : receipt.copyOf
                               ? `Duplicate of ${receipt.copyOf}`
-                              : 'Register assets · Model 19'}
+                              : 'Receive · Model 19'}
                       </h3>
                       <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {receipt.edit ? 'Correction' : 'New Delivery'}
@@ -2741,14 +2741,16 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </button>
                   )}
 
+                  {/* New deliveries are recorded on the Receive page (also in the side menu); corrections, copies and
+                      rejected receipts still open here, from the record */}
                   {canReceive && (
                     <button
                       type="button"
-                      onClick={() => openReceipt()}
+                      onClick={() => onNavigate('receive')}
                       className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[13px] rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
                     >
-                      <Plus className="w-4 h-4" />
-                      <span>Register assets</span>
+                      <PackagePlus className="w-4 h-4" />
+                      <span>Receive</span>
                     </button>
                   )}
 
@@ -2972,7 +2974,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 <p className="text-xs text-slate-500">
                   {rows.length === 0
                     ? canReceive
-                      ? 'Use "Register assets" to record the first delivery on Model 19.'
+                      ? 'Use "Receive" to record the first delivery on Model 19.'
                       : 'Assets appear here once they are received into store.'
                     : 'Try a different filter or search.'}
                 </p>

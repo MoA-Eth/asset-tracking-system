@@ -121,7 +121,7 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
           </div>
         </section>
       ) : (
-        <section aria-label="Model 19 receipt" className="rounded-[10px] border border-line-soft bg-white px-5 py-5">
+        <section aria-label="Receive items" className="rounded-[10px] border border-line-soft bg-white px-5 py-5">
           {locations.length > 0 ? (
             <StockInForm
               key={round}
