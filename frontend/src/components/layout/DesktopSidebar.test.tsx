@@ -23,7 +23,7 @@ describe('Side menu', () => {
     const names = within(nav).getAllByRole('button').map((b) => b.textContent?.trim());
     expect(names).not.toContain('Help');
     expect(names).not.toContain('Documentation');
-    expect(names.indexOf('Stock & assets')).toBeLessThan(names.indexOf('Reports'));
+    expect(names.indexOf('Inventory')).toBeLessThan(names.indexOf('Reports'));
   });
 
   it('has Help in the account menu, right under Profile, and opens the manual', async () => {
@@ -54,12 +54,12 @@ describe('Side menu: collapsed rail', () => {
     auth.user = { id: 'u1', fullNameEn: 'Store Encoder', role: 'DATA_ENCODER', allowedTabs: ['assets', 'reports', 'settings-employees', 'settings-stores'] };
     const user = userEvent.setup();
     render(<DesktopSidebar activeTab="assets" setActiveTab={vi.fn()} currentRole={UserRole.DATA_ENCODER} collapsed onToggleCollapse={vi.fn()} />);
-    const assets = screen.getByRole('button', { name: 'Stock & assets' });
+    const assets = screen.getByRole('button', { name: 'Inventory' });
     expect(screen.queryByRole('tooltip')).toBeNull();
     await user.hover(assets);
     const tip = await screen.findByRole('tooltip');
-    expect(tip).toHaveTextContent('Stock & assets');
-    expect(tip).toHaveTextContent('Stock & assets');
+    expect(tip).toHaveTextContent('Inventory');
+    expect(tip).toHaveTextContent('Inventory');
     await user.unhover(assets);
     expect(screen.queryByRole('tooltip')).toBeNull();
   });

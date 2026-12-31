@@ -326,7 +326,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 </div>
               )}
               {section.items.map(renderItem)}
-              {/* The store's operations, right after Stock & assets */}
+              {/* The store's operations, right after Inventory */}
               {section.id === 'operations' && renderOperations()}
             </div>
           ))}

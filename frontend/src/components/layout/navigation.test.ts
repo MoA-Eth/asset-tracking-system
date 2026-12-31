@@ -77,7 +77,7 @@ describe('Store operations in the side menu', () => {
 
   it('has no Home page: its lists are on the dashboard, and old links to it land there', () => {
     const items = getNavSections(['home', 'assets']).flatMap((s) => s.items);
-    expect(items.map((i) => [i.id, i.label])).toEqual([['home', 'Dashboard'], ['assets', 'Stock & assets']]);
+    expect(items.map((i) => [i.id, i.label])).toEqual([['home', 'Dashboard'], ['assets', 'Inventory']]);
     expect(getValidTab({ allowedTabs: ['home', 'assets'], landingTab: 'home' }, 'store-work')).toBe('home');
   });
 

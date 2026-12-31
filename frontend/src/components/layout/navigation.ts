@@ -97,7 +97,7 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'operations',
     label: 'Inventory',
     items: [
-      { id: 'assets', label: 'Stock & assets', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
+      { id: 'assets', label: 'Inventory', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
     ],
   },
   {
