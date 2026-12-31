@@ -191,15 +191,15 @@ describe('Total assets', () => {
     expect(within(total).getByRole('row', { name: /Consumables/ })).toHaveTextContent('Consumables312items');
     // Assigned/in use and available, each by type: fixed assets add up (93 + 800 = 893); a partly issued supply is in both
     const row = async (label: string, type: RegExp) => within(await card(label)).getByRole('row', { name: type });
-    expect(await row('Assets in Use', /Fixed assets/)).toHaveTextContent('Fixed assets10% of all93units');
-    expect(await row('Assets in Use', /Consumables/)).toHaveTextContent('Consumables200items');
+    expect(await row('Assets in use', /Fixed assets/)).toHaveTextContent('Fixed assets10% of all93units');
+    expect(await row('Assets in use', /Consumables/)).toHaveTextContent('Consumables200items');
     expect(await row('Available assets', /Fixed assets/)).toHaveTextContent('Fixed assets90% of all800units');
     expect(await row('Available assets', /Consumables/)).toHaveTextContent('Consumables140items');
     // Total valuation is one figure, not split by type
     expect(within(await card('Total valuation')).queryByText('All held, VAT included')).not.toBeInTheDocument();
     // One short line under each card
     expect(await card('Total assets')).toHaveTextContent('In store and in use');
-    expect(await card('Assets in Use')).toHaveTextContent('In use');
+    expect(await card('Assets in use')).toHaveTextContent('In use');
     expect(await card('Available assets')).toHaveTextContent('In store');
     expect(within(await card('Total valuation')).queryByText(/of value/)).not.toBeInTheDocument();
     // Categories are in the chart further down, not a card

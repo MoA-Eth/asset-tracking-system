@@ -825,8 +825,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
           break;
         }
         case 'total': {
-          // All the units a record was received with (the server's balance), as the Total column shows them
-          const total = (r: AssetRow) => valueOf(r.item, r.item.balance?.total ?? r.units);
+          // All the units a record was received with (the server's balance), as the Total column shows them;
+          // a written-off record shows no value there, so it sorts as none
+          const total = (r: AssetRow) => (r.item.status === ItemStatus.DISPOSED ? 0 : valueOf(r.item, r.item.balance?.total ?? r.units));
           res = total(a.row) - total(b.row);
           break;
         }

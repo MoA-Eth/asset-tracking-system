@@ -428,7 +428,8 @@ describe('Model 19 Autofill in ReceiptForm (StockInForm)', () => {
       />
     );
 
-    // Initially collapsed if category is not yet selected
+    // Vehicle details and remarks are folded under More until wanted
+    await user.click(screen.getByRole('button', { name: /^More vehicle details, remarks/ }));
     const addVehicleBtn = screen.getByText(/Add vehicle details/i);
     expect(addVehicleBtn).toBeInTheDocument();
     await user.click(addVehicleBtn);

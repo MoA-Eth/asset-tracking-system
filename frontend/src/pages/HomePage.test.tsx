@@ -9,7 +9,7 @@ import { getTodayGcAndEc } from '../utils/eth-date';
 
 const auth = vi.hoisted(() => ({ user: { id: 'me', departmentId: 'DEP-1', permissions: [] as string[] } }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
-vi.mock('../api/client', () => ({ api: { getApprovals: vi.fn(), getItems: vi.fn(), getEmployees: vi.fn(), getAuditLogs: vi.fn() } }));
+vi.mock('../api/client', () => ({ api: { getApprovals: vi.fn(), getItems: vi.fn(), getEmployees: vi.fn(), getAuditLogs: vi.fn(), getIfmisSeries: vi.fn(async () => ({ latest: null })) } }));
 
 const daysAgo = (n: number) => new Date(Date.parse(getTodayGcAndEc().gc) - n * 864e5).toISOString().slice(0, 10);
 const request = (id: string, extra: object = {}) => ({

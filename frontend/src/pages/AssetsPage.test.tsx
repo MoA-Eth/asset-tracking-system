@@ -260,7 +260,7 @@ describe('Assets page', () => {
     const user = userEvent.setup();
     await user.click(batch.querySelector('td')!);
     expect(await screen.findByText('32 ea received · 17 ea on the register')).toBeInTheDocument();
-    const box = (label: string) => screen.getByText(label, { selector: 'p.uppercase' }).previousElementSibling?.textContent;
+    const box = (label: string) => screen.getByText(label, { selector: 'p.text-xs.font-semibold' }).previousElementSibling?.textContent;
     expect(box('Received')).toBe('32');
     expect(box('Disposed')).toBe('15');
     expect(box('In store')).toBe('17');
@@ -305,7 +305,7 @@ describe('Assets page', () => {
     // The batch's record names what its requested units wait for
     await user.click(screen.getByRole('button', { name: 'Close record' }));
     await user.click(rowOf('MOA-L1').querySelector('td')!);
-    const requested = await screen.findByText('Disposal requested', { selector: 'p.uppercase' });
+    const requested = await screen.findByText('Disposal requested', { selector: 'p.text-xs.font-semibold' });
     expect(requested.previousElementSibling?.textContent).toBe('6');
   });
 
@@ -964,7 +964,7 @@ describe('Assets page', () => {
     expect(within(prompt).getByRole('button', { name: 'Save as its IFMIS tag' })).toBeDisabled();
   });
 
-  it('takes a photo in the IFMIS PDF box: it is kept as the copy and nothing is read from it', async () => {
+  it('reads a photo in the IFMIS PDF box with OCR, and keeps one it cannot read as the copy', async () => {
     const user = userEvent.setup();
     render(<AssetsPage currentRole={UserRole.DATA_ENCODER} onNavigate={vi.fn()} />);
     await screen.findByText('MOA-S1');
@@ -975,7 +975,8 @@ describe('Assets page', () => {
     expect(box.accept).toMatch(/image\/jpeg/);
     await user.upload(box, new File(['jpeg'], 'model22b-photo.jpg', { type: 'image/jpeg' }));
 
-    expect(await within(record).findByText(/This is a photo\. It is attached .*Nothing was read from it/)).toBeInTheDocument();
+    expect(await within(record).findByText(/couldn't be read as a disposal form\. It is attached .*Nothing was read from it/)).toBeInTheDocument();
+    expect(ocrRows).toHaveBeenCalled();
     expect(readPdfRows).not.toHaveBeenCalled();
   });
 
@@ -2337,8 +2338,9 @@ describe('Receiving form: one table for every item', () => {
 
     expect(within(panel).getByRole('region', { name: 'Items (1)' })).toBeInTheDocument();
     expect(within(panel).queryByLabelText('Item 2 description')).toBeNull();
-    // No cards: the item is a row; one Remarks box for the whole receipt, none per item
+    // No cards: the item is a row; one Remarks box for the whole receipt (folded under More), none per item
     expect(within(panel).queryByText('Item received')).toBeNull();
+    await user.click(within(panel).getByRole('button', { name: /^More vehicle details, remarks/ }));
     expect(within(panel).getAllByLabelText(/Remark/i)).toEqual([within(panel).getByRole('textbox', { name: 'Remarks' })]);
     // No tag number column, for any item
     expect(within(panel).queryByRole('columnheader', { name: 'Tag number' })).toBeNull();
