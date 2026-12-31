@@ -1,6 +1,6 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React from 'react';
 import { MoreVertical, Lock, LucideIcon } from 'lucide-react';
+import { Button, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, Separator } from 'react-aria-components';
 
 export interface RowAction {
   label: string;
@@ -19,168 +19,91 @@ interface RowActionsMenuProps {
   label: string;
 }
 
-const MENU_WIDTH = 248;
+type Kind = 'work' | 'look' | 'danger';
 
 /**
  * What an action is, from its label, so the menu can order and mark them without every caller saying so:
  * the steps of the work first, then looking and printing, with a destructive one set apart.
  */
-const kindOf = (label: string): 'work' | 'look' | 'danger' => {
+const kindOf = (label: string): Kind => {
   if (/^(View|Print)\b/i.test(label)) return 'look';
   if (/^(Dispose|Delete|Remove|Cancel)\b/i.test(label)) return 'danger';
   return 'work';
 };
 
+const KINDS: Kind[] = ['work', 'look', 'danger'];
+
 /**
  * "⋮" button that opens a row's actions (View, Edit, Print…), so tables don't need a wide Actions column.
- * The menu is drawn on top of the page, so a scrolling table can't clip it.
+ * Built on React Aria's menu, as the tip reporting system's menus are: arrow keys and typing move between the
+ * actions, Escape closes it and puts focus back on the button, and it is drawn on top so a table can't clip it.
  */
 export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }) => {
   const visible = actions.filter((a) => !a.hidden);
-  const rank = { work: 0, look: 1, danger: 2 } as const;
-  // Stable: actions of the same kind keep the order the page gave them
-  const ordered = [...visible].sort((a, b) => rank[kindOf(a.label)] - rank[kindOf(b.label)]);
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number; up: boolean }>({ top: 0, left: 0, up: false });
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  const close = (refocus = true) => {
-    setOpen(false);
-    if (refocus) triggerRef.current?.focus();
-  };
-
-  // Place the menu under the button, right-aligned; open upwards near the bottom of the screen
-  useLayoutEffect(() => {
-    if (!open || !triggerRef.current) return;
-    const r = triggerRef.current.getBoundingClientRect();
-    const menuH = menuRef.current?.offsetHeight ?? 0;
-    const up = r.bottom + 6 + menuH > window.innerHeight - 8 && r.top - 6 - menuH > 8;
-    setPos({
-      top: up ? r.top - 6 - menuH : r.bottom + 6,
-      left: Math.max(8, Math.min(r.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8)),
-      up,
-    });
-  }, [open]);
-
-  // Focus the first action that can be used
-  useEffect(() => {
-    if (open) menuRef.current?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
-  }, [open, pos.top]);
-
-  // Close on outside click, Escape, scroll or resize
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node) && !triggerRef.current?.contains(e.target as Node)) close(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    const onMove = () => close(false);
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', onMove, true);
-    window.addEventListener('resize', onMove);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', onMove, true);
-      window.removeEventListener('resize', onMove);
-    };
-  }, [open]);
-
   if (visible.length === 0) return null;
-
-  // Arrow keys move between the actions that can be used
-  const onMenuKey = (e: React.KeyboardEvent) => {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Tab'].includes(e.key)) return;
-    if (e.key === 'Tab') return close(false);
-    e.preventDefault();
-    const items = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])') ?? [])];
-    const i = items.indexOf(document.activeElement as HTMLButtonElement);
-    const next =
-      e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-    items[next]?.focus();
-  };
+  // Stable: actions of the same kind keep the order the page gave them
+  const groups = KINDS.map((kind) => visible.filter((a) => kindOf(a.label) === kind)).filter((g) => g.length > 0);
 
   return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-haspopup="menu"
-        aria-expanded={open}
+    <MenuTrigger>
+      <Button
         aria-label={`Actions for ${label}`}
-        title="Actions"
-        className={`inline-flex h-8 w-8 rounded-full items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-          open ? 'bg-slate-200 text-slate-900' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-        }`}
+        className="inline-flex h-8 w-8 rounded-full items-center justify-center transition-colors cursor-pointer outline-none text-slate-600 data-[hovered]:bg-slate-100 data-[hovered]:text-slate-900 data-[pressed]:bg-slate-200 data-[focus-visible]:outline-2 data-[focus-visible]:outline-focus-ring"
       >
-        <MoreVertical className="h-[18px] w-[18px]" strokeWidth={2.25} />
-      </button>
-      {open &&
-        createPortal(
-          <div
-            ref={menuRef}
-            role="menu"
-            aria-label={`Actions for ${label}`}
-            onKeyDown={onMenuKey}
-            style={{ top: pos.top, left: pos.left, width: MENU_WIDTH }}
-            className="fixed z-[60] overflow-hidden rounded-md border border-slate-200 bg-white text-left shadow-[0_16px_40px_-12px_rgba(15,23,42,0.35)] animate-fadeIn"
-          >
-            <div role="presentation" className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 text-xs font-semibold text-slate-500">
-              Actions · <span className="font-mono normal-case tracking-normal text-slate-700">{label}</span>
-            </div>
-            <div className="p-1">
-              {ordered.map((a, i) => {
-                const Icon = a.disabled ? Lock : a.icon;
-                const kind = kindOf(a.label);
-                const groupStarts = i > 0 && kindOf(ordered[i - 1].label) !== kind;
-                return (
-                  <React.Fragment key={a.label}>
-                    {groupStarts && <div role="separator" className="my-1 border-t border-slate-100" />}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      disabled={a.disabled}
-                      title={a.reason}
-                      onClick={() => {
-                        close(false);
-                        a.onClick?.();
-                      }}
-                      className={`group flex w-full items-start gap-2.5 rounded-[3px] px-2 py-1.5 text-left text-sm font-medium transition focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent cursor-pointer ${
-                        kind === 'danger'
-                          ? 'text-rose-700 hover:bg-rose-50 focus:bg-rose-50'
-                          : 'text-slate-700 hover:bg-ghost-hover hover:text-ink focus:bg-ghost-hover focus:text-ink'
+        <span title="Actions" className="inline-flex">
+          <MoreVertical className="h-[18px] w-[18px]" strokeWidth={2.25} aria-hidden="true" />
+        </span>
+      </Button>
+      <Popover
+        placement="bottom end"
+        offset={6}
+        className="w-62 overflow-hidden rounded-[var(--radius-control)] border border-line bg-white text-left shadow-[0_8px_24px_rgba(25,33,43,0.16)] outline-none animate-fadeIn"
+      >
+        <Menu aria-label={`Actions for ${label}`} className="outline-none">
+          {groups.map((group, gi) => (
+            <React.Fragment key={gi}>
+              {gi > 0 && <Separator className="my-1 border-t border-line-soft" />}
+              <MenuSection className="pb-1">
+                {gi === 0 && (
+                  <Header className="border-b border-line-soft bg-surface-muted px-3 py-2 text-xs font-semibold text-ink-muted mb-1">
+                    Actions · <span className="font-mono text-ink">{label}</span>
+                  </Header>
+                )}
+                {group.map((a) => {
+                  const Icon = a.disabled ? Lock : a.icon;
+                  const danger = kindOf(a.label) === 'danger';
+                  return (
+                    <MenuItem
+                      key={a.label}
+                      id={a.label}
+                      textValue={a.label}
+                      isDisabled={a.disabled}
+                      onAction={a.onClick}
+                      className={`group mx-1 flex items-start gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-sm font-medium outline-none cursor-pointer data-[disabled]:cursor-not-allowed data-[disabled]:text-slate-400 ${
+                        danger ? 'text-error data-[focused]:bg-[#f4cdc6]/50' : 'text-ink data-[focused]:bg-ghost-hover'
                       }`}
                     >
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition ${
-                          a.disabled
-                            ? 'bg-slate-100 text-slate-400'
-                            : kind === 'danger'
-                              ? 'bg-rose-50 text-rose-600 group-hover:bg-rose-100'
-                              : 'bg-slate-100 text-slate-600 group-hover:bg-emerald-100 group-hover:text-emerald-800 group-focus:bg-emerald-100'
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] ${
+                          a.disabled ? 'bg-slate-100 text-slate-400' : danger ? 'bg-[#f4cdc6]/60 text-error' : 'bg-surface-muted text-ink-muted group-data-[focused]:text-moa-green'
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
-                      <span className="min-w-0 self-center">
+                      <span className="min-w-0 self-center" title={a.reason}>
                         <span className="block whitespace-nowrap leading-snug">{a.label}</span>
                         {a.disabled && a.reason && (
-                          <span className="mt-0.5 block whitespace-normal text-xs font-normal leading-snug text-slate-500">{a.reason}</span>
+                          <span className="mt-0.5 block whitespace-normal text-xs font-normal leading-snug text-ink-muted">{a.reason}</span>
                         )}
                       </span>
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </div>,
-          document.body,
-        )}
-    </>
+                    </MenuItem>
+                  );
+                })}
+              </MenuSection>
+            </React.Fragment>
+          ))}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
   );
 };

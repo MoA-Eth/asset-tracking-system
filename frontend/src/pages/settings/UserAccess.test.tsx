@@ -79,9 +79,9 @@ describe('Users page: sign-in access', () => {
     render(<SettingsPage currentRole={UserRole.SYSTEM_ADMIN} />);
 
     await user.click(await screen.findByRole('button', { name: 'Actions for Admin Person' }));
-    expect((screen.getByRole('menuitem', { name: /Remove sign-in/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('menuitem', { name: /Reset password/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole('menuitem', { name: /Deactivate user/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('menuitem', { name: /Remove sign-in/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('menuitem', { name: /Reset password/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('menuitem', { name: /Deactivate user/ })).toHaveAttribute('aria-disabled', 'true');
     await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: 'Actions for Example Encoder' }));

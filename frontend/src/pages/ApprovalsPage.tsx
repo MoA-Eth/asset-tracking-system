@@ -1415,7 +1415,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                         {/* 8. Kebab Actions Menu */}
                         <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <RowActionsMenu
-                            label={`Actions for ${appr.itemCode || appr.itemName}`}
+                            label={appr.itemCode || appr.itemName}
                             actions={[
                               {
                                 label: 'Edit Request',

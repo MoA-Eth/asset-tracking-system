@@ -405,7 +405,7 @@ describe('Assets page', () => {
     await user.keyboard('{Escape}');
     // Endorsed by the Team Leader: the receipt can no longer be edited here
     await menuFor(user, 'MOA-R1');
-    expect(screen.getByRole('menuitem', { name: /Edit receipt/ })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: /Edit receipt/ })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('opens the issue form with the record already chosen', async () => {

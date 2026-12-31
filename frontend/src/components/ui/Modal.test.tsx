@@ -25,7 +25,8 @@ describe('Modal: closing a window that holds typed data', () => {
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Close modal' }));
-    await user.click(screen.getByRole('dialog'));
+    // A click outside the window (React Aria listens for it on the page)
+    await user.click(document.body);
     expect(onClose).toHaveBeenCalledTimes(3);
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
@@ -54,7 +55,7 @@ describe('Modal: closing a window that holds typed data', () => {
     const onClose = vi.fn();
     render(<Demo onClose={onClose} />);
     await user.type(screen.getByLabelText('Name'), 'Laptop');
-    await user.click(screen.getByRole('dialog'));
+    await user.click(document.body);
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
