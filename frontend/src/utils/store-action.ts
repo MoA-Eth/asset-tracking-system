@@ -1,5 +1,5 @@
 /**
- * The store's operations, as the side menu and the Store work page offer them. Issue, transfer and return start
+ * The store's operations, as the menu's New operation offers them. Issue, transfer and return start
  * from the person (the People page, asked to pick one); receiving has its own screen (the Model 19), and disposal
  * one to choose the items. A page hands the next one what to open here, for this visit only.
  */
@@ -49,7 +49,7 @@ export function onStoreAction(listener: (op: StoreOp) => void): () => void {
 
 let pendingPerson: string | null = null;
 
-/** Opens a person's page on the next visit to it (a search on Store work found them) */
+/** Opens a person's page on the next visit to it (another page asked for them) */
 export function requestPerson(employeeId: string): void {
   pendingPerson = employeeId;
 }

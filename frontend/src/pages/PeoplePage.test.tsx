@@ -111,7 +111,7 @@ describe('People', () => {
 });
 
 describe('Who holds what, as a report', () => {
-  it('opens the person found by the search on Store work', async () => {
+  it('opens the person another page asked for', async () => {
     const { requestPerson } = await import('../utils/store-action');
     requestPerson('A');
     render(<PeoplePage onNavigate={vi.fn()} />);
@@ -126,5 +126,31 @@ describe('Who holds what, as a report', () => {
     expect(api.getApprovals).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: /Open Abebe Kebede/ }));
     expect(screen.queryByRole('button', { name: /Issue to|Transfer|Return/ })).toBeNull();
+  });
+});
+
+describe('One person: history and custody list', () => {
+  it("shows what they held before, and prints what they hold now", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.getItems).mockResolvedValue([
+      held('1', 'A'),
+      held('9', 'B', { name: 'Old printer', history: [
+        { id: 'h1', action: 'STOCK_OUT_APPROVED', fromEntity: 'Store', toEntity: 'Abebe Kebede (Expert)', dateGc: '2026-09-02', dateEc: '2019-01-22', ifmisSlipNumber: '0000081' },
+        { id: 'h2', action: 'TRANSFER_APPROVED', fromEntity: 'Abebe Kebede', toEntity: 'Sara Tadesse', dateGc: '2026-12-18', dateEc: '2019-04-09', ifmisSlipNumber: '0004399' },
+      ] }),
+    ]);
+    render(<PeoplePage onNavigate={vi.fn()} />);
+    await user.click(await screen.findByRole('button', { name: /Open Abebe Kebede/ }));
+
+    const history = screen.getByRole('region', { name: 'History of Abebe Kebede' });
+    const lines = within(history).getAllByRole('listitem');
+    expect(lines[0]).toHaveTextContent('Model 21Old printer transferred from Abebe to Sara Tadesse2019-04-09 · No. 0004399');
+    expect(lines[1]).toHaveTextContent('Old printer issued to Abebe');
+
+    await user.click(screen.getByRole('button', { name: 'Print custody list' }));
+    const sheet = screen.getByRole('table', { name: 'Assets held by Abebe Kebede' });
+    expect(within(sheet).getAllByRole('row')).toHaveLength(2);
+    expect(sheet).toHaveTextContent('Laptop 1');
+    expect(sheet).not.toHaveTextContent('Old printer');
   });
 });

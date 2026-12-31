@@ -39,7 +39,7 @@ describe('Receive goods', () => {
     expect(screen.getByTestId('stock-in-form')).not.toHaveTextContent('MOA-2');
   });
 
-  it('prints the voucher once sent, and offers another delivery or Home', async () => {
+  it('prints the voucher once sent, and offers another delivery or the dashboard', async () => {
     const user = userEvent.setup();
     const onNavigate = vi.fn();
     render(<ReceivePage onNavigate={onNavigate} />);
@@ -50,7 +50,7 @@ describe('Receive goods', () => {
     await user.click(screen.getByRole('button', { name: 'Receive another delivery' }));
     expect(screen.getByTestId('stock-in-form')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(onNavigate).toHaveBeenCalledWith('store-work');
+    expect(onNavigate).toHaveBeenCalledWith('home');
   });
 
   it("says so to an account that doesn't receive goods", () => {

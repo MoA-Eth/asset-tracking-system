@@ -65,24 +65,26 @@ describe('Navigation consumes the server policy', () => {
   });
 });
 
-describe('Home and New operation in the side menu', () => {
+describe('New operation in the side menu', () => {
   it("offers the operations the account may record, and all for a Super Admin", () => {
-    expect(getNavOperations(['store-work'], ['stock-out.write']).map((o) => o.id)).toEqual(['op-issue']);
-    expect(getNavOperations(['store-work']).map((o) => o.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
+    expect(getNavOperations(['stock-out.write']).map((o) => o.id)).toEqual(['op-issue']);
+    expect(getNavOperations().map((o) => o.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
   });
 
-  it('offers none to an account without Home (approvers)', () => {
-    expect(getNavOperations(['approvals', 'assets'])).toEqual([]);
+  it('offers none to an account that records nothing (approvers)', () => {
+    expect(getNavOperations(['approvals.read', 'approvals.endorse'])).toEqual([]);
   });
 
-  it('calls Store work Home and lists it first', () => {
-    const items = getNavSections(['dashboard', 'store-work', 'assets']).flatMap((s) => s.items);
-    expect(items.map((i) => [i.id, i.label])).toEqual([['store-work', 'Home'], ['dashboard', 'Dashboard'], ['assets', 'Assets']]);
+  it('has no Home page: its lists are on the dashboard, and old links to it land there', () => {
+    const items = getNavSections(['home', 'assets']).flatMap((s) => s.items);
+    expect(items.map((i) => [i.id, i.label])).toEqual([['home', 'Dashboard'], ['assets', 'Assets']]);
+    expect(getValidTab({ allowedTabs: ['home', 'assets'], landingTab: 'home' }, 'store-work')).toBe('home');
   });
 
-  it('lists no People page: a person is chosen within the operation, which shows as Store work', () => {
-    const items = getMobileNavItems(['store-work', 'assets', 'people']);
-    expect(items.map((i) => i.id)).toEqual(['store-work', 'assets']);
-    expect(items[0].matches('people')).toBe(true);
+  it('lists no People page: a person is chosen within the operation', () => {
+    const items = getMobileNavItems(['home', 'assets', 'people']);
+    expect(items.map((i) => i.id)).toEqual(['home', 'assets']);
+    // The dashboard shows as current while receiving, started from New operation
+    expect(items[0].matches('receive')).toBe(true);
   });
 });

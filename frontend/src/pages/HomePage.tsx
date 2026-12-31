@@ -9,6 +9,7 @@ import { daysInStore, requestLabel, shortDate, STALE_IN_STORE_DAYS } from '../co
 import { roleName } from '../utils/roles';
 import { isConsumable, supplyKey } from '../utils/counting';
 import { presetAssetsView } from '../utils/assets-view';
+import { MyWork } from '../components/home/MyWork';
 import { ApprovalStatus, AuditLogEntry, Employee, ItemStatus, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
 
 /**
@@ -343,6 +344,8 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
 
   return (
     <div className="space-y-6">
+      {/* What needs them first: sent back, missing vouchers, waiting, and what was approved lately */}
+      <MyWork onNavigate={onNavigate} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <Card label="Sent back to me" value={f.mySentBack.length} note="To correct and resubmit, or cancel" tone={f.mySentBack.length ? 'warning' : 'neutral'} onClick={toAssets} action="Correct" />
         <Card label="My requests waiting" value={f.myWaiting.length} note={waitingNote(f.myWaiting)} onClick={toAssets} action="View requests" />
@@ -417,17 +420,6 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
           action="See count items"
         />
       </div>
-      <ListPanel title="Sent back to me" count={f.mySentBack.length} empty="Nothing was sent back to you." action={{ label: 'Open assets', onClick: toAssets }}>
-        {f.mySentBack.slice(0, 6).map((r) => (
-          <RequestRow
-            key={r.lead.id}
-            lead={r.lead}
-            members={r.members}
-            today={today}
-            note={[r.lead.returnRemarks?.trim(), r.lead.returnedAtGc ? `rejected ${shortDate(r.lead.returnedAtGc)}` : ''].filter(Boolean).join(' · ')}
-          />
-        ))}
-      </ListPanel>
     </div>
   );
 };

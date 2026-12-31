@@ -395,7 +395,8 @@ const ITEM_INCLUDES = {
 const ITEM_LIST_INCLUDES = {
   ...ITEM_INCLUDES,
   history: {
-    select: { id: true, dateGc: true, dateEc: true, action: true, performedBy: true, performedByRole: true },
+    // From, to and the voucher number: who held a record and when, for a person's history
+    select: { id: true, dateGc: true, dateEc: true, action: true, performedBy: true, performedByRole: true, fromEntity: true, toEntity: true, ifmisSlipNumber: true },
     orderBy: { createdAt: 'desc' as const },
   },
 };

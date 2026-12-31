@@ -13,7 +13,6 @@ const AssetsPage = lazy(() => import('./pages/AssetsPage').then(m => ({ default:
 const PeoplePage = lazy(() => import('./pages/PeoplePage').then(m => ({ default: m.PeoplePage })));
 const DisposePage = lazy(() => import('./pages/DisposePage').then(m => ({ default: m.DisposePage })));
 const ReceivePage = lazy(() => import('./pages/ReceivePage').then(m => ({ default: m.ReceivePage })));
-const StoreWorkPage = lazy(() => import('./pages/StoreWorkPage').then(m => ({ default: m.StoreWorkPage })));
 const MyAssetsPage = lazy(() => import('./pages/MyAssetsPage').then(m => ({ default: m.MyAssetsPage })));
 const DocsPage = lazy(() => import('./pages/DocsPage').then(m => ({ default: m.DocsPage })));
 const ApprovalsPage = lazy(() => import('./pages/ApprovalsPage').then(m => ({ default: m.ApprovalsPage })));
@@ -133,7 +132,7 @@ const AuthenticatedPortal: React.FC = () => {
   }, [activeTab]);
 
   const handleTabChange = (tab: string) => {
-    // An operation under Store work opens the page it starts on, asked to begin it
+    // An operation chosen under New operation opens the page it starts on, asked to begin it
     const op = opOfTab(tab);
     if (op) {
       requestStoreAction(op);
@@ -300,7 +299,6 @@ const AuthenticatedPortal: React.FC = () => {
               />
             )}
             {activeTab === 'home' && <HomePage currentRole={role} onNavigate={handleTabChange} />}
-            {activeTab === 'store-work' && <StoreWorkPage onNavigate={handleTabChange} />}
             {activeTab === 'receive' && <ReceivePage onNavigate={handleTabChange} />}
             {activeTab === 'dispose' && <DisposePage onNavigate={handleTabChange} />}
             {activeTab === 'assets' && <AssetsPage currentRole={role} onNavigate={handleTabChange} />}

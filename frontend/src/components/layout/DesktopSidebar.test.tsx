@@ -82,15 +82,16 @@ describe('Side menu: remembered Settings group', () => {
   });
 });
 
-describe('Side menu: Home and New operation', () => {
+describe('Side menu: New operation', () => {
+  const onToggleCollapse = vi.fn();
   const renderOn = (activeTab: string, collapsed = false) => {
-    auth.user = { ...auth.user, allowedTabs: ['store-work', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
-    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={collapsed} onToggleCollapse={vi.fn()} />);
+    auth.user = { ...auth.user, allowedTabs: ['home', 'receive', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
+    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={collapsed} onToggleCollapse={onToggleCollapse} />);
   };
 
-  it('lists Home, shown as current while an operation is under way', () => {
-    renderOn('people');
-    expect(screen.getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page');
+  it('shows the dashboard as current while receiving', () => {
+    renderOn('receive');
+    expect(screen.getByRole('button', { name: /Dashboard/ })).toHaveAttribute('aria-current', 'page');
   });
 
   it('offers the operations this account may record from New operation, on any page', async () => {
@@ -105,11 +106,11 @@ describe('Side menu: Home and New operation', () => {
     expect(screen.queryByRole('menu', { name: 'New operation' })).toBeNull();
   });
 
-  it('goes to Home from the collapsed rail', async () => {
-    setActiveTab.mockClear();
+  it('opens the menu out from the collapsed rail, to show the list', async () => {
+    onToggleCollapse.mockClear();
     renderOn('assets', true);
     await userEvent.click(screen.getByRole('button', { name: 'New operation' }));
-    expect(setActiveTab).toHaveBeenCalledWith('store-work');
+    expect(onToggleCollapse).toHaveBeenCalled();
   });
 
   it('has no New operation for an account that records nothing', () => {

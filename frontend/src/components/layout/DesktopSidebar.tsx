@@ -126,7 +126,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   }, [showUserMenu]);
 
   const sections = getNavSections(user?.allowedTabs);
-  const operations = getNavOperations(user?.allowedTabs, user?.role === UserRole.SUPER_ADMIN ? undefined : user?.permissions ?? []);
+  const operations = getNavOperations(user?.role === UserRole.SUPER_ADMIN ? undefined : user?.permissions ?? []);
   const settingsGroups = getSettingsGroups(user?.allowedTabs);
 
   const itemClass = (isActive: boolean) =>
@@ -221,7 +221,11 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           <div ref={opsRef} className="mb-2.5">
             <button
               type="button"
-              onClick={() => (collapsed ? setActiveTab('store-work') : setShowOps((v) => !v))}
+              onClick={() => {
+                // On the collapsed rail the list needs room: open the menu out, with the list showing
+                if (collapsed) onToggleCollapse();
+                setShowOps((v) => (collapsed ? true : !v));
+              }}
               aria-haspopup="true"
               aria-expanded={collapsed ? undefined : showOps}
               aria-label={collapsed ? 'New operation' : undefined}

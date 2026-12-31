@@ -275,15 +275,15 @@ describe('RBAC Permission Matrix Enforcement', () => {
       expect(tabsOf(UserRole.DATA_ENCODER)).not.toContain('approvals');
     });
 
-    it('opens Store work for those who record store work, and People for whoever sees the register', () => {
-      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['store-work', 'receive', 'dispose', 'people']));
+    it('opens the Receive and Dispose screens for those who record store work, and People for whoever sees the register', () => {
+      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['receive', 'dispose', 'people']));
+      // Their operations start from the menu, not a page of their own
+      for (const role of Object.values(UserRole)) expect(tabsOf(role)).not.toContain('store-work');
       expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('receive');
       // Approvers follow the register read-only: they see who holds what, but record no store work
       expect(tabsOf(UserRole.TEAM_LEADER)).toContain('people');
-      expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('store-work');
       // Managers read it as a report (Who holds what), from Reports
       expect(tabsOf(UserRole.MANAGER)).toContain('people');
-      expect(tabsOf(UserRole.MANAGER)).not.toContain('store-work');
       expect(tabsOf(UserRole.EMPLOYEE)).toEqual(['my-assets']);
     });
 
@@ -293,8 +293,8 @@ describe('RBAC Permission Matrix Enforcement', () => {
           expect(tabsOf(role)).not.toContain(retired);
         }
       }
-      // Data Encoders start on Store work, where receiving, issuing and transfers begin
-      expect(computeAllowedTabs(UserRole.DATA_ENCODER, ROLE_POLICY[UserRole.DATA_ENCODER].permissions).landingTab).toBe('store-work');
+      // Data Encoders start on their dashboard, with what needs them
+      expect(computeAllowedTabs(UserRole.DATA_ENCODER, ROLE_POLICY[UserRole.DATA_ENCODER].permissions).landingTab).toBe('home');
     });
 
     it('gives those who do the work their own dashboard, and the executive one only to those who oversee', () => {
@@ -303,7 +303,7 @@ describe('RBAC Permission Matrix Enforcement', () => {
       for (const role of [UserRole.DATA_ENCODER, UserRole.TEAM_LEADER, UserRole.DEPARTMENT_HEAD, UserRole.SYSTEM_ADMIN]) {
         expect(tabsOf(role)).toContain('home');
         expect(tabsOf(role)).not.toContain('dashboard');
-        expect(landingOf(role)).toBe(role === UserRole.DATA_ENCODER ? 'store-work' : 'home');
+        expect(landingOf(role)).toBe('home');
       }
       for (const role of [UserRole.MANAGER, UserRole.CHIEF_DIRECTOR, UserRole.EMPLOYEE]) {
         expect(tabsOf(role)).not.toContain('home');

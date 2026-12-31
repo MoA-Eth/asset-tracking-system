@@ -57,10 +57,10 @@ import { getTodayGcAndEc } from '../utils/eth-date';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SlipViewerModal } from '../components/ui/SlipViewerModal';
+import { ApprovalSteps, ApprovalVoucher } from '../components/ui/ApprovalSteps';
 import { Modal } from '../components/ui/Modal';
 import { BackButton } from '../components/ui/BackButton';
 import { CloseButton } from '../components/ui/CloseButton';
-import { getSlipDisplayName } from '../utils/slip-upload';
 import { RefreshButton } from '../components/ui/RefreshButton';
 import { approvalPolicy, approvalRowKey, groupBySlip, isSlipGroup, needsChiefDirector, requestCorrection, slipNames, voucherName, voucherUnits } from '../components/assets/slip-groups';
 import { formatETB } from '../utils/eth-date';
@@ -1274,6 +1274,11 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                     <span>Slip</span>
                                   </button>
                                 )}
+                                {isPending && !appr.ifmisSlipAttachmentUrl && (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300">
+                                    Signed voucher missing
+                                  </span>
+                                )}
                               </div>
                               {/* Reason subline when expanded */}
                               {isExpanded && appr.purposeOrRemarks && (
@@ -1803,6 +1808,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 </div>
               )}
 
+              <ApprovalSteps approval={selectedApproval} />
+
               {/* Endorsement Audit Trail Banner if Stage 2 */}
               {selectedApproval.currentStage === 2 && selectedApproval.endorsedBy && (
                 <div className="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
@@ -1814,40 +1821,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 </div>
               )}
 
-              {/* Scanned IFMIS Slip Attachment */}
-              {selectedApproval.ifmisSlipAttachmentUrl ? (
-                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-5 h-5 text-emerald-700 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900 truncate">
-                        {getSlipDisplayName(selectedApproval.ifmisSlipAttachmentUrl)}
-                      </p>
-                      <p className="text-[10px] text-slate-500">
-                        Scanned IFMIS slip attached by the requester
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setViewingSlipUrl(selectedApproval.ifmisSlipAttachmentUrl ?? null)}
-                    className="px-3 py-1.5 rounded-[3px] bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    View Slip
-                  </button>
-                </div>
-              ) : (
-                <div className="p-3 rounded-md bg-slate-50 border border-dashed border-slate-300 flex items-center gap-2 text-xs">
-                  <FileText className="w-5 h-5 text-slate-400 shrink-0" />
-                  <div>
-                    <p className="font-bold text-slate-700">No scanned slip attached</p>
-                    <p className="text-[10px] text-slate-500">
-                      This request was submitted without an IFMIS slip attachment.
-                    </p>
-                  </div>
-                </div>
-              )}
+              {/* The signed voucher, to compare before deciding */}
+              <ApprovalVoucher approval={selectedApproval} onOpen={(url) => setViewingSlipUrl(url)} />
 
               {actionError && (
                 <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 animate-fadeIn">

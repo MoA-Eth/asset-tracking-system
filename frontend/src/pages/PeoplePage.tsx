@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRightLeft, PackageMinus, RefreshCw, Search, Undo2, Users, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRightLeft, PackageMinus, Printer, RefreshCw, Search, Undo2, Users, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -23,6 +23,8 @@ import { firstOpenRequest, holdingsByEmployee, issuableItems, openRequestsByItem
 import { onStoreAction, requestPerson, StoreOp, takePerson, takeStoreAction } from '../utils/store-action';
 import { requestOpenItem } from '../components/assets/slip-groups';
 import { RecordDetailModal } from '../components/ui/RecordDetailModal';
+import { CustodyListModal } from '../components/ui/CustodyListModal';
+import { personHistory } from '../utils/person-history';
 
 /**
  * Who holds what, read from the person's side. Issue, transfer and return start here: pick the person, then what
@@ -64,6 +66,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   // The item page is the register's; a reader of reports alone sees the item's details in a window instead
   const opensItemPage = user?.allowedTabs?.includes('assets') ?? false;
   const [viewingItemId, setViewingItemId] = useState<string | null>(null);
+  const [printingCustody, setPrintingCustody] = useState(false);
 
   const [items, setItems] = useState<ItemWithRelations[]>([]);
   const [approvals, setApprovals] = useState<TransactionApproval[]>([]);
@@ -76,7 +79,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const [query, setQuery] = useState('');
   const [department, setDepartment] = useState('ALL');
   const [show, setShow] = useState<Show>('holders');
-  // The operation a person is being chosen for (from the side menu or Store work), if any
+  // The operation a person is being chosen for (from the menu's New operation), if any
   const [pick, setPick] = useState<'issue' | 'transfer' | 'return' | null>(null);
   const [personId, setPersonId] = useState<string | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
@@ -111,13 +114,13 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     load();
   }, [load]);
 
-  // Found by the search on Store work: open them straight away
+  // Asked for by another page: open them straight away
   useEffect(() => {
     const id = takePerson();
     if (id) setPersonId(id);
   }, []);
 
-  // Issue, Transfer or Return chosen in the side menu or on Store work: choose the person first
+  // Issue, Transfer or Return chosen under New operation: choose the person first
   useEffect(() => {
     const begin = (op: StoreOp) => {
       if (op !== 'issue' && op !== 'transfer' && op !== 'return') return;
@@ -212,6 +215,14 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     const choosable = personHoldings.items.filter((i) => !pendingByItem.has(i.id));
     const allTicked = choosable.length > 0 && choosable.every((i) => ticked.has(i.id));
     const tickedIds = personHoldings.items.filter((i) => ticked.has(i.id)).map((i) => i.id);
+    // What they held before and handed on, newest first
+    const history = personHistory(items, person);
+    const openItem = (itemId: string) => {
+      if (!opensItemPage) return setViewingItemId(itemId);
+      // Back from the item returns to this person
+      requestOpenItem(itemId, { tab: 'people', label: person.fullNameEn, onBack: () => requestPerson(person.id) });
+      onNavigate('assets');
+    };
     const toggle = (id: string) =>
       setTicked((t) => {
         const next = new Set(t);
@@ -254,6 +265,10 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
           </div>
           {!form && (
             <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setPrintingCustody(true)} className={btn.secondary}>
+                <Printer className="h-4 w-4" />
+                Print custody list
+              </button>
               {canIssue && person.isActive !== false && (
                 <button type="button" onClick={() => setForm({ kind: 'issue' })} className={btn.primary}>
                   <PackageMinus className="h-4 w-4" />
@@ -334,6 +349,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
             </div>
           </section>
         ) : (
+          <div className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start">
           <section className="rounded-[10px] border border-line-soft bg-white overflow-hidden">
             <h2 className="border-b border-line-soft px-4 py-3 text-[15px] font-bold text-ink">
               What {first} holds now
@@ -388,12 +404,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
                           <td className="px-4 py-2.5">
                             <button
                               type="button"
-                              onClick={() => {
-                                if (!opensItemPage) return setViewingItemId(i.id);
-                                // Back from the item returns to this person
-                                requestOpenItem(i.id, { tab: 'people', label: person.fullNameEn, onBack: () => requestPerson(person.id) });
-                                onNavigate('assets');
-                              }}
+                              onClick={() => openItem(i.id)}
                               className="text-left font-semibold text-ink hover:text-moa-green hover:underline cursor-pointer"
                             >
                               {i.name}
@@ -414,8 +425,42 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
               </div>
             )}
           </section>
+
+          <section aria-label={`History of ${person.fullNameEn}`} className="rounded-[10px] border border-line-soft bg-white">
+            <h2 className="border-b border-line-soft px-4 py-3 text-[15px] font-bold text-ink">History</h2>
+            {history.length === 0 ? (
+              <p className="px-4 py-8 text-center text-[13px] text-ink-muted">No approved issues, transfers or returns yet.</p>
+            ) : (
+              <ol className="divide-y divide-line-soft px-4">
+                {history.map((e) => (
+                  <li key={e.key} className="flex gap-3 py-2.5 text-[13px]">
+                    <span className="w-16 shrink-0 pt-px text-[11px] font-bold text-ink-muted">{e.form}</span>
+                    <span className="min-w-0">
+                      <button type="button" onClick={() => openItem(e.itemId)} className="text-left text-ink hover:text-moa-green hover:underline cursor-pointer">
+                        {e.text}
+                      </button>
+                      <span className="block text-xs text-ink-muted">
+                        {e.dateEc || e.dateGc}
+                        {e.slipNumber ? ` · No. ${e.slipNumber}` : ''}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+          </div>
         )}
 
+        <CustodyListModal
+          isOpen={printingCustody}
+          onClose={() => setPrintingCustody(false)}
+          person={person}
+          directorate={deptName.get(person.departmentId)}
+          items={personHoldings.items}
+          sinceOf={sinceOf}
+          printedBy={user?.fullNameEn}
+        />
         <Model22PrintModal isOpen={!!voucher22} voucher={voucher22} onClose={() => setVoucher22(null)} />
         <Model21PrintModal isOpen={!!voucher21} voucher={voucher21} onClose={() => setVoucher21(null)} />
         {viewingItemId && <RecordDetailModal itemId={viewingItemId} onClose={() => setViewingItemId(null)} />}
@@ -438,7 +483,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
             <p className="text-sm font-bold text-emerald-900">{PICK_TEXT[pick].title}</p>
             <p className="text-xs text-emerald-800">{PICK_TEXT[pick].hint}</p>
           </div>
-          <button type="button" onClick={() => onNavigate('store-work')} className={btn.secondary}>
+          <button type="button" onClick={() => onNavigate('home')} className={btn.secondary}>
             Cancel
           </button>
         </div>

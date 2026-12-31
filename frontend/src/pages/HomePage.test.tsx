@@ -138,7 +138,7 @@ describe('Data Encoder', () => {
   it('shows what was sent back to them, their requests waiting, and items in store too long', async () => {
     vi.mocked(api.getApprovals).mockResolvedValue([
       request('MINE', { requestedById: 'me', createdAtGc: daysAgo(2) }),
-      request('FIX', { requestedById: 'me', status: 'REJECTED', returnRemarks: 'Wrong quantity', returnedAtGc: daysAgo(1), createdAtGc: daysAgo(9) }),
+      request('FIX', { requestedById: 'me', status: 'REJECTED', returnedById: 'tl', returnRemarks: 'Wrong quantity', returnedAtGc: daysAgo(1), createdAtGc: daysAgo(9) }),
       request('THEIRS', { requestedById: 'someone' }),
     ] as any);
     vi.mocked(api.getItems).mockResolvedValue([
@@ -156,10 +156,11 @@ describe('Data Encoder', () => {
     expect(cardOf('In store over 30 days')).toHaveTextContent('4 fixed assets');
     expect(cardOf('In store over 30 days')).toHaveTextContent('and 1 consumable item');
     expect(cardOf('Entered this week')).toHaveTextContent('1 request');
-    const list = screen.getByText('Sent back to me', { selector: 'h2' }).closest('section')!;
-    expect(list).toHaveTextContent('Wrong quantity');
+    // What needs them comes first: what was sent back, with the reason
+    const list = (await screen.findByText('Needs your action', { selector: 'h2' })).closest('section')!;
+    expect(await within(list).findByText(/Reason: Wrong quantity/)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /Correct/ }));
+    await userEvent.click(within(list).getByRole('button', { name: 'Correct it' }));
     expect(onNavigate).toHaveBeenCalledWith('assets');
   });
       it('shows physical counts KPI and navigates with count filter', async () => {

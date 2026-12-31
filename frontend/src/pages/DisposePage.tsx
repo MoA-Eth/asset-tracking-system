@@ -99,9 +99,9 @@ export const DisposePage: React.FC<DisposePageProps> = ({ onNavigate }) => {
   return (
     <div className="space-y-3 animate-fadeIn">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
-        <button type="button" onClick={() => onNavigate('store-work')} className="inline-flex items-center gap-1 font-medium text-moa-green hover:underline cursor-pointer">
+        <button type="button" onClick={() => onNavigate('home')} className="inline-flex items-center gap-1 font-medium text-moa-green hover:underline cursor-pointer">
           <ArrowLeft className="h-3.5 w-3.5" />
-          Home
+          Dashboard
         </button>
         <span className="text-slate-400">/</span>
         <span className="text-slate-600">Dispose</span>

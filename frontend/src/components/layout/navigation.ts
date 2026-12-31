@@ -20,7 +20,6 @@ import {
   KeyRound,
   LucideIcon,
   User,
-  House,
   PackagePlus,
   PackageMinus,
   ArrowRightLeft,
@@ -39,7 +38,7 @@ export interface NavItem {
   /** Hover text with the full form name */
   hint?: string;
   showsPendingCount?: boolean;
-  /** Other pages this entry is shown as current on (Home, while an operation is under way) */
+  /** Other pages this entry is shown as current on (the dashboard, while an operation is under way) */
   activeOn?: string[];
 }
 
@@ -65,8 +64,7 @@ const NAV_OPERATIONS: NavOperation[] = STORE_OPS.map((o) => ({
 }));
 
 /** The operations the New operation button offers: those the permissions given allow (all of them when none are given) */
-export function getNavOperations(allowedTabs: readonly string[] = [], permissions?: readonly string[]): NavOperation[] {
-  if (!allowedTabs.includes('store-work')) return [];
+export function getNavOperations(permissions?: readonly string[]): NavOperation[] {
   return NAV_OPERATIONS.filter((o) => !permissions || permissions.includes(o.permission));
 }
 
@@ -81,11 +79,10 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'overview',
     label: 'Overview',
     items: [
-      // Where those who record store work start: the operations, what needs them, what is waiting
-      { id: 'store-work', label: 'Home', icon: House, hint: 'Receive, issue, transfer, return or dispose', activeOn: ['people', 'receive', 'dispose'] },
       { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-      // The work dashboard of a Team Leader, Department Head or Data Encoder (they don't see the executive one)
-      { id: 'home', label: 'Dashboard', icon: LayoutGrid },
+      // The work dashboard of a Team Leader, Department Head or Data Encoder (they don't see the executive one);
+      // shown as current while receiving or choosing what to dispose of, started from New operation
+      { id: 'home', label: 'Dashboard', icon: LayoutGrid, activeOn: ['receive', 'dispose'] },
     ],
   },
   {
@@ -167,6 +164,8 @@ const RETIRED_TABS: Record<string, string> = {
   'assign-asset': 'assets',
   'transfer-asset': 'assets',
   'return-asset': 'assets',
+  // Store work (later Home): its lists are on the dashboard, its operations under New operation
+  'store-work': 'home',
 };
 
 /** UI consumes the session policy returned by the API; no second role matrix. */
