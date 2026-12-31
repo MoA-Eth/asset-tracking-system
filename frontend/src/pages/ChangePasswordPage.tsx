@@ -58,7 +58,7 @@ export const ChangePasswordPage: React.FC = () => {
         <div className="mt-3 text-center">
           <h1
             id="change-password-title"
-            className="auth-flow-title font-semibold tracking-tight text-[#00843D]"
+            className="auth-flow-title font-semibold tracking-tight text-moa-green"
           >
             Choose a New Password
           </h1>
@@ -112,7 +112,7 @@ export const ChangePasswordPage: React.FC = () => {
                 type="button"
                 onClick={() => setShowNew((prev) => !prev)}
                 aria-label={showNew ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-[#00843D] cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-moa-green cursor-pointer"
               >
                 {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

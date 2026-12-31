@@ -100,7 +100,7 @@ export const CreatePasswordPage: React.FC = () => {
         <div className="mt-3 text-center">
           <h1
             id="create-password-title"
-            className="auth-flow-title font-semibold tracking-tight text-[#00843D]"
+            className="auth-flow-title font-semibold tracking-tight text-moa-green"
           >
             Account Activation
           </h1>
@@ -111,7 +111,7 @@ export const CreatePasswordPage: React.FC = () => {
 
         {loading ? (
           <div className="py-12 flex flex-col items-center justify-center gap-3">
-            <RefreshCw className="h-7 w-7 text-[#00843D] animate-spin" />
+            <RefreshCw className="h-7 w-7 text-moa-green animate-spin" />
             <p className="text-sm text-[#58709a] font-medium">Verifying invitation link…</p>
           </div>
         ) : verifyingError ? (
@@ -145,7 +145,7 @@ export const CreatePasswordPage: React.FC = () => {
             <button
               type="button"
               onClick={toLogin}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00843D] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-moa-green hover:underline cursor-pointer"
             >
               <span>Proceed to Sign In</span>
               <ArrowRight className="h-4 w-4" />
@@ -215,7 +215,7 @@ export const CreatePasswordPage: React.FC = () => {
                   type="button"
                   onClick={() => setShowNew((prev) => !prev)}
                   aria-label={showNew ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-[#00843D] cursor-pointer"
+                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-moa-green cursor-pointer"
                 >
                   {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -262,7 +262,7 @@ export const CreatePasswordPage: React.FC = () => {
               <button
                 type="button"
                 onClick={toLogin}
-                className="font-medium text-[#58709a] hover:text-[#00843D] transition-colors cursor-pointer text-sm"
+                className="font-medium text-[#58709a] hover:text-moa-green transition-colors cursor-pointer text-sm"
               >
                 Back to Sign In
               </button>

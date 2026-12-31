@@ -292,7 +292,7 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-[#00843D] cursor-pointer"
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-moa-green cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
@@ -317,7 +317,7 @@ export const LoginPage: React.FC = () => {
                     setResetSuccessMessage(null);
                     setShowForgotModal(true);
                   }}
-                  className="font-semibold text-[#00843D] hover:underline cursor-pointer"
+                  className="font-semibold text-moa-green hover:underline cursor-pointer"
                 >
                   Forgot Password?
                 </button>
@@ -375,13 +375,13 @@ export const LoginPage: React.FC = () => {
             </button>
 
             <div className="flex items-start gap-3 mb-5">
-              <span className="rounded-xl bg-emerald-50 p-2 text-[#00843D] shrink-0">
+              <span className="rounded-xl bg-emerald-50 p-2 text-moa-green shrink-0">
                 <KeyRound size={22} />
               </span>
               <div>
                 <h2
                   id="change-pw-title"
-                  className="auth-flow-title font-semibold tracking-tight text-[#00843D]"
+                  className="auth-flow-title font-semibold tracking-tight text-moa-green"
                 >
                   Change Password
                 </h2>
@@ -466,7 +466,7 @@ export const LoginPage: React.FC = () => {
                       type="button"
                       onClick={() => setShowCurrentPassword((prev) => !prev)}
                       aria-label={showCurrentPassword ? "Hide password" : "Show password"}
-                      className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-[#00843D] cursor-pointer"
+                      className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#8da3c4] hover:text-moa-green cursor-pointer"
                     >
                       {showCurrentPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -492,7 +492,7 @@ export const LoginPage: React.FC = () => {
                         type="button"
                         onClick={() => setShowNewPassword((prev) => !prev)}
                         aria-label={showNewPassword ? "Hide password" : "Show password"}
-                        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#8da3c4] hover:text-[#00843D] cursor-pointer"
+                        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[#8da3c4] hover:text-moa-green cursor-pointer"
                       >
                         {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>

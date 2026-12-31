@@ -438,7 +438,23 @@ input:-webkit-autofill:active {
   overflow-y: auto;
 }
 
+/* The sign-in box itself uses the inside pages' blue (button, links, fields), so signing in feels like the same
+   app; the page around it keeps the MoA green */
 .auth-card {
+  --color-moa-green: #0265d9;
+  --color-moa-green-hover: #0153b4;
+  --color-moa-green-deep: #013674;
+  --color-emerald-50: #eef5fd;
+  --color-emerald-100: #d9e8fa;
+  --color-emerald-200: #b4d1f5;
+  --color-emerald-300: #82b3ee;
+  --color-emerald-400: #4a90e4;
+  --color-emerald-500: #1f76de;
+  --color-emerald-600: #0265d9;
+  --color-emerald-700: #0153b4;
+  --color-emerald-800: #01458f;
+  --color-emerald-900: #013674;
+  --color-emerald-950: #01264f;
   width: 100%;
   max-width: 600px;
   border: 1px solid #e3e7ec;
@@ -589,9 +605,9 @@ input:-webkit-autofill:active {
 }
 
 .auth-input:focus {
-  border-color: #1f5fa8;
+  border-color: var(--color-focus-ring);
   background: #ffffff;
-  box-shadow: 0 0 0 1px #1f5fa8;
+  box-shadow: 0 0 0 1px var(--color-focus-ring);
 }
 
 .auth-primary-button {
@@ -599,7 +615,7 @@ input:-webkit-autofill:active {
   min-height: 52px;
   border: none;
   border-radius: 4px;
-  background: #00843d;
+  background: var(--color-moa-green);
   color: #ffffff;
   font-size: 17px;
   font-weight: 600;
@@ -612,11 +628,11 @@ input:-webkit-autofill:active {
 }
 
 .auth-primary-button:hover:not(:disabled) {
-  background: #0b6b3a;
+  background: var(--color-moa-green-hover);
 }
 
 .auth-primary-button:focus-visible {
-  outline: 2px solid #1f5fa8;
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
