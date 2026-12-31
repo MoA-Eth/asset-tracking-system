@@ -1,16 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   Shield,
-  Users,
   CheckCircle2,
   MinusCircle,
   ArrowUpRight,
   RefreshCw,
-  LockKeyhole,
   AlertCircle,
-  ChevronRight,
   Check,
-  X,
   RotateCcw,
   Save,
   Lock,
@@ -160,7 +156,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
       reverted[r.code] = [...r.permissions];
     });
     setStagedPermissions(reverted);
-    toast?.info('Changes Discarded', 'Reverted permission changes to saved state.');
+    toast?.info('Changes discarded', 'The permissions are back to what was saved.');
   };
 
   const saveAllChanges = async () => {
@@ -181,9 +177,9 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
       setShowConfirmModal(false);
       await refreshSession();
       window.dispatchEvent(new Event('moa_access_changed'));
-      toast?.success('Permissions Saved', `Updated permissions across ${diffSummary.length} roles.`);
+      toast?.success('Permissions saved', `${diffSummary.length} ${diffSummary.length === 1 ? 'role' : 'roles'} updated.`);
     } catch (err: any) {
-      toast?.error('Failed to Save Permissions', err.message || 'Server rejected permission changes.');
+      toast?.error('Permissions not saved', err.message || 'The server did not accept the changes.');
     } finally {
       setSaving(false);
     }
@@ -202,9 +198,9 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
       setResetTargetRole(null);
       await refreshSession();
       window.dispatchEvent(new Event('moa_access_changed'));
-      toast?.success('Role Reset', `Restored ${roleCode} to baseline statutory policy.`);
+      toast?.success('Role reset', `${roles.find((r) => r.code === roleCode)?.name ?? roleCode} is back to its default permissions.`);
     } catch (err: any) {
-      toast?.error('Reset Failed', err.message || 'Unable to reset role.');
+      toast?.error('Role not reset', err.message || 'The role could not be reset.');
     } finally {
       setSaving(false);
     }
@@ -250,9 +246,8 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
         <>
           {/* Unsaved changes: the only place to save or discard, kept in view while scrolling */}
           {totalUnsavedChanges > 0 && (
-            <div role="status" className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 shadow-sm animate-fadeIn">
-              <span className="flex items-center gap-2 text-xs font-semibold text-amber-950">
-                <span className="h-2 w-2 rounded-full bg-amber-500" />
+            <div role="status" className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-amber-300 bg-amber-50 px-4 py-2.5">
+              <span className="text-sm text-amber-950">
                 {totalUnsavedChanges} unsaved {totalUnsavedChanges === 1 ? 'change' : 'changes'} in {diffSummary.length} {diffSummary.length === 1 ? 'role' : 'roles'}
               </span>
               <div className="flex items-center gap-2">
@@ -274,29 +269,14 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
           )}
 
           {/* Permission Matrix Section */}
-          <section aria-label="System roles" className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
-            {/* Legend */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-200 px-5 py-2.5 text-[11px] text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                Allowed
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-slate-300" />
-                Not allowed
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Lock className="h-3 w-3 text-slate-400" />
-                Always on, so administrators can't lock themselves out
-              </span>
-            </div>
+          <section aria-label="System roles" className="rounded-[10px] border border-line-soft bg-white overflow-hidden">
 
             {/* Matrix Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px] min-w-[760px] border-collapse">
+              <table className="w-full text-left text-sm min-w-[56rem] border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200">
-                    <th scope="col" className="w-[260px] px-5 py-1.5 text-[13px] font-normal text-slate-600 align-bottom">
+                    <th scope="col" className="w-[18rem] min-w-[18rem] px-5 py-3 text-sm font-medium text-slate-600 align-bottom">
                       Permission
                     </th>
                     {filtered.map((role) => {
@@ -306,8 +286,8 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                         <th
                           key={role.code}
                           scope="col"
-                          className={`px-3 py-3 min-w-[128px] text-center align-bottom transition-colors border-l border-slate-200/60 ${
-                            isSelected ? 'bg-emerald-50/70' : ''
+                          className={`px-2 py-3 min-w-[6rem] text-center align-bottom ${
+                            isSelected ? 'bg-slate-100' : ''
                           }`}
                         >
                           <button
@@ -316,21 +296,19 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                             aria-expanded={isSelected}
                             aria-controls={isSelected ? 'role-details' : undefined}
                             title={role.description}
-                            className={`inline-flex items-center gap-1 text-xs font-bold transition-colors cursor-pointer ${
-                              isSelected ? 'text-emerald-800' : 'text-slate-900 hover:text-emerald-700'
+                            className={`inline-flex items-center gap-0.5 text-sm font-semibold cursor-pointer ${
+                              isSelected ? 'text-slate-900 underline underline-offset-2' : 'text-slate-900 hover:underline underline-offset-2'
                             }`}
                           >
                             {role.name}
                             {hasPendingDiff && <span title="Has unsaved changes" className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
-                            <ChevronRight className={`h-3 w-3 text-slate-400 transition-transform ${isSelected ? 'rotate-90' : ''}`} />
                           </button>
                           <button
                             onClick={() => onViewUsers(role.code)}
                             aria-label={`View ${role.memberCount} ${role.name} users`}
                             title="Open these users on the Users page"
-                            className="mt-0.5 flex w-full items-center justify-center gap-1 text-[11px] font-normal text-slate-500 hover:text-emerald-700 cursor-pointer"
+                            className="mt-0.5 block w-full text-xs font-normal text-slate-500 hover:text-slate-800 hover:underline cursor-pointer"
                           >
-                            <Users className="h-3 w-3" />
                             {role.memberCount} {role.memberCount === 1 ? 'user' : 'users'}
                           </button>
                         </th>
@@ -350,15 +328,15 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                       <React.Fragment key={group.name}>
                         {/* Group Header Row */}
                         <tr className="bg-slate-50">
-                          <td colSpan={filtered.length + 1} className="px-5 pb-1.5 pt-4 text-[13px] font-semibold text-slate-800">
+                          <td colSpan={filtered.length + 1} className="px-5 py-2 text-sm font-semibold text-slate-800">
                             {group.name}
                           </td>
                         </tr>
 
                         {/* Permission Rows */}
                         {group.permissions.map((permission) => (
-                          <tr key={permission.key} className="hover:bg-slate-50/80 transition-colors">
-                            <th scope="row" className="px-5 py-2 text-xs font-medium text-slate-800 align-middle">
+                          <tr key={permission.key} className="hover:bg-slate-50">
+                            <th scope="row" className="px-5 py-2.5 text-sm font-normal text-slate-800 align-middle">
                               {permission.label}
                             </th>
                             {filtered.map((role) => {
@@ -372,50 +350,32 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                               return (
                                 <td
                                   key={role.code}
-                                  className={`px-3 py-2 text-center align-middle border-l border-slate-100 transition-colors ${
-                                    isSelected ? 'bg-emerald-50/50' : ''
-                                  } ${isDirty ? 'bg-amber-50/30' : ''}`}
+                                  className={`px-2 py-2.5 text-center align-middle ${
+                                    isDirty ? 'bg-amber-50' : isSelected ? 'bg-slate-50' : ''
+                                  }`}
                                 >
                                   {isProtected ? (
-                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shadow-2xs">
-                                      <Lock className="w-3 h-3 text-slate-500" />
+                                    <div className="inline-flex items-center gap-1 text-xs text-slate-500" title="Always on, so administrators can't lock themselves out">
+                                      <Lock className="w-3.5 h-3.5" />
                                       <span>Core</span>
                                       <span className="sr-only">: Allowed</span>
                                     </div>
                                   ) : (
-                                    <div className="inline-flex flex-col items-center gap-1">
-                                      <button
+                                    <button
                                         type="button"
                                         role="switch"
                                         aria-checked={allowed}
                                         aria-label={`${allowed ? 'Revoke' : 'Grant'} ${permission.label} for ${role.name}`}
                                         disabled={!canAssign || saving}
                                         onClick={() => togglePermission(role.code, permission.key)}
-                                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] focus:ring-offset-2 ${
-                                          allowed ? 'bg-emerald-600' : 'bg-slate-200'
-                                        } ${isDirty ? 'ring-2 ring-amber-400' : ''} ${
-                                          !canAssign ? 'cursor-not-allowed opacity-75' : ''
-                                        }`}
+                                        className={`inline-flex size-5 items-center justify-center rounded-[3px] border-2 align-middle ${
+                                          allowed ? 'border-slate-800 bg-slate-800 text-white' : 'border-field bg-white hover:border-field-hover'
+                                        } ${!canAssign ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                                        title={isDirty ? (allowed ? 'Added, not saved yet' : 'Removed, not saved yet') : undefined}
                                       >
                                         <span className="sr-only">{allowed ? 'Allowed' : 'Not allowed'}</span>
-                                        <span
-                                          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out flex items-center justify-center ${
-                                            allowed ? 'translate-x-5' : 'translate-x-0'
-                                          }`}
-                                        >
-                                          {allowed ? (
-                                            <Check className="w-3 h-3 text-emerald-700" strokeWidth={3} />
-                                          ) : (
-                                            <X className="w-3 h-3 text-slate-400" strokeWidth={2.5} />
-                                          )}
-                                        </span>
+                                        {allowed && <Check aria-hidden="true" className="size-3.5" strokeWidth={3.5} />}
                                       </button>
-                                      {isDirty && (
-                                        <span className="text-[10px] font-bold text-amber-700 uppercase tracking-tighter">
-                                          {allowed ? '+ Added' : '- Removed'}
-                                        </span>
-                                      )}
-                                    </div>
                                   )}
                                 </td>
                               );
@@ -428,6 +388,10 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                 </tbody>
               </table>
             </div>
+            <p className="flex items-center gap-2 border-t border-slate-200 px-5 py-3 text-sm text-slate-500">
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              Core permissions are always on, so administrators can't lock themselves out. Changed cells are shaded until saved.
+            </p>
           </section>
 
           {/* Detailed Role Inspector Panel */}
@@ -438,7 +402,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
               role="region"
               tabIndex={-1}
               aria-label={`${selectedRole.name} details`}
-              className="rounded-md bg-white overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-all animate-fadeIn shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]"
+              className="rounded-[10px] border border-line-soft bg-white overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between gap-3 sm:items-center">
                 <div>
@@ -475,7 +439,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                   </div>
                   {directory?.permissionGroups.map((group) => (
                     <div key={group.name}>
-                      <h5 className="text-[10px] font-bold text-slate-500 mb-2">
+                      <h5 className="text-xs font-semibold text-slate-500 mb-2">
                         {group.name}
                       </h5>
                       <ul className="space-y-2">
@@ -546,7 +510,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
             isOpen={showConfirmModal}
             onClose={() => setShowConfirmModal(false)}
             title="Confirm Permission Changes"
-            subtitle="The following modifications will be written to institutional policy and logged in the audit registry."
+            subtitle="Check the changes below. They apply when each user next signs in, and are recorded in the audit log."
             size="md"
           >
             <div className="space-y-4">
@@ -572,12 +536,9 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                 ))}
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-md border border-slate-200 text-xs text-slate-600 flex items-start gap-2">
-                <LockKeyhole className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                <span>
-                  Action will be authorized by <strong>{user?.fullNameEn || 'System Administrator'}</strong> and recorded with Ethiopian and Gregorian calendar timestamps.
-                </span>
-              </div>
+              <p className="text-xs text-slate-600">
+                Saved as <strong>{user?.fullNameEn || 'System Administrator'}</strong>.
+              </p>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                 <Button variant="outline" onClick={() => setShowConfirmModal(false)} disabled={saving}>
@@ -590,7 +551,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                   leftIcon={saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                   className="bg-moa-green hover:bg-moa-green-hover text-white"
                 >
-                  {saving ? 'Applying Changes…' : 'Confirm & Apply'}
+                  {saving ? 'Saving…' : 'Confirm & Apply'}
                 </Button>
               </div>
             </div>
@@ -602,12 +563,12 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
               isOpen={Boolean(resetTargetRole)}
               onClose={() => setResetTargetRole(null)}
               title="Reset Role to Statutory Defaults"
-              subtitle={`Are you sure you want to reset ${resetTargetRole} to official Ministry baseline permissions?`}
+              subtitle={`Put ${roles.find((r) => r.code === resetTargetRole)?.name ?? resetTargetRole} back to its built-in permissions?`}
               size="sm"
             >
               <div className="space-y-4">
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  This will discard all custom capability overrides for this role and restore the statutory policy defined under Federal Property Administration rules.
+                  Any changes made to this role's permissions are removed. Its users get the change when they next sign in.
                 </p>
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                   <Button variant="outline" onClick={() => setResetTargetRole(null)} disabled={saving}>
@@ -620,7 +581,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                     className="bg-red-700 hover:bg-red-800 text-white"
                     leftIcon={saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
                   >
-                    {saving ? 'Resetting…' : 'Confirm Reset'}
+                    {saving ? 'Resetting…' : 'Reset role'}
                   </Button>
                 </div>
               </div>
