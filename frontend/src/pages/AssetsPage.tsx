@@ -25,7 +25,6 @@ import {
   Lock,
   Clock,
   ChevronsUpDown,
-  ShieldAlert,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { btn, table } from '../components/ui/theme';
@@ -2530,17 +2529,6 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                   );
                 })}
 
-                {onNavigate && user?.role === UserRole.SUPER_ADMIN && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('duplicate-audit')}
-                    className="ml-auto inline-flex items-center gap-1.5 px-3 h-8 rounded-[3px] text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-colors cursor-pointer shrink-0"
-                    title="Open dedicated Duplicate Audit screen to cross-check pending items against store inventory (Super Admin only)"
-                  >
-                    <ShieldAlert size={14} className="text-amber-700" />
-                    <span>Audit Duplicates</span>
-                  </button>
-                )}
               </div>
             </div>
             <div className="flex flex-col gap-2.5 px-3.5 py-2.5">
