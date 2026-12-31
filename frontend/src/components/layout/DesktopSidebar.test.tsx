@@ -82,40 +82,48 @@ describe('Side menu: remembered Settings group', () => {
   });
 });
 
-describe('Side menu: New operation', () => {
+describe('Side menu: Operations', () => {
   const onToggleCollapse = vi.fn();
   const renderOn = (activeTab: string, collapsed = false) => {
     auth.user = { ...auth.user, allowedTabs: ['home', 'receive', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
     return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={collapsed} onToggleCollapse={onToggleCollapse} />);
   };
 
-  it('shows the dashboard as current while receiving', () => {
-    renderOn('receive');
-    expect(screen.getByRole('button', { name: /Dashboard/ })).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('offers the operations this account may record from New operation, on any page', async () => {
+  it('lists the operations this account may record under Operations, which folds like Settings', async () => {
+    localStorage.removeItem('moa_operations_open');
     setActiveTab.mockClear();
     renderOn('assets');
-    expect(screen.queryByRole('menuitem', { name: /Issue/ })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: /New operation/ }));
-    const menu = screen.getByRole('menu', { name: 'New operation' });
-    expect(within(menu).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['ReceiveM19', 'IssueM22']);
-    await userEvent.click(within(menu).getByRole('menuitem', { name: /Issue/ }));
+    // Open at first, and as it was left after that
+    const group = screen.getByRole('button', { name: /^Operations/ });
+    expect(group).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Transfer/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /^IssueM22/ }));
     expect(setActiveTab).toHaveBeenCalledWith('op-issue');
-    expect(screen.queryByRole('menu', { name: 'New operation' })).toBeNull();
+
+    await userEvent.click(group);
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: /^IssueM22/ })).toBeNull();
+    expect(localStorage.getItem('moa_operations_open')).toBe('0');
   });
 
-  it('opens the menu out from the collapsed rail, to show the list', async () => {
+  it('opens on an operation screen, with it marked as current', () => {
+    localStorage.setItem('moa_operations_open', '0');
+    renderOn('receive');
+    expect(screen.getByRole('button', { name: /^Operations/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('opens the menu out from the collapsed rail, to show the operations', async () => {
     onToggleCollapse.mockClear();
     renderOn('assets', true);
-    await userEvent.click(screen.getByRole('button', { name: 'New operation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Operations' }));
     expect(onToggleCollapse).toHaveBeenCalled();
   });
 
-  it('has no New operation for an account that records nothing', () => {
+  it('has no Operations for an account that records nothing', () => {
     auth.user = { ...auth.user, allowedTabs: ['approvals', 'assets', 'reports'], permissions: ['approvals.endorse'] };
     renderSidebar();
-    expect(screen.queryByRole('button', { name: /New operation/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Operations/ })).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { CircleHelp, ChevronDown, ChevronRight, User, LogOut, Plus, Shield, Users } from 'lucide-react';
+import { CircleHelp, ChevronDown, ChevronRight, ClipboardList, User, LogOut, Shield, Users } from 'lucide-react';
 import { UserRole } from '../../types/asset-management';
 import { useAuth } from '../../context/AuthContext';
 import { SETTINGS_NAV, getSettingsGroups, getNavOperations, getNavSections, NavItem } from './navigation';
@@ -83,22 +83,32 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const hideTip = () => setTip(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  // New operation: the store's operations, from any page
-  const [showOps, setShowOps] = useState(false);
-  const opsRef = useRef<HTMLDivElement>(null);
+  // Operations: the store's operations, a group that opens like Settings and stays as it was left
+  const OPERATION_PAGES: Record<string, string> = { receive: 'op-receive', dispose: 'op-dispose' };
+  const isOperationActive = activeTab in OPERATION_PAGES;
+  const [opsOpen, setOpsOpenState] = useState<boolean>(() => {
+    if (isOperationActive) return true;
+    try {
+      return localStorage.getItem('moa_operations_open') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const setOpsOpen = (next: boolean | ((open: boolean) => boolean)) => {
+    setOpsOpenState((open) => {
+      const value = typeof next === 'function' ? next(open) : next;
+      try {
+        localStorage.setItem('moa_operations_open', value ? '1' : '0');
+      } catch {
+        // The choice just isn't remembered
+      }
+      return value;
+    });
+  };
   useEffect(() => {
-    if (!showOps) return;
-    const close = (e: MouseEvent) => {
-      if (opsRef.current && !opsRef.current.contains(e.target as Node)) setShowOps(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowOps(false);
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [showOps]);
+    if (isOperationActive) setOpsOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOperationActive]);
 
   React.useEffect(() => {
     if (isSettingsActive) setSettingsOpen(true);
@@ -185,6 +195,67 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     );
   };
 
+  // Operations: each opens the screen it starts on (Issue, Transfer and Return start from the person)
+  const renderOperations = () => {
+    if (operations.length === 0) return null;
+    const label = 'Operations';
+    const hint = 'Receive, issue, transfer, return or dispose';
+    return (
+      <div key="operations">
+        <button
+          type="button"
+          onClick={() => {
+            // On the collapsed rail the list needs room: open the menu out, with the operations showing
+            if (collapsed) {
+              onToggleCollapse();
+              setOpsOpen(true);
+            } else setOpsOpen((o) => !o);
+          }}
+          className={itemClass(isOperationActive && (collapsed || !opsOpen))}
+          aria-label={collapsed ? label : undefined}
+          aria-expanded={collapsed ? undefined : opsOpen}
+          title={collapsed ? undefined : hint}
+          onMouseEnter={(e) => showTip(e.currentTarget, label, hint)}
+          onMouseLeave={hideTip}
+          onFocus={(e) => showTip(e.currentTarget, label, hint)}
+          onBlur={hideTip}
+        >
+          {isOperationActive && (collapsed || !opsOpen) && <ActiveBar collapsed={collapsed} />}
+          <ClipboardList className={iconClass(isOperationActive)} />
+          {!collapsed && (
+            <>
+              <span className="flex-1 text-left">{label}</span>
+              <ChevronRight className={`w-4 h-4 shrink-0 text-emerald-50/70 transition-transform ${opsOpen ? 'rotate-90 text-white' : ''}`} />
+            </>
+          )}
+        </button>
+        {!collapsed && opsOpen && (
+          <div className="mt-1 ml-4 pl-2.5 border-l border-white/[0.08] space-y-0.5 pb-1">
+            {operations.map((o) => {
+              const isActive = OPERATION_PAGES[activeTab] === o.id;
+              const OpIcon = o.icon;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => setActiveTab(o.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
+                    isActive ? 'bg-white/[0.13] text-white font-semibold' : 'text-emerald-50/85 hover:bg-white/[0.07] hover:text-white font-medium'
+                  }`}
+                >
+                  <OpIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#FCDD09]' : 'text-emerald-50/70 group-hover:text-emerald-100'}`} />
+                  <span className="flex-1 text-left truncate">{o.label}</span>
+                  {o.formTag && <span className="text-[10px] font-mono font-medium text-emerald-50/55">{o.formTag}</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <aside
       className={`no-print hidden lg:flex flex-col border-r border-black/20 text-white shadow-xl transition-all duration-300 select-none z-30 shrink-0 h-full overflow-hidden relative bg-moa-green-deep ${
@@ -217,57 +288,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-2 py-2.5 relative z-10" aria-label="Main navigation">
-        {operations.length > 0 && (
-          <div ref={opsRef} className="mb-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                // On the collapsed rail the list needs room: open the menu out, with the list showing
-                if (collapsed) onToggleCollapse();
-                setShowOps((v) => (collapsed ? true : !v));
-              }}
-              aria-haspopup="true"
-              aria-expanded={collapsed ? undefined : showOps}
-              aria-label={collapsed ? 'New operation' : undefined}
-              onMouseEnter={(e) => showTip(e.currentTarget, 'New operation', 'Receive, issue, transfer, return or dispose')}
-              onMouseLeave={hideTip}
-              onFocus={(e) => showTip(e.currentTarget, 'New operation', 'Receive, issue, transfer, return or dispose')}
-              onBlur={hideTip}
-              className={`w-full flex items-center ${collapsed ? 'justify-center h-10' : 'gap-2 px-3 h-10'} rounded-[5px] bg-white text-moa-green-deep text-[13px] font-bold shadow-sm hover:bg-emerald-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]`}
-            >
-              <Plus className="w-4 h-4 shrink-0" />
-              {!collapsed && (
-                <>
-                  <span className="flex-1 text-left">New operation</span>
-                  <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${showOps ? 'rotate-180' : ''}`} />
-                </>
-              )}
-            </button>
-            {!collapsed && showOps && (
-              <div role="menu" aria-label="New operation" className="mt-1 rounded-[6px] bg-white p-1 shadow-xl animate-fadeIn">
-                {operations.map((o) => {
-                  const OpIcon = o.icon;
-                  return (
-                    <button
-                      key={o.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setShowOps(false);
-                        setActiveTab(o.id);
-                      }}
-                      className="group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[4px] text-[13px] font-medium text-ink hover:bg-emerald-50 cursor-pointer focus:outline-none focus-visible:bg-emerald-50"
-                    >
-                      <OpIcon className="w-4 h-4 shrink-0 text-moa-green" />
-                      <span className="flex-1 text-left">{o.label}</span>
-                      {o.formTag && <span className="text-[11px] font-mono font-semibold text-ink-muted">{o.formTag}</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
         <div className="space-y-1">
           {sections.map((section) => (
             <div key={section.id} className="space-y-1">
@@ -278,6 +298,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 </div>
               )}
               {section.items.map(renderItem)}
+              {section.id === 'overview' && renderOperations()}
             </div>
           ))}
         </div>

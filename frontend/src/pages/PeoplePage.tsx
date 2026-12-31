@@ -79,7 +79,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const [query, setQuery] = useState('');
   const [department, setDepartment] = useState('ALL');
   const [show, setShow] = useState<Show>('holders');
-  // The operation a person is being chosen for (from the menu's New operation), if any
+  // The operation a person is being chosen for (from the menu's Operations), if any
   const [pick, setPick] = useState<'issue' | 'transfer' | 'return' | null>(null);
   const [personId, setPersonId] = useState<string | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
@@ -120,7 +120,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     if (id) setPersonId(id);
   }, []);
 
-  // Issue, Transfer or Return chosen under New operation: choose the person first
+  // Issue, Transfer or Return chosen under Operations: choose the person first
   useEffect(() => {
     const begin = (op: StoreOp) => {
       if (op !== 'issue' && op !== 'transfer' && op !== 'return') return;

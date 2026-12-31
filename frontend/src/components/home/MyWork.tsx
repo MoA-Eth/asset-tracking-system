@@ -44,7 +44,7 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
   useRealtimeSync(load);
 
   const me = user?.id;
-  // On a phone the side menu (and its New operation) is folded away: the operations are offered here instead
+  // On a phone the side menu (and its Operations) is folded away: the operations are offered here instead
   const operations = getNavOperations(user?.role === UserRole.SUPER_ADMIN ? undefined : user?.permissions ?? []);
   const lists = useMemo(() => {
     const mine = approvals.filter((a) => a.requestedById === me);
@@ -75,7 +75,7 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
   return (
     <div className="space-y-3">
       {operations.length > 0 && (
-        <nav aria-label="New operation" className="flex gap-2 overflow-x-auto pb-0.5 lg:hidden">
+        <nav aria-label="Operations" className="flex gap-2 overflow-x-auto pb-0.5 lg:hidden">
           {operations.map((o) => {
             const Icon = o.icon;
             return (

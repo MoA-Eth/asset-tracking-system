@@ -10,7 +10,7 @@ import { btn } from '../components/ui/theme';
 import { storeLocationLabel } from '../utils/location';
 
 /**
- * Receiving goods on a Model 19, as its own screen, started from New operation: the same form as before, so the receipt, its
+ * Receiving goods on a Model 19, as its own screen, started from Operations: the same form as before, so the receipt, its
  * tags and its approval are recorded the same way. Corrections of a receipt are made from its record.
  */
 

@@ -66,7 +66,7 @@ describe('My work, on the dashboard', () => {
   it('offers the operations this account may record, for phones where the side menu is folded away', async () => {
     const onNavigate = vi.fn();
     render(<MyWork onNavigate={onNavigate} />);
-    const ops = screen.getByRole('navigation', { name: 'New operation' });
+    const ops = screen.getByRole('navigation', { name: 'Operations' });
     expect(within(ops).getAllByRole('button').map((b) => b.textContent)).toEqual(['IssueM22', 'TransferM21', 'ReturnM21']);
     await userEvent.setup().click(within(ops).getByRole('button', { name: /Issue/ }));
     expect(onNavigate).toHaveBeenCalledWith('op-issue');

@@ -1,5 +1,5 @@
 /**
- * The store's operations, as the menu's New operation offers them. Issue, transfer and return start
+ * The store's operations, as the menu's Operations offers them. Issue, transfer and return start
  * from the person (the People page, asked to pick one); receiving has its own screen (the Model 19), and disposal
  * one to choose the items. A page hands the next one what to open here, for this visit only.
  */

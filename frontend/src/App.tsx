@@ -132,7 +132,7 @@ const AuthenticatedPortal: React.FC = () => {
   }, [activeTab]);
 
   const handleTabChange = (tab: string) => {
-    // An operation chosen under New operation opens the page it starts on, asked to begin it
+    // An operation chosen under Operations opens the page it starts on, asked to begin it
     const op = opOfTab(tab);
     if (op) {
       requestStoreAction(op);

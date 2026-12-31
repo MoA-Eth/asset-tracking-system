@@ -65,7 +65,7 @@ describe('Navigation consumes the server policy', () => {
   });
 });
 
-describe('New operation in the side menu', () => {
+describe('Operations in the side menu', () => {
   it("offers the operations the account may record, and all for a Super Admin", () => {
     expect(getNavOperations(['stock-out.write']).map((o) => o.id)).toEqual(['op-issue']);
     expect(getNavOperations().map((o) => o.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
@@ -84,7 +84,5 @@ describe('New operation in the side menu', () => {
   it('lists no People page: a person is chosen within the operation', () => {
     const items = getMobileNavItems(['home', 'assets', 'people']);
     expect(items.map((i) => i.id)).toEqual(['home', 'assets']);
-    // The dashboard shows as current while receiving, started from New operation
-    expect(items[0].matches('receive')).toBe(true);
   });
 });

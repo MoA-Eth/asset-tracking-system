@@ -42,7 +42,7 @@ export interface NavItem {
   activeOn?: string[];
 }
 
-/** An operation in the menu's New operation list: it opens the page the operation starts on, not a page of its own */
+/** An operation in the menu's Operations list: it opens the page the operation starts on, not a page of its own */
 export interface NavOperation {
   id: string;
   label: string;
@@ -63,7 +63,7 @@ const NAV_OPERATIONS: NavOperation[] = STORE_OPS.map((o) => ({
   id: opTabId(o.op), label: o.label, icon: OP_ICONS[o.op], formTag: o.form, permission: o.permission,
 }));
 
-/** The operations the New operation button offers: those the permissions given allow (all of them when none are given) */
+/** The operations the Operations button offers: those the permissions given allow (all of them when none are given) */
 export function getNavOperations(permissions?: readonly string[]): NavOperation[] {
   return NAV_OPERATIONS.filter((o) => !permissions || permissions.includes(o.permission));
 }
@@ -80,9 +80,8 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Overview',
     items: [
       { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-      // The work dashboard of a Team Leader, Department Head or Data Encoder (they don't see the executive one);
-      // shown as current while receiving or choosing what to dispose of, started from New operation
-      { id: 'home', label: 'Dashboard', icon: LayoutGrid, activeOn: ['receive', 'dispose'] },
+      // The work dashboard of a Team Leader, Department Head or Data Encoder (they don't see the executive one)
+      { id: 'home', label: 'Dashboard', icon: LayoutGrid },
     ],
   },
   {
@@ -164,7 +163,7 @@ const RETIRED_TABS: Record<string, string> = {
   'assign-asset': 'assets',
   'transfer-asset': 'assets',
   'return-asset': 'assets',
-  // Store work (later Home): its lists are on the dashboard, its operations under New operation
+  // Store work (later Home): its lists are on the dashboard, its operations under Operations
   'store-work': 'home',
 };
 
