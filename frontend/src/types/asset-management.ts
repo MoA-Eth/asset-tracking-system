@@ -584,6 +584,8 @@ export interface TransactionApproval {
   ifmisSlipDateGc: string;
   ifmisSlipDateEc: string;
   ifmisSlipAttachmentUrl?: string;
+  /** The IFMIS file (PDF or Excel export) the voucher was read from; empty when it was typed by hand */
+  ifmisSourceFileUrl?: string;
   
   // Parties
   requestedById: string;
@@ -676,6 +678,8 @@ export interface CreateStockInRequest {
   ifmisSlipNumber: string;
   ifmisSlipDateGc: string;
   ifmisSlipAttachmentUrl?: string;
+  /** The IFMIS file (PDF or Excel export) the voucher was read from; empty when it was typed by hand */
+  ifmisSourceFileUrl?: string;
   isHistoricalData?: boolean;
   action?: 'SAVE_AS_DRAFT' | 'SUBMIT_FOR_APPROVAL';
   isDraft?: boolean;
@@ -805,6 +809,8 @@ export interface CreateStockOutRequest {
   ifmisSlipNumber: string;
   ifmisSlipDateGc: string;
   ifmisSlipAttachmentUrl?: string;
+  /** The IFMIS file (PDF or Excel export) the voucher was read from; empty when it was typed by hand */
+  ifmisSourceFileUrl?: string;
   /** Purpose of the issue (optional: it is not on the IFMIS Model 22); for a disposal, the reason (required) */
   purpose?: string;
   /** For disposal through Model 22: the entity/person it was sold, transferred, or donated to */
@@ -868,6 +874,8 @@ export interface CreateReturnRequest {
   ifmisSlipNumber: string;
   ifmisSlipDateGc: string;
   ifmisSlipAttachmentUrl?: string;
+  /** The IFMIS file (PDF or Excel export) the voucher was read from; empty when it was typed by hand */
+  ifmisSourceFileUrl?: string;
   returnReason: string;
   condition: ItemCondition;
   returningEmployeeId?: string;
@@ -897,6 +905,8 @@ export interface CreateTransferRequest {
   ifmisSlipDateGc?: string;
   /** The signed Model 21, scanned (optional for a transfer) */
   ifmisSlipAttachmentUrl?: string;
+  /** The IFMIS file (PDF or Excel export) the voucher was read from; empty when it was typed by hand */
+  ifmisSourceFileUrl?: string;
   toEmployeeId?: string;
   toDepartmentId?: string;
   toLocationId?: string;
@@ -929,6 +939,8 @@ export interface CreateDisposalRequest {
   disposalDateGc?: string;
   /** Supporting document (e.g. committee minutes) */
   ifmisSlipAttachmentUrl?: string;
+  /** The IFMIS file (PDF or Excel export) the voucher was read from; empty when it was typed by hand */
+  ifmisSourceFileUrl?: string;
   reason: string;
   description?: string;
   condition?: ItemCondition;

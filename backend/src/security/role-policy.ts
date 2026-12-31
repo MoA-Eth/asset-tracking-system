@@ -60,7 +60,8 @@ export const ROLE_POLICY: Record<UserRole, {
     name: 'Data Encoder', description: 'Records stock-in, requests stock-out, initiates transfers and returns, and requests disposals.',
     approvalResponsibility: 'Submits requests; cannot approve',
     permissions: [...readPermissions, 'stock-in.write', 'stock-out.write', 'transfers.write', 'disposals.write', 'slips.upload', 'approvals.read', 'reports.read'],
-    allowedTabs: ['home', 'assets', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'home',
+    // Opens on Store work: what they come to do is receive, issue, transfer, return or dispose
+    allowedTabs: ['home', 'import', 'receive', 'dispose', 'assets', 'people', 'reports', 'settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs'], landingTab: 'home',
   },
   TEAM_LEADER: {
     name: 'Team Leader', description: 'Reviews technical details before final authorization.',
@@ -84,7 +85,7 @@ export const ROLE_POLICY: Record<UserRole, {
     name: 'Manager', description: 'Monitors the asset portfolio through the executive dashboard and reports.',
     approvalResponsibility: 'No approval authority',
     permissions: [...readPermissions, 'dashboard.read', 'reports.read'],
-    allowedTabs: ['dashboard', 'reports'], landingTab: 'dashboard',
+    allowedTabs: ['dashboard', 'reports', 'people'], landingTab: 'dashboard',
   },
   EMPLOYEE: {
     name: 'Employee', description: 'Signs in to see the assets assigned to them. Sees nothing about anyone else.',
@@ -187,7 +188,7 @@ export function hasPermission(role: unknown, permission: Permission): boolean {
 export function computeAllowedTabs(role: UserRole, permissions: Permission[]): { allowedTabs: string[]; landingTab: string } {
   if (role === UserRole.SUPER_ADMIN) {
     return {
-      allowedTabs: ['dashboard', 'assets', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
+      allowedTabs: ['import', 'dashboard', 'receive', 'dispose', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
       landingTab: 'dashboard',
     };
   }
@@ -202,11 +203,25 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   // or for whoever assigns roles, the accounts
   else if ([...DECISION_PERMISSIONS, ...REQUEST_PERMISSIONS, 'roles.assign' as Permission].some((p) => permissions.includes(p))) tabs.add('home');
   // One register for every asset: those who record store work act on it, approvers follow it read-only
-  if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p)) || permissions.includes('approvals.read')) tabs.add('assets');
+  if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p)) || permissions.includes('approvals.read')) {
+    tabs.add('assets');
+    // Choosing the person an issue, transfer or return is for: the register's records, from the person's side (not in the menu)
+    tabs.add('people');
+  }
+  // The store's operations start from the menu's New operation. Receiving a Model 19 has its own screen
+  if (permissions.includes('stock-in.write')) tabs.add('receive');
+  // So does choosing what to dispose of
+  if (permissions.includes('disposals.write')) tabs.add('dispose');
+  // Import from IFMIS: vouchers read from IFMIS files and sent for approval, for whoever records store work
+  if (['stock-in.write', 'stock-out.write', 'transfers.write'].some((p) => permissions.includes(p as Permission))) tabs.add('import');
   if (permissions.includes('approvals.endorse') || permissions.includes('approvals.authorize')) {
     tabs.add('approvals');
   }
-  if (permissions.includes('reports.read')) tabs.add('reports');
+  if (permissions.includes('reports.read')) {
+    tabs.add('reports');
+    // Who holds what: a report of the register by person, read-only for those who don't record store work
+    if (permissions.includes('inventory.read')) tabs.add('people');
+  }
   if (permissions.includes('audit.read')) tabs.add('audit');
   if (permissions.includes('roles.assign')) {
     tabs.add('settings-users');

@@ -247,8 +247,8 @@ export const DisposalForm: React.FC<DisposalFormProps> = ({ item, editApproval, 
       return void setSlipNote({ tone: 'warn', text: error });
     }
     latestSlip.current = file;
-    // A photo / image is attached as the signed copy directly; only PDFs go through OCR
-    if (isImageFile(file)) return void scanGiven(file, 'This is a photo.');
+    // A photo is read with OCR, like a scanned PDF; one that can't be read is kept as the copy
+    if (isImageFile(file)) return void readScan(file);
     if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) {
       return void setSlipNote({ tone: 'warn', text: 'Choose the disposal form as a PDF saved from IFMIS, or a photo/scan.' });
     }
@@ -397,7 +397,7 @@ export const DisposalForm: React.FC<DisposalFormProps> = ({ item, editApproval, 
           emptyText="Click to choose the disposal form PDF saved from IFMIS, or a photo"
           hint={
             showScannedSlipField
-              ? "The form fills itself in from it; a scanned PDF can't be read."
+              ? "The form fills itself in from it. A photo or scan is read too, less reliably: check every value."
               : "Autofills form fields and attaches this PDF directly to the disposal request."
           }
         />

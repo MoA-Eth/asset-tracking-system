@@ -18,7 +18,7 @@ import { useSystemSettings } from '../../utils/system-settings';
 import { validateSlipFile, SLIP_PDF_ACCEPT_ATTR, SLIP_ACCEPT_ATTR, getSlipDisplayName, SCAN_HINT } from '../../utils/slip-upload';
 import { readPdfPages, rowsToText, isModel19, isModel21, isModel22, isDisposalForm, parseModel22, Model22SlipFields, withoutAmounts, PdfRow } from '../../utils/slip-reader';
 import { ocrRows, isImageFile } from '../../utils/slip-ocr';
-import { Part, SlipPreview } from './FormParts';
+import { More, Part, SlipPreview } from './FormParts';
 import { cellClass, money } from './SlipLines';
 import { categoryLabel } from './asset-state';
 import { approvalNoteOf } from '../../utils/approval-note';
@@ -39,6 +39,10 @@ export interface StockOutFormProps {
   initialItemId?: string;
   /** Several items chosen before the form opened (the items of a Model 19 still in store), one row each */
   initialItemIds?: string[];
+  /** The employee receiving, chosen before the form opened (issuing from the person, on the People page) */
+  initialRecipientId?: string;
+  /** An IFMIS Model 22 to read in when the form opens (from Import from IFMIS) */
+  initialSlip?: File;
 }
 
 /** Splits the stored "purpose (Remark: remark)" text back into its two fields */
@@ -96,6 +100,8 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   editItem,
   initialItemId,
   initialItemIds,
+  initialRecipientId,
+  initialSlip,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -221,8 +227,10 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   const tireList = tireSerials.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
 
   // ── Recipient
-  const [destinationDepartmentId, setDestinationDepartmentId] = useState<string>(editApproval?.targetDepartmentId ?? '');
-  const [recipientEmployeeId, setRecipientEmployeeId] = useState<string>(editApproval?.recipientEmployeeId ?? '');
+  // Issued from a person: they receive it, for their own directorate, unless the form is changed
+  const startRecipient = !editApproval && initialRecipientId ? employees.find((e) => e.id === initialRecipientId) : undefined;
+  const [destinationDepartmentId, setDestinationDepartmentId] = useState<string>(editApproval?.targetDepartmentId ?? startRecipient?.departmentId ?? '');
+  const [recipientEmployeeId, setRecipientEmployeeId] = useState<string>(editApproval?.recipientEmployeeId ?? startRecipient?.id ?? '');
   // An employee receives it (internal), or an outside organization from the list (external): one picker for both
   const [recipientType, setRecipientType] = useState<'INTERNAL' | 'EXTERNAL'>(
     editApproval?.requestDetails?.recipientType === 'EXTERNAL' ? 'EXTERNAL' : 'INTERNAL'
@@ -455,7 +463,10 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     });
   };
 
-  const fillFromModel22 = (slip: Model22SlipFields) => {
+  const fillFromModel22 = (slip: Model22SlipFields, scan = false) => {
+    // Read from a photo or scan: it can be misread, and what it did not give is said
+    const from = scan ? 'Filled in from the scan' : 'Filled in from the slip';
+    const check = scan ? 'A scan can be misread, so check every value against the paper before submitting.' : 'Check them against the paper before submitting.';
     const filled: string[] = [];
     // Header: what is still empty (or on its starting value) is filled
     if (slip.model22No && !model22No.trim()) {
@@ -559,12 +570,14 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
       const more = slip.vouchers > 1 ? ` This PDF holds ${slip.vouchers} vouchers; only the first was read.` : '';
       setSlipNote({
         tone: missing > 0 || short.length > 0 || slip.vouchers > 1 ? 'warn' : 'info',
-        text: `Filled in from the slip: ${filled.join(', ')}. Check them against the paper before submitting.${spreadNote}${shortNote}${notFound}${more}`,
+        text: `${from}: ${filled.join(', ')}. ${check}${spreadNote}${shortNote}${notFound}${more}`,
       });
     } else {
+      // No item lines: on a scan they could not be read, which is said rather than left to look complete
+      const noLines = scan && slip.lines.length === 0 ? ' The item lines on this scan could not be read: add the items yourself.' : '';
       setSlipNote({
-        tone: 'info',
-        text: filled.length ? `Filled in from the slip: ${filled.join(', ')}. Check them against the paper before submitting.` : 'The slip was read, but every field it covers is already filled in.',
+        tone: noLines ? 'warn' : 'info',
+        text: filled.length ? `${from}: ${filled.join(', ')}. ${check}${noLines}` : scan ? `Nothing could be read reliably from this scan. It is attached as the copy; type the Model 22 from the paper.` : 'The slip was read, but every field it covers is already filled in.',
       });
     }
     // The store man who signed, when he works in the items' store
@@ -605,7 +618,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
       return scanGiven(file, "This scan or photo couldn't be read as a Model 22.");
     }
     setIfmisFile(file);
-    fillFromModel22(withoutAmounts.model22(parseModel22(rows)));
+    fillFromModel22(withoutAmounts.model22(parseModel22(rows)), true);
   };
 
   const takeSlip = (file: File) => {
@@ -649,6 +662,14 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
         readScan(file);
       });
   };
+  // Opened from Import from IFMIS: the Model 22 is read in once, as if it had been chosen here
+  const initialSlipRead = useRef(false);
+  useEffect(() => {
+    if (!initialSlip || initialSlipRead.current) return;
+    initialSlipRead.current = true;
+    takeSlip(initialSlip);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSlip]);
   const fileChosen = (take: (file: File) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -742,13 +763,15 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     const subInventory = firstItem?.subInventory || firstItem?.storeLocation?.roomNumber || '';
 
     try {
-      const slipUrl = copyFile ? (await api.uploadSlip(copyFile)).url : undefined;
+      const sourceUrl = ifmisFile ? (await api.uploadSlip(ifmisFile)).url : undefined;
+      const slipUrl = signedFile ? (await api.uploadSlip(signedFile)).url : sourceUrl;
       const shared = {
         issuedByEmployeeId: issuerId || undefined,
         ...effectiveRecipientFields,
         ifmisSlipNumber: effectiveModel22No,
         ifmisSlipDateGc: effectiveIssuedDate,
         ifmisSlipAttachmentUrl: slipUrl,
+        ifmisSourceFileUrl: sourceUrl,
         purpose: purpose.trim() || undefined,
         registeredById: user?.id || '',
         transactionType: effectiveTransactionType,
@@ -861,7 +884,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
       {(!isEdit || !showScannedSlipField) && (
         <div className="space-y-2">
           <FileDropField
-            label="IFMIS Model 22 PDF"
+            label="Read IFMIS PDF or photo (Model 22)"
             accent="emerald"
             required={false}
             fileName={ifmisFile?.name ?? (!showScannedSlipField && editApproval?.ifmisSlipAttachmentUrl ? getSlipDisplayName(editApproval.ifmisSlipAttachmentUrl) : '')}
@@ -1083,175 +1106,6 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
         {mixedStores && <p role="alert" className="text-[11px] font-medium text-rose-700">These items are in different stores. One Model 22 issues from one store: issue each store's items on its own.</p>}
       </Part>
 
-      {/* ── Vehicle and machinery details: chassis, plate, engine, accessories & spare parts ── */}
-      {!(showVehicle || hasVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
-        <button
-          type="button"
-          onClick={() => setShowVehicle(true)}
-          className="inline-flex items-center gap-1.5 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
-        >
-          <Car className="h-3.5 w-3.5" />
-          Add vehicle details (chassis, plate, engine, accessories, tires)
-        </button>
-      ) : (
-        <Part
-          title="Vehicle details"
-          aside={
-            !hasVehicleLike ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowVehicle(false);
-                  setChassisNumber('');
-                  setPlateNo('');
-                  setEngineNo('');
-                  setJackQty(0);
-                  setTireWrenchQty(0);
-                  setKeyQty(0);
-                  setReserveTyreQty(0);
-                  setCustomAccessories([]);
-                  setTireSerials('');
-                }}
-                className="text-xs text-slate-400 hover:text-rose-600 transition cursor-pointer"
-              >
-                Remove vehicle details
-              </button>
-            ) : undefined
-          }
-        >
-          <div className="space-y-3.5">
-            <FieldGrid>
-              <Field label="Chassis number" optional htmlFor="stock-out-chassis">
-                <input
-                  id="stock-out-chassis"
-                  type="text"
-                  placeholder="e.g. JTEBB71JX07008920"
-                  value={chassisNumber}
-                  onChange={(e) => setChassisNumber(e.target.value)}
-                  className={input({ mono: true })}
-                />
-              </Field>
-              <Field label="Plate number" optional htmlFor="stock-out-plate">
-                <input
-                  id="stock-out-plate"
-                  type="text"
-                  placeholder="e.g. 4-23794"
-                  value={plateNo}
-                  onChange={(e) => setPlateNo(e.target.value)}
-                  className={input({ mono: true })}
-                />
-              </Field>
-              <Field label="Engine number" optional htmlFor="stock-out-engine">
-                <input
-                  id="stock-out-engine"
-                  type="text"
-                  placeholder="e.g. 1HZ-0641864"
-                  value={engineNo}
-                  onChange={(e) => setEngineNo(e.target.value)}
-                  className={input({ mono: true })}
-                />
-              </Field>
-            </FieldGrid>
-
-            <FieldGrid cols={4}>
-              <Field label="Jack with handle (qty)" htmlFor="stock-out-jack">
-                <QuantityInput id="stock-out-jack" value={jackQty} onChange={setJackQty} />
-              </Field>
-              <Field label="Tyre wrench (qty)" htmlFor="stock-out-wrench">
-                <QuantityInput id="stock-out-wrench" value={tireWrenchQty} onChange={setTireWrenchQty} />
-              </Field>
-              <Field label="Keys (qty)" htmlFor="stock-out-keys">
-                <QuantityInput id="stock-out-keys" value={keyQty} onChange={setKeyQty} />
-              </Field>
-              <Field label="Reserve tyre (qty)" htmlFor="stock-out-reserve">
-                <QuantityInput id="stock-out-reserve" value={reserveTyreQty} onChange={setReserveTyreQty} />
-              </Field>
-            </FieldGrid>
-
-            {/* Custom spare parts & accessories */}
-            <div className="space-y-2 pt-1 border-t border-slate-100">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
-                  <p className="text-[11px] text-slate-500">Confirm or add additional vehicle spare parts, tools, or items handed over.</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddCustomAccessory}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add custom spare part</span>
-                </button>
-              </div>
-
-              {customAccessories.length > 0 && (
-                <div className="space-y-2 pt-1">
-                  {customAccessories.map((part, index) => (
-                    <div
-                      key={part.id}
-                      className="flex items-center gap-2.5 p-2 bg-slate-50/80 border border-slate-200 rounded-md"
-                    >
-                      <div className="flex-1">
-                        <label htmlFor={`stock-out-custom-part-${part.id}`} className="sr-only">Spare part name</label>
-                        <input
-                          id={`stock-out-custom-part-${part.id}`}
-                          type="text"
-                          placeholder="e.g. Fire extinguisher, First aid kit, Jumper cables, Tool kit..."
-                          value={part.name}
-                          onChange={(e) => handleUpdateCustomAccessory(part.id, { name: e.target.value })}
-                          className={input({ mono: false })}
-                          aria-label={`Spare part name ${index + 1}`}
-                        />
-                      </div>
-                      <div className="w-28 shrink-0">
-                        <QuantityInput
-                          id={`stock-out-custom-qty-${part.id}`}
-                          value={part.quantity}
-                          onChange={(q) => handleUpdateCustomAccessory(part.id, { quantity: q })}
-                          aria-label={`Quantity for ${part.name || 'custom part'}`}
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveCustomAccessory(part.id)}
-                        className="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer"
-                        title="Remove spare part"
-                        aria-label={`Remove spare part ${part.name || index + 1}`}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <Field label="Tire serial numbers" optional htmlFor="stock-out-tires" hint="Comma- or line-separated">
-              <textarea
-                id="stock-out-tires"
-                rows={2}
-                placeholder="e.g. DOT4B10, DOT4B11, DOT4B12, DOT4B13"
-                value={tireSerials}
-                onChange={(e) => setTireSerials(e.target.value)}
-                className={input({ mono: true })}
-              />
-            </Field>
-
-            <Field label="Defects / remarks" optional htmlFor="stock-out-defects">
-              <textarea
-                id="stock-out-defects"
-                rows={2}
-                placeholder="Note any visible defects, scratches, or remarks before handing over"
-                value={defectRemark}
-                onChange={(e) => setDefectRemark(e.target.value)}
-                className={input()}
-              />
-            </Field>
-          </div>
-        </Part>
-      )}
-
       <Part title={isDisposal ? 'Reason and signatures' : 'Recipient and signatures'}>
         <FieldGrid cols={2}>
           {!isDisposal && (
@@ -1395,6 +1249,178 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
       </Part>
 
       {/* The slip itself, open under the form, to check what was filled in against it */}
+      {/* Optional: vehicle details and remarks, folded until wanted */}
+      <More summary="vehicle details, defects and remarks" filled={Boolean(showVehicle || hasVehicleLike || defectRemark.trim() || chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)}>
+        {/* ── Vehicle and machinery details: chassis, plate, engine, accessories & spare parts ── */}
+        {!(showVehicle || hasVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
+          <button
+            type="button"
+            onClick={() => setShowVehicle(true)}
+            className="inline-flex items-center gap-1.5 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
+          >
+            <Car className="h-3.5 w-3.5" />
+            Add vehicle details (chassis, plate, engine, accessories, tires)
+          </button>
+        ) : (
+          <Part
+            title="Vehicle details"
+            aside={
+              !hasVehicleLike ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowVehicle(false);
+                    setChassisNumber('');
+                    setPlateNo('');
+                    setEngineNo('');
+                    setJackQty(0);
+                    setTireWrenchQty(0);
+                    setKeyQty(0);
+                    setReserveTyreQty(0);
+                    setCustomAccessories([]);
+                    setTireSerials('');
+                  }}
+                  className="text-xs text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                >
+                  Remove vehicle details
+                </button>
+              ) : undefined
+            }
+          >
+            <div className="space-y-3.5">
+              <FieldGrid>
+                <Field label="Chassis number" optional htmlFor="stock-out-chassis">
+                  <input
+                    id="stock-out-chassis"
+                    type="text"
+                    placeholder="e.g. JTEBB71JX07008920"
+                    value={chassisNumber}
+                    onChange={(e) => setChassisNumber(e.target.value)}
+                    className={input({ mono: true })}
+                  />
+                </Field>
+                <Field label="Plate number" optional htmlFor="stock-out-plate">
+                  <input
+                    id="stock-out-plate"
+                    type="text"
+                    placeholder="e.g. 4-23794"
+                    value={plateNo}
+                    onChange={(e) => setPlateNo(e.target.value)}
+                    className={input({ mono: true })}
+                  />
+                </Field>
+                <Field label="Engine number" optional htmlFor="stock-out-engine">
+                  <input
+                    id="stock-out-engine"
+                    type="text"
+                    placeholder="e.g. 1HZ-0641864"
+                    value={engineNo}
+                    onChange={(e) => setEngineNo(e.target.value)}
+                    className={input({ mono: true })}
+                  />
+                </Field>
+              </FieldGrid>
+
+              <FieldGrid cols={4}>
+                <Field label="Jack with handle (qty)" htmlFor="stock-out-jack">
+                  <QuantityInput id="stock-out-jack" value={jackQty} onChange={setJackQty} />
+                </Field>
+                <Field label="Tyre wrench (qty)" htmlFor="stock-out-wrench">
+                  <QuantityInput id="stock-out-wrench" value={tireWrenchQty} onChange={setTireWrenchQty} />
+                </Field>
+                <Field label="Keys (qty)" htmlFor="stock-out-keys">
+                  <QuantityInput id="stock-out-keys" value={keyQty} onChange={setKeyQty} />
+                </Field>
+                <Field label="Reserve tyre (qty)" htmlFor="stock-out-reserve">
+                  <QuantityInput id="stock-out-reserve" value={reserveTyreQty} onChange={setReserveTyreQty} />
+                </Field>
+              </FieldGrid>
+
+              {/* Custom spare parts & accessories */}
+              <div className="space-y-2 pt-1 border-t border-slate-100">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
+                    <p className="text-[11px] text-slate-500">Confirm or add additional vehicle spare parts, tools, or items handed over.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddCustomAccessory}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add custom spare part</span>
+                  </button>
+                </div>
+
+                {customAccessories.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {customAccessories.map((part, index) => (
+                      <div
+                        key={part.id}
+                        className="flex items-center gap-2.5 p-2 bg-slate-50/80 border border-slate-200 rounded-md"
+                      >
+                        <div className="flex-1">
+                          <label htmlFor={`stock-out-custom-part-${part.id}`} className="sr-only">Spare part name</label>
+                          <input
+                            id={`stock-out-custom-part-${part.id}`}
+                            type="text"
+                            placeholder="e.g. Fire extinguisher, First aid kit, Jumper cables, Tool kit..."
+                            value={part.name}
+                            onChange={(e) => handleUpdateCustomAccessory(part.id, { name: e.target.value })}
+                            className={input({ mono: false })}
+                            aria-label={`Spare part name ${index + 1}`}
+                          />
+                        </div>
+                        <div className="w-28 shrink-0">
+                          <QuantityInput
+                            id={`stock-out-custom-qty-${part.id}`}
+                            value={part.quantity}
+                            onChange={(q) => handleUpdateCustomAccessory(part.id, { quantity: q })}
+                            aria-label={`Quantity for ${part.name || 'custom part'}`}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCustomAccessory(part.id)}
+                          className="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer"
+                          title="Remove spare part"
+                          aria-label={`Remove spare part ${part.name || index + 1}`}
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Field label="Tire serial numbers" optional htmlFor="stock-out-tires" hint="Comma- or line-separated">
+                <textarea
+                  id="stock-out-tires"
+                  rows={2}
+                  placeholder="e.g. DOT4B10, DOT4B11, DOT4B12, DOT4B13"
+                  value={tireSerials}
+                  onChange={(e) => setTireSerials(e.target.value)}
+                  className={input({ mono: true })}
+                />
+              </Field>
+
+              <Field label="Defects / remarks" optional htmlFor="stock-out-defects">
+                <textarea
+                  id="stock-out-defects"
+                  rows={2}
+                  placeholder="Note any visible defects, scratches, or remarks before handing over"
+                  value={defectRemark}
+                  onChange={(e) => setDefectRemark(e.target.value)}
+                  className={input()}
+                />
+              </Field>
+            </div>
+          </Part>
+        )}
+      </More>
+
       <SlipPreview ifmisFile={ifmisFile} signedFile={signedFile} savedUrl={editApproval?.ifmisSlipAttachmentUrl} />
 
       <FormFooter

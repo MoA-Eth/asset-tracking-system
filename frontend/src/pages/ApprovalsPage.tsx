@@ -26,7 +26,6 @@ import {
   PackageMinus,
   RotateCcw,
   Trash2,
-  Sparkles,
   Layers,
   ChevronRight,
   ShieldCheck,
@@ -57,10 +56,11 @@ import { getTodayGcAndEc } from '../utils/eth-date';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SlipViewerModal } from '../components/ui/SlipViewerModal';
+import { ApprovalSteps, ApprovalVoucher, hasSignedCopy } from '../components/ui/ApprovalSteps';
+import { useSystemSettings } from '../utils/system-settings';
 import { Modal } from '../components/ui/Modal';
 import { BackButton } from '../components/ui/BackButton';
 import { CloseButton } from '../components/ui/CloseButton';
-import { getSlipDisplayName } from '../utils/slip-upload';
 import { RefreshButton } from '../components/ui/RefreshButton';
 import { approvalPolicy, approvalRowKey, groupBySlip, isSlipGroup, needsChiefDirector, requestCorrection, slipNames, voucherName, voucherUnits } from '../components/assets/slip-groups';
 import { formatETB } from '../utils/eth-date';
@@ -155,6 +155,8 @@ const dayMonth = (gc?: string): string => {
 
 export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefreshPendingCount }) => {
   const { user, role } = useAuth();
+  // Read from IFMIS, a voucher needs its signed copy only when the rule asks for it
+  const signedRequired = useSystemSettings().slipAttachmentPolicy === 'REQUIRED';
   const toast = useToast();
   const isChiefDirector = role === UserRole.CHIEF_DIRECTOR;
   const isDeptHead = role === UserRole.DEPARTMENT_HEAD;
@@ -680,6 +682,25 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     }
   };
 
+  // Vouchers imported from IFMIS that carry their signed copy can be decided together, one stage at a time
+  const approveAll = useMemo(() => {
+    const eligible = filteredApprovals.filter(
+      (a) => a.status === ApprovalStatus.PENDING && Boolean(a.ifmisSourceFileUrl) && hasSignedCopy(a) && a.requestedById !== user?.id,
+    );
+    const s1 = canEndorse ? eligible.filter((a) => (a.currentStage ?? 1) === 1) : [];
+    const s2 = canApprove ? eligible.filter((a) => a.currentStage === 2) : [];
+    const stage: 1 | 2 = activeTab === 'STAGE_2' || (activeTab !== 'STAGE_1' && s1.length === 0) ? 2 : 1;
+    const ids = (stage === 1 ? s1 : s2).map((a) => a.id);
+    return { stage, ids, action: (stage === 1 ? 'ENDORSE' : 'APPROVE') as 'ENDORSE' | 'APPROVE' };
+  }, [filteredApprovals, canEndorse, canApprove, activeTab, user?.id]);
+  const startApproveAll = () => {
+    if (approveAll.ids.length === 0) return;
+    setSelectedIds(approveAll.ids);
+    setBatchActionType(approveAll.action);
+    setBatchRemarks('');
+    setIsBatchModalOpen(true);
+  };
+
   // Batch Multi-Item Processing
   const handleOpenBatchModal = (action: 'ENDORSE' | 'APPROVE' | 'REJECT') => {
     if (selectedIds.length === 0) return;
@@ -872,7 +893,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
   const visibleQueueTabsList = useMemo(() => {
     return [
-      { id: 'MY_QUEUE' as TabFilter, label: 'Pending My Action', count: metrics.myQueueCount },
+      { id: 'MY_QUEUE' as TabFilter, label: 'Waiting for me', count: metrics.myQueueCount },
       { id: 'STAGE_1' as TabFilter, label: 'Stage 1 (Team Leader)', count: metrics.stage1Count },
       { id: 'STAGE_2' as TabFilter, label: 'Stage 2 (Dept Head)', count: metrics.stage2Count },
       { id: 'APPROVED' as TabFilter, label: 'Approved History', count: metrics.approvedCount },
@@ -913,11 +934,10 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
           <div className="p-1 rounded-md bg-slate-100 text-slate-700">
             <FileCheck2 className="w-5 h-5 text-slate-800" />
           </div>
-          <h1 className="text-lg font-bold text-slate-900 tracking-tight">Approval Requests</h1>
+          <h1 className="text-lg font-bold text-slate-900 tracking-tight">Approval requests</h1>
           {metrics.myQueueCount > 0 && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/90 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              {metrics.myQueueCount} Action Required
+              {metrics.myQueueCount} waiting for you
             </span>
           )}
         </div>
@@ -1049,6 +1069,18 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       {/* ── 2. Unified Container (Tab Strip + Table + Footer) ── */}
       <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)] border border-slate-200">
         
+        {approveAll.ids.length > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 bg-emerald-50/60 px-4 py-2.5">
+            <p className="text-[13px] text-emerald-950">
+              <strong className="font-semibold">{approveAll.ids.length} vouchers imported from IFMIS</strong>, each with its signed copy, are waiting for {approveAll.stage === 1 ? 'Team Leader endorsement' : 'final approval'}.
+            </p>
+            <button type="button" onClick={startApproveAll} className="inline-flex h-9 items-center gap-1.5 rounded-[3px] bg-moa-green px-4 text-[13px] font-semibold text-white hover:bg-moa-green-hover cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+              <CheckCircle2 className="h-4 w-4" />
+              Approve all {approveAll.ids.length}
+            </button>
+          </div>
+        )}
+
         {/* Status Tab Strip */}
         <div className="border-b border-slate-200/90 bg-slate-50/70 px-3.5 sm:px-4 py-2">
           <div role="group" aria-label="Review Queue" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 scrollbar-thin">
@@ -1097,7 +1129,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         ) : filteredApprovals.length === 0 ? (
           <div className="py-16 text-center space-y-2">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-900">No Approvals Matching Criteria</h3>
+            <h3 className="text-sm font-bold text-slate-900">Nothing here</h3>
             <div className="text-xs text-slate-500 max-w-md mx-auto space-y-3">
               {searchTerm.trim() && metrics.totalCount > 0 ? (
                 <>
@@ -1113,7 +1145,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                   </button>
                 </>
               ) : (
-                <p>All registered stock transactions are fully cleared for the selected filters.</p>
+                <p>No vouchers match these filters.</p>
               )}
             </div>
           </div>
@@ -1274,6 +1306,18 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                     <span>Slip</span>
                                   </button>
                                 )}
+                                {isPending && !hasSignedCopy(appr) && (appr.ifmisSourceFileUrl && !signedRequired ? (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-white text-slate-600 border border-slate-200">
+                                    No signed copy (optional)
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300">
+                                    Signed voucher missing
+                                  </span>
+                                ))}
+                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium border ${appr.ifmisSourceFileUrl ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-white text-slate-600 border-slate-200'}`}>
+                                  {appr.ifmisSourceFileUrl ? 'from IFMIS' : 'typed by hand'}
+                                </span>
                               </div>
                               {/* Reason subline when expanded */}
                               {isExpanded && appr.purposeOrRemarks && (
@@ -1483,7 +1527,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
             )}
           </div>
           <div className="text-right tabular-nums flex items-center gap-1.5 ml-auto">
-            <span className="text-slate-500">Cumulative Value Pending:</span>
+            <span className="text-slate-500">Value waiting:</span>
             <strong className="text-slate-900 font-bold text-xs">{formatETB(cumulativePendingValue)}</strong>
             <span className="sr-only">Queue Valuation: {formatETB(queueStats.totalVal)}</span>
           </div>
@@ -1492,7 +1536,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
       {/* ── 5. Sticky Floating Batch Action Bar ── */}
       {selectedIds.length > 0 && canReview && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md text-slate-800 px-4 py-2.5 rounded-lg shadow-xl border border-slate-300 ring-1 ring-slate-900/5 flex items-center gap-4 animate-slideUp">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 text-slate-800 px-4 py-2.5 rounded-lg shadow-[0_12px_32px_rgba(25,33,43,0.18)] border border-slate-300 ring-1 ring-slate-900/5 flex items-center gap-4 animate-slideUp">
           <div className="flex items-center gap-2">
             <span className="min-w-5 h-5 px-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs flex items-center justify-center tabular-nums">
               {selectedIds.length}
@@ -1587,9 +1631,9 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       )}
 
       {selectedApproval && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 animate-fadeIn">
           {/* Fits the screen at either stage: the header and the buttons stay, the middle scrolls */}
-          <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col rounded-md border border-slate-200 bg-white text-slate-900 shadow-2xl">
+          <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col rounded-md border border-slate-200 bg-white text-slate-900 shadow-[0_12px_32px_rgba(25,33,43,0.18)]">
             <div className="flex shrink-0 items-start justify-between border-b border-slate-200 px-5 py-3 gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <BackButton
@@ -1803,6 +1847,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 </div>
               )}
 
+              <ApprovalSteps approval={selectedApproval} />
+
               {/* Endorsement Audit Trail Banner if Stage 2 */}
               {selectedApproval.currentStage === 2 && selectedApproval.endorsedBy && (
                 <div className="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
@@ -1814,40 +1860,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 </div>
               )}
 
-              {/* Scanned IFMIS Slip Attachment */}
-              {selectedApproval.ifmisSlipAttachmentUrl ? (
-                <div className="p-3 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-5 h-5 text-emerald-700 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900 truncate">
-                        {getSlipDisplayName(selectedApproval.ifmisSlipAttachmentUrl)}
-                      </p>
-                      <p className="text-[10px] text-slate-500">
-                        Scanned IFMIS slip attached by the requester
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setViewingSlipUrl(selectedApproval.ifmisSlipAttachmentUrl ?? null)}
-                    className="px-3 py-1.5 rounded-[3px] bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    View Slip
-                  </button>
-                </div>
-              ) : (
-                <div className="p-3 rounded-md bg-slate-50 border border-dashed border-slate-300 flex items-center gap-2 text-xs">
-                  <FileText className="w-5 h-5 text-slate-400 shrink-0" />
-                  <div>
-                    <p className="font-bold text-slate-700">No scanned slip attached</p>
-                    <p className="text-[10px] text-slate-500">
-                      This request was submitted without an IFMIS slip attachment.
-                    </p>
-                  </div>
-                </div>
-              )}
+              {/* The signed voucher, to compare before deciding */}
+              <ApprovalVoucher approval={selectedApproval} onOpen={(url) => setViewingSlipUrl(url)} />
 
               {actionError && (
                 <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 animate-fadeIn">
@@ -2124,8 +2138,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
       {/* ── 7. Multi-Item Batch Confirmation Modal ── */}
       {isBatchModalOpen && batchActionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white border border-slate-200 rounded-md w-full max-w-md p-5 space-y-4 shadow-2xl text-slate-900">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 animate-fadeIn">
+          <div className="bg-white border border-slate-200 rounded-md w-full max-w-md p-5 space-y-4 shadow-[0_12px_32px_rgba(25,33,43,0.18)] text-slate-900">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 {batchActionType === 'REJECT' ? (
@@ -2146,7 +2160,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
             <div className="space-y-3 text-xs">
               <div className="p-3 rounded-md bg-slate-50 border border-slate-200 text-slate-700">
                 You are about to batch {batchActionType.toLowerCase()}{' '}
-                <strong className="font-extrabold text-slate-900">{selectedIds.length}</strong> selected transaction requests in a single action.
+                <strong className="font-bold text-slate-900">{selectedIds.length}</strong> selected transaction requests in a single action.
               </div>
 
               <div>

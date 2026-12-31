@@ -6,7 +6,7 @@ import { ItemWithRelations, ItemStatus, ItemType, ItemCondition, Department, Emp
 import { formatVoucherRemark } from '../../utils/voucher-remark';
 import { FormSection, FieldGrid, Field, ReadOnlyValue, SummaryGrid, FormFooter, FileDropField, FormNotice, QuantityInput, MoneyInput, inputClass, textareaClass, submitOnCtrlEnter } from '../ui/FormKit';
 import { readPdfRows, rowsToText, isModel19, isModel21, parseModel21, parseModel21Particulars, sameEmployeeId, Model21SlipFields, Model21SlipLine, Model21Particulars, withoutAmounts, PdfRow } from '../../utils/slip-reader';
-import { Part, SlipPreview } from './FormParts';
+import { More, Part, SlipPreview } from './FormParts';
 import { validateSlipFile, SLIP_ACCEPT_ATTR, getSlipDisplayName, SCAN_HINT } from '../../utils/slip-upload';
 import { ocrRows, isImageFile } from '../../utils/slip-ocr';
 import { useToast } from '../../context/ToastContext';
@@ -286,7 +286,8 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
     isReturnEdit
       ? editTransfer?.targetLocationId ?? editItem?.storeLocationId ?? ''
       : asReturn
-        ? items.find((i) => i.id === initialItemId)?.storeLocationId ?? ''
+        ? // The store the asset came from (the first of several, when a person's items are returned together)
+          items.find((i) => i.id === (initialItemId ?? initialItemIds?.[0]))?.storeLocationId ?? ''
         : '',
   );
   const isReturn = isReturnEdit || (!editTransfer && !!returnToId);
@@ -406,15 +407,15 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
    * man of several stores: the one its "To" location names, else the asset's own store, else his first. A location
    * name alone doesn't make a return: offices and stores share names ("MoA Head office").
    */
-  const returnOf = (slip: Model21SlipFields, asset?: ItemWithRelations) => {
-    if (!asset || asset.status !== ItemStatus.ISSUED || !slip.toEmployeeId) return undefined;
+  const returnOf = (slip: Model21SlipFields, asset?: ItemWithRelations, anyAsset = false) => {
+    if ((!anyAsset && (!asset || asset.status !== ItemStatus.ISSUED)) || !slip.toEmployeeId) return undefined;
     const hits = keepers.locations
       .map((l) => ({ location: l, keeper: keepers.ofLocation(l.id).find((k) => sameEmployeeId(k.payrollId, slip.toEmployeeId)) }))
       .filter((h): h is { location: typeof h.location; keeper: NonNullable<typeof h.keeper> } => !!h.keeper);
     if (hits.length === 0) return undefined;
     const to = (slip.toLocation ?? '').toLowerCase();
     const named = (label: string) => label.split('·').map((p) => p.trim().toLowerCase()).some((p) => p.length > 3 && to.includes(p));
-    return hits.find((h) => to && named(h.location.label)) ?? hits.find((h) => h.location.id === asset.storeLocationId) ?? hits[0];
+    return hits.find((h) => to && named(h.location.label)) ?? hits.find((h) => h.location.id === asset?.storeLocationId) ?? hits[0];
   };
 
   /**
@@ -442,12 +443,25 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
       filled.push('transfer date');
     }
 
+    // The person the form was opened for is not the one the voucher transfers from: said, so the wrong voucher is not used
+    const holder = selectedItemObj?.status === ItemStatus.ISSUED ? selectedItemObj.currentCustodian : undefined;
+    if (!editTransfer && holder && slip.fromEmployeeId && !sameEmployeeId(holder.payrollId, slip.fromEmployeeId)) {
+      problems.push(`This Model 21 is from ${slip.fromName ?? slip.fromEmployeeId}, not ${holder.fullNameEn}: check it is the right voucher.`);
+    }
     const first = checkLine(line, slip);
     const usable = !!first.asset && !first.problem;
     // Its recipient a store man: a return to his store, not a transfer to him in person
     const back = usable && !editTransfer ? returnOf(slip, first.asset) : undefined;
-    if (first.problem) problems.push(first.problem);
-    else if (first.asset) {
+    if (first.problem) {
+      problems.push(first.problem);
+      // A return to a store man's store, even while its asset still has to be sorted out
+      const store = !editTransfer && returnToId !== undefined ? returnOf(slip, undefined, true) : undefined;
+      if (store && isReturn && store.location.id !== returnToId) {
+        setReturnToId(store.location.id);
+        setStoreReceiverId(store.keeper.employeeId);
+        filled.push(`return to store (${store.location.label})`, `received by (${store.keeper.fullNameEn})`);
+      }
+    } else if (first.asset) {
       const asset = first.asset;
       if (!editTransfer && asset.id !== selectedItemId) {
         handleItemSelect(asset.id);
@@ -687,9 +701,9 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
     const tireList = tireSerials.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
     setSubmittingLock(true);
     try {
-      // The signed copy, or else the IFMIS PDF the form was read from
-      const copy = attachmentFile ?? readFile;
-      const slipUrl = copy ? (await api.uploadSlip(copy)).url : undefined;
+      // The IFMIS PDF the form was read from is kept as the voucher's source; the signed copy, or else that PDF, is attached
+      const sourceUrl = readFile ? (await api.uploadSlip(readFile)).url : undefined;
+      const slipUrl = attachmentFile ? (await api.uploadSlip(attachmentFile)).url : sourceUrl;
       // ── Return to store: the asset goes back to a store instead of to an employee
       if (isReturn) {
         const item = selectedItemObj;
@@ -724,6 +738,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
           ifmisSlipNumber: effectiveModel21No,
           ifmisSlipDateGc: transferDateGc,
           ifmisSlipAttachmentUrl: slipUrl,
+          ifmisSourceFileUrl: sourceUrl,
           returnReason: effectiveReason,
           condition,
           returningEmployeeId: item?.currentCustodianId || undefined,
@@ -759,6 +774,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
               ifmisSlipNumber: effectiveModel21No,
               ifmisSlipDateGc: transferDateGc,
               ifmisSlipAttachmentUrl: slipUrl,
+              ifmisSourceFileUrl: sourceUrl,
               returnReason: effectiveReason,
               condition,
               returningEmployeeId: extraItem.currentCustodianId || undefined,
@@ -794,6 +810,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
               ifmisSlipNumber: effectiveModel21No,
               ifmisSlipDateGc: transferDateGc,
               ifmisSlipAttachmentUrl: slipUrl,
+              ifmisSourceFileUrl: sourceUrl,
               returnReason: effectiveReason,
               condition,
               returningEmployeeId: other.asset.currentCustodianId || undefined,
@@ -914,6 +931,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
         itemId: selectedItemId,
         quantity: transferQuantity,
         ifmisSlipAttachmentUrl: slipUrl,
+        ifmisSourceFileUrl: sourceUrl,
         toEmployeeId: targetEmployeeId,
         toDepartmentId: targetDepartmentId || undefined,
         toLocationId: targetLocationId || undefined,
@@ -948,6 +966,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
             itemId: extra.itemId,
             quantity: extra.quantity,
             ifmisSlipAttachmentUrl: slipUrl,
+            ifmisSourceFileUrl: sourceUrl,
             toEmployeeId: targetEmployeeId,
             toDepartmentId: targetDepartmentId || undefined,
             toLocationId: targetLocationId || undefined,
@@ -982,6 +1001,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
             itemId: other.asset.id,
             quantity: otherQty,
             ifmisSlipAttachmentUrl: slipUrl,
+            ifmisSourceFileUrl: sourceUrl,
             toEmployeeId: targetEmployeeId,
             toDepartmentId: targetDepartmentId || undefined,
             performedById: user?.id || '',
@@ -1148,7 +1168,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
       {/* The IFMIS PDF first: it fills in the form */}
       {(!editTransfer || !showScannedSlipField) && (
         <FileDropField
-          label="IFMIS Model 21 PDF"
+          label="Read IFMIS PDF or photo (Model 21)"
           accent="emerald"
           required={false}
           fileName={readFile?.name ?? (!showScannedSlipField && editTransfer?.ifmisSlipAttachmentUrl ? getSlipDisplayName(editTransfer.ifmisSlipAttachmentUrl) : '')}
@@ -1163,7 +1183,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
           emptyText="Click to choose the Model 21 PDF saved from IFMIS, or a photo"
           hint={
             showScannedSlipField
-              ? "The form fills itself in from it; a scanned PDF can't be read."
+              ? "The form fills itself in from it. A photo or scan is read too, less reliably: check every value."
               : "Autofills form fields and attaches this PDF directly to the transfer request."
           }
         />
@@ -1581,117 +1601,120 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
         </div>
       </Part>
 
-      {/* ── Vehicle and machinery details: for vehicles and machinery, when the PDF gave some, or when asked for ── */}
-      {!(showVehicle || hasVehicleLike || selectedIsVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
-        <button
-          type="button"
-          onClick={() => setShowVehicle(true)}
-          className="inline-flex items-center gap-1.5 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
-        >
-          <Car className="h-3.5 w-3.5" />
-          Add vehicle details (chassis, plate, engine, accessories, tires)
-        </button>
-      ) : (
-      <Part title="Vehicle details">
-        <div className="space-y-3.5">
-          <FieldGrid>
-            <Field label="Chassis number" optional htmlFor="transfer-chassis">
-              <input id="transfer-chassis" type="text" placeholder="e.g. JTEBB71JX07008920" value={chassisNumber} onChange={(e) => setChassisNumber(e.target.value)} className={input({ mono: true })} />
-            </Field>
-            <Field label="Plate number" optional htmlFor="transfer-plate">
-              <input id="transfer-plate" type="text" placeholder="e.g. 4-23794" value={plateNo} onChange={(e) => setPlateNo(e.target.value)} className={input({ mono: true })} />
-            </Field>
-            <Field label="Engine number" optional htmlFor="transfer-engine">
-              <input id="transfer-engine" type="text" placeholder="e.g. 1HZ-0641864" value={engineNo} onChange={(e) => setEngineNo(e.target.value)} className={input({ mono: true })} />
-            </Field>
-          </FieldGrid>
+      {/* Optional: vehicle details, folded until wanted */}
+      <More summary="vehicle details" filled={Boolean(showVehicle || hasVehicleLike || selectedIsVehicleLike || chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)}>
+        {/* ── Vehicle and machinery details: for vehicles and machinery, when the PDF gave some, or when asked for ── */}
+        {!(showVehicle || hasVehicleLike || selectedIsVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
+          <button
+            type="button"
+            onClick={() => setShowVehicle(true)}
+            className="inline-flex items-center gap-1.5 rounded-[3px] px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 cursor-pointer"
+          >
+            <Car className="h-3.5 w-3.5" />
+            Add vehicle details (chassis, plate, engine, accessories, tires)
+          </button>
+        ) : (
+        <Part title="Vehicle details">
+          <div className="space-y-3.5">
+            <FieldGrid>
+              <Field label="Chassis number" optional htmlFor="transfer-chassis">
+                <input id="transfer-chassis" type="text" placeholder="e.g. JTEBB71JX07008920" value={chassisNumber} onChange={(e) => setChassisNumber(e.target.value)} className={input({ mono: true })} />
+              </Field>
+              <Field label="Plate number" optional htmlFor="transfer-plate">
+                <input id="transfer-plate" type="text" placeholder="e.g. 4-23794" value={plateNo} onChange={(e) => setPlateNo(e.target.value)} className={input({ mono: true })} />
+              </Field>
+              <Field label="Engine number" optional htmlFor="transfer-engine">
+                <input id="transfer-engine" type="text" placeholder="e.g. 1HZ-0641864" value={engineNo} onChange={(e) => setEngineNo(e.target.value)} className={input({ mono: true })} />
+              </Field>
+            </FieldGrid>
 
-          <FieldGrid cols={4}>
-            <Field label="Jack with handle (qty)" htmlFor="transfer-jack">
-              <QuantityInput id="transfer-jack" value={jackQty} onChange={setJackQty} />
-            </Field>
-            <Field label="Tyre wrench (qty)" htmlFor="transfer-wrench">
-              <QuantityInput id="transfer-wrench" value={tireWrenchQty} onChange={setTireWrenchQty} />
-            </Field>
-            <Field label="Keys (qty)" htmlFor="transfer-keys">
-              <QuantityInput id="transfer-keys" value={keyQty} onChange={setKeyQty} />
-            </Field>
-            <Field label="Reserve tyre (qty)" htmlFor="transfer-reserve">
-              <QuantityInput id="transfer-reserve" value={reserveTyreQty} onChange={setReserveTyreQty} />
-            </Field>
-          </FieldGrid>
+            <FieldGrid cols={4}>
+              <Field label="Jack with handle (qty)" htmlFor="transfer-jack">
+                <QuantityInput id="transfer-jack" value={jackQty} onChange={setJackQty} />
+              </Field>
+              <Field label="Tyre wrench (qty)" htmlFor="transfer-wrench">
+                <QuantityInput id="transfer-wrench" value={tireWrenchQty} onChange={setTireWrenchQty} />
+              </Field>
+              <Field label="Keys (qty)" htmlFor="transfer-keys">
+                <QuantityInput id="transfer-keys" value={keyQty} onChange={setKeyQty} />
+              </Field>
+              <Field label="Reserve tyre (qty)" htmlFor="transfer-reserve">
+                <QuantityInput id="transfer-reserve" value={reserveTyreQty} onChange={setReserveTyreQty} />
+              </Field>
+            </FieldGrid>
 
-          {/* Custom spare parts & accessories */}
-          <div className="space-y-2 pt-1 border-t border-slate-100">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
-                <p className="text-[11px] text-slate-500">Add any additional vehicle spare parts, tools, or items not listed above.</p>
+            {/* Custom spare parts & accessories */}
+            <div className="space-y-2 pt-1 border-t border-slate-100">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
+                  <p className="text-[11px] text-slate-500">Add any additional vehicle spare parts, tools, or items not listed above.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddCustomAccessory}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add custom spare part</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleAddCustomAccessory}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition cursor-pointer select-none"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add custom spare part</span>
-              </button>
+
+              {customAccessories.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  {customAccessories.map((part, index) => (
+                    <div
+                      key={part.id}
+                      className="flex items-center gap-2.5 p-2 bg-slate-50/80 border border-slate-200 rounded-md"
+                    >
+                      <div className="flex-1">
+                        <label htmlFor={`custom-part-name-${part.id}`} className="sr-only">Spare part name</label>
+                        <input
+                          id={`custom-part-name-${part.id}`}
+                          type="text"
+                          placeholder="e.g. Fire extinguisher, First aid kit, Jumper cables, Tool kit..."
+                          value={part.name}
+                          onChange={(e) => handleUpdateCustomAccessory(part.id, { name: e.target.value })}
+                          className={input({ mono: false })}
+                          aria-label={`Spare part name ${index + 1}`}
+                        />
+                      </div>
+                      <div className="w-28 shrink-0">
+                        <QuantityInput
+                          id={`custom-part-qty-${part.id}`}
+                          value={part.quantity}
+                          onChange={(val) => handleUpdateCustomAccessory(part.id, { quantity: val })}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCustomAccessory(part.id)}
+                        title="Remove spare part"
+                        aria-label={`Remove spare part ${part.name || index + 1}`}
+                        className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {customAccessories.length > 0 && (
-              <div className="space-y-2 pt-1">
-                {customAccessories.map((part, index) => (
-                  <div
-                    key={part.id}
-                    className="flex items-center gap-2.5 p-2 bg-slate-50/80 border border-slate-200 rounded-md"
-                  >
-                    <div className="flex-1">
-                      <label htmlFor={`custom-part-name-${part.id}`} className="sr-only">Spare part name</label>
-                      <input
-                        id={`custom-part-name-${part.id}`}
-                        type="text"
-                        placeholder="e.g. Fire extinguisher, First aid kit, Jumper cables, Tool kit..."
-                        value={part.name}
-                        onChange={(e) => handleUpdateCustomAccessory(part.id, { name: e.target.value })}
-                        className={input({ mono: false })}
-                        aria-label={`Spare part name ${index + 1}`}
-                      />
-                    </div>
-                    <div className="w-28 shrink-0">
-                      <QuantityInput
-                        id={`custom-part-qty-${part.id}`}
-                        value={part.quantity}
-                        onChange={(val) => handleUpdateCustomAccessory(part.id, { quantity: val })}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveCustomAccessory(part.id)}
-                      title="Remove spare part"
-                      aria-label={`Remove spare part ${part.name || index + 1}`}
-                      className="p-1.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <Field label="Tyre serial numbers" optional htmlFor="transfer-tires" hint="Separate with commas or new lines">
+              <input
+                id="transfer-tires"
+                type="text"
+                placeholder="e.g. R240514711, R240504703, YY0219"
+                value={tireSerials}
+                onChange={(e) => setTireSerials(e.target.value)}
+                className={input({ mono: true })}
+              />
+            </Field>
           </div>
-
-          <Field label="Tyre serial numbers" optional htmlFor="transfer-tires" hint="Separate with commas or new lines">
-            <input
-              id="transfer-tires"
-              type="text"
-              placeholder="e.g. R240514711, R240504703, YY0219"
-              value={tireSerials}
-              onChange={(e) => setTireSerials(e.target.value)}
-              className={input({ mono: true })}
-            />
-          </Field>
-        </div>
-      </Part>
-      )}
+        </Part>
+        )}
+      </More>
 
       {/* The signed Model 21, scanned: kept as the request's copy (the IFMIS PDF until it is added) */}
       {showScannedSlipField && (

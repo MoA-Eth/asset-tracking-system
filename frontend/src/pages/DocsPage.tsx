@@ -8,9 +8,9 @@ const STORED_GUIDE = 'moa_doc_guide';
 
 /** How each part of a guide looks, in the same style as the rest of the app */
 const MARKDOWN: Components = {
-  h1: (props) => <h1 className="text-xl font-extrabold tracking-tight text-slate-900" {...props} />,
+  h1: (props) => <h1 className="text-xl font-bold tracking-tight text-slate-900" {...props} />,
   h2: (props) => <h2 className="mt-7 border-b border-slate-200 pb-1.5 text-sm font-bold text-slate-900" {...props} />,
-  h3: (props) => <h3 className="mt-5 text-xs font-bold uppercase tracking-wide text-slate-600" {...props} />,
+  h3: (props) => <h3 className="mt-5 text-xs font-bold text-slate-600" {...props} />,
   p: (props) => <p className="mt-3 text-sm leading-relaxed text-slate-700" {...props} />,
   ol: (props) => <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:font-semibold marker:text-emerald-700" {...props} />,
   ul: (props) => <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:text-emerald-600" {...props} />,
@@ -25,7 +25,7 @@ const MARKDOWN: Components = {
       <table className="w-full text-left text-xs" {...props} />
     </div>
   ),
-  thead: (props) => <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-600" {...props} />,
+  thead: (props) => <thead className="bg-slate-50 text-[10px] font-bold text-slate-600" {...props} />,
   th: (props) => <th className="border-b border-slate-200 px-3 py-2" {...props} />,
   td: (props) => <td className="border-b border-slate-100 px-3 py-2 align-top text-slate-700" {...props} />,
   hr: () => <hr className="my-6 border-slate-200" />,
@@ -101,7 +101,7 @@ export const DocsPage: React.FC = () => {
           {groups.length === 0 && <p className="px-1 text-xs text-slate-500">No guide matches “{query}”.</p>}
           {groups.map((group) => (
             <div key={group.category}>
-              <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">{group.category}</p>
+              <p className="px-2 pb-1 text-[10px] font-bold text-slate-500">{group.category}</p>
               <ul className="space-y-0.5">
                 {group.guides.map((g) => (
                   <li key={g.id}>
@@ -125,7 +125,7 @@ export const DocsPage: React.FC = () => {
       </nav>
 
       <article ref={reader} aria-label={guide.title} className="rounded-md min-w-0 flex-1 bg-white px-5 py-5 sm:px-8 sm:py-7 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
-        <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+        <p className="mb-2 flex items-center gap-1.5 text-[10px] font-bold text-emerald-700">
           <BookOpen className="h-3.5 w-3.5" />
           {guide.category} · For {guide.audience.toLowerCase()}
         </p>

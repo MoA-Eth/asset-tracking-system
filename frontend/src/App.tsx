@@ -10,6 +10,10 @@ import { loadSystemSettings } from './utils/system-settings';
 const ExecutiveDashboardPage = lazy(() => import('./pages/ExecutiveDashboardPage').then(m => ({ default: m.ExecutiveDashboardPage })));
 const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
 const AssetsPage = lazy(() => import('./pages/AssetsPage').then(m => ({ default: m.AssetsPage })));
+const PeoplePage = lazy(() => import('./pages/PeoplePage').then(m => ({ default: m.PeoplePage })));
+const DisposePage = lazy(() => import('./pages/DisposePage').then(m => ({ default: m.DisposePage })));
+const ReceivePage = lazy(() => import('./pages/ReceivePage').then(m => ({ default: m.ReceivePage })));
+const ImportPage = lazy(() => import('./pages/ImportPage').then(m => ({ default: m.ImportPage })));
 const MyAssetsPage = lazy(() => import('./pages/MyAssetsPage').then(m => ({ default: m.MyAssetsPage })));
 const DocsPage = lazy(() => import('./pages/DocsPage').then(m => ({ default: m.DocsPage })));
 const ApprovalsPage = lazy(() => import('./pages/ApprovalsPage').then(m => ({ default: m.ApprovalsPage })));
@@ -27,7 +31,6 @@ const ProfilePage = lazy(() => import('./pages/settings/ProfilePage').then(m => 
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
 const CreatePasswordPage = lazy(() => import('./pages/CreatePasswordPage').then(m => ({ default: m.CreatePasswordPage })));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage').then(m => ({ default: m.ChangePasswordPage })));
-const DuplicateAuditPage = lazy(() => import('./pages/DuplicateAuditPage').then(m => ({ default: m.DuplicateAuditPage })));
 
 const PageLoadingFallback: React.FC = () => (
   <div className="p-4 space-y-4 animate-fadeIn" role="status" aria-busy="true">
@@ -74,6 +77,7 @@ import { api } from './api/client';
 import { MoaLogo } from './components/ui/MoaLogo';
 
 import { getValidTab, getSettingsGroups } from './components/layout/navigation';
+import { opOfTab, requestStoreAction, startTabOf } from './utils/store-action';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { approvalRowTotals, countApprovalRows, needsChiefDirector } from './components/assets/slip-groups';
 
@@ -128,6 +132,12 @@ const AuthenticatedPortal: React.FC = () => {
   }, [activeTab]);
 
   const handleTabChange = (tab: string) => {
+    // An operation chosen under Operations opens the page it starts on, asked to begin it
+    const op = opOfTab(tab);
+    if (op) {
+      requestStoreAction(op);
+      tab = startTabOf(op);
+    }
     const valid = getValidTab(user, tab);
     if (tab === 'settings-users') setUsersRoleFilter('ALL');
     setRequestedTab(valid);
@@ -289,8 +299,11 @@ const AuthenticatedPortal: React.FC = () => {
               />
             )}
             {activeTab === 'home' && <HomePage currentRole={role} onNavigate={handleTabChange} />}
+            {activeTab === 'import' && <ImportPage onNavigate={handleTabChange} />}
+            {activeTab === 'receive' && <ReceivePage onNavigate={handleTabChange} />}
+            {activeTab === 'dispose' && <DisposePage onNavigate={handleTabChange} />}
             {activeTab === 'assets' && <AssetsPage currentRole={role} onNavigate={handleTabChange} />}
-            {activeTab === 'duplicate-audit' && <DuplicateAuditPage onNavigate={handleTabChange} />}
+            {activeTab === 'people' && <PeoplePage onNavigate={handleTabChange} />}
             {activeTab === 'my-assets' && <MyAssetsPage />}
             {activeTab === 'docs' && <DocsPage />}
             {activeTab === 'approvals' && (
@@ -304,7 +317,7 @@ const AuthenticatedPortal: React.FC = () => {
               <AuditLogsPage />
             )}
             {activeTab === 'reports' && (
-              <ReportsPage />
+              <ReportsPage onNavigate={handleTabChange} />
             )}
             {activeTab === 'settings-profile' && (
               <ProfilePage />

@@ -87,7 +87,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fadeIn"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -136,7 +136,7 @@ export const Modal: React.FC<ModalProps> = ({
                   ))}
                 </nav>
               )}
-              <h2 className="text-base font-extrabold text-slate-900 truncate">{title}</h2>
+              <h2 className="text-base font-bold text-slate-900 truncate">{title}</h2>
               {subtitle && (
                 <p className="text-xs text-slate-500 mt-0.5 truncate">{subtitle}</p>
               )}
@@ -156,7 +156,7 @@ export const Modal: React.FC<ModalProps> = ({
         {confirmingClose && (
           <div role="alertdialog" aria-label="Discard what you entered?" className="absolute inset-0 z-10 flex items-center justify-center bg-white/80 p-6 backdrop-blur-[2px]">
             <div className="w-full max-w-sm rounded-[10px] border border-line-soft bg-white p-5 shadow-[0_8px_24px_rgba(25,33,43,0.16)]">
-              <h3 className="text-sm font-extrabold text-slate-900">Discard what you entered?</h3>
+              <h3 className="text-sm font-bold text-slate-900">Discard what you entered?</h3>
               <p className="mt-1 text-xs text-slate-600">Nothing has been saved yet. If you close this window, what you typed is lost.</p>
               <div className="mt-4 flex justify-end gap-2">
                 <button

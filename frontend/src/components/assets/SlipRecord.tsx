@@ -16,7 +16,12 @@ import { voucherSize } from './slip-groups';
 
 /** What a line of a receipt cost, as on its Model 19 (VAT or other charges included) */
 export const slipLineTotal = (item: ItemWithRelations): number => {
-  if (Number(item.totalAmount) > 0) return Number(item.totalAmount);
+  if (Number(item.totalAmount) > 0) {
+    // Once some units were issued, the record keeps only what is left: the line on the voucher is all it was received with
+    const left = Number(item.quantity) || 1;
+    const received = item.balance?.total ?? left;
+    return received > left ? Math.round((Number(item.totalAmount) / left) * received * 100) / 100 : Number(item.totalAmount);
+  }
   const qty = item.balance?.total || Number(item.quantity) || 1;
   const base = (Number(item.unitCostETB) || 0) * qty;
   return item.vatApplicable ? base + Math.round(base * 0.15 * 100) / 100 : base + (Number(item.additionalCharges) || 0);
@@ -348,7 +353,7 @@ export const SlipUnitCost: React.FC<SlipUnitCostProps> = ({ rows, isOpen, onView
               left: `${pos.left}px`,
               zIndex: 9999,
             }}
-            className="w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xl ring-1 ring-black/5 text-left animate-in fade-in zoom-in-95 duration-150"
+            className="w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_12px_32px_rgba(25,33,43,0.18)] ring-1 ring-black/5 text-left animate-in fade-in zoom-in-95 duration-150"
           >
             <div
               className={`absolute h-2.5 w-2.5 rotate-45 border-slate-200 bg-white ${
@@ -474,7 +479,7 @@ export const SlipRecord: React.FC<SlipRecordProps> = ({ rows, partly, onOpenItem
                   {isCount ? `Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
                 </span>
               </nav>
-              <h3 className="truncate text-base font-extrabold text-slate-900">
+              <h3 className="truncate text-base font-bold text-slate-900">
                 {isCount ? `Count #${lead.ifmisSlipNumber}` : `Model 19 #${lead.ifmisSlipNumber}`}
               </h3>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">

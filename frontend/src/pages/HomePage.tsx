@@ -9,6 +9,10 @@ import { daysInStore, requestLabel, shortDate, STALE_IN_STORE_DAYS } from '../co
 import { roleName } from '../utils/roles';
 import { isConsumable, supplyKey } from '../utils/counting';
 import { presetAssetsView } from '../utils/assets-view';
+import { MyWork } from '../components/home/MyWork';
+import { DashboardHighlights, LatestVoucher, highlightsOf } from '../components/dashboard/DashboardHighlights';
+import { requestOpenItem } from '../components/assets/slip-groups';
+import { requestPerson } from '../utils/store-action';
 import { ApprovalStatus, AuditLogEntry, Employee, ItemStatus, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
 
 /**
@@ -49,10 +53,10 @@ const supplies = (records: ItemWithRelations[]) => new Set(records.filter(isCons
 const Card: React.FC<{ label: string; value: React.ReactNode; note?: React.ReactNode; tone?: 'neutral' | 'warning' | 'purple'; onClick?: () => void; action?: string }> = ({
   label, value, note, tone = 'neutral', onClick, action,
 }) => (
-  <div className={`group relative overflow-hidden flex flex-col rounded-2xl border bg-white p-5 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.12),0_4px_8px_-2px_rgba(15,23,42,0.04)] transition-all duration-300 motion-safe:hover:-translate-y-0.5 ${tone === 'warning' ? 'border-amber-200/90 bg-gradient-to-b from-amber-50/50 via-white to-white hover:border-amber-300' : tone === 'purple' ? 'border-purple-200/90 bg-gradient-to-b from-purple-50/40 via-white to-white hover:border-purple-300' : 'border-slate-200/85 hover:border-slate-300'}`}>
-    <span className={`absolute inset-x-0 top-0 h-1 ${tone === 'warning' ? 'bg-gradient-to-r from-amber-400 to-amber-600' : tone === 'purple' ? 'bg-gradient-to-r from-purple-500 to-indigo-600' : 'bg-gradient-to-r from-emerald-500 to-teal-600'}`} aria-hidden />
-    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 min-h-[2.25rem] flex items-center leading-snug">{label}</p>
-    <div className={`mt-3 text-3xl font-extrabold tracking-tight tabular-nums ${tone === 'warning' ? 'text-amber-800' : tone === 'purple' ? 'text-purple-900' : 'text-slate-900'}`}>{value}</div>
+  <div className={`group relative overflow-hidden flex flex-col rounded-2xl border bg-white p-5 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.12),0_4px_8px_-2px_rgba(15,23,42,0.04)] transition-all duration-300 motion-safe:hover:-translate-y-0.5 ${tone === 'warning' ? 'border-amber-200/90 bg-amber-50/50 hover:border-amber-300' : tone === 'purple' ? 'border-purple-200/90 bg-purple-50/40 hover:border-purple-300' : 'border-slate-200/85 hover:border-slate-300'}`}>
+    <span className={`absolute inset-x-0 top-0 h-1 ${tone === 'warning' ? 'bg-amber-400' : tone === 'purple' ? 'bg-purple-500' : 'bg-emerald-500'}`} aria-hidden />
+    <p className="text-xs font-bold text-slate-500 min-h-[2.25rem] flex items-center leading-snug">{label}</p>
+    <div className={`mt-3 text-3xl font-bold tracking-tight tabular-nums ${tone === 'warning' ? 'text-amber-800' : tone === 'purple' ? 'text-purple-900' : 'text-slate-900'}`}>{value}</div>
     {note && <div className="mt-1 text-xs text-slate-500 font-normal leading-relaxed">{note}</div>}
     {onClick && action && (
       <button type="button" onClick={onClick} className={`mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-xs font-semibold ${tone === 'purple' ? 'text-purple-700 hover:text-purple-900' : 'text-emerald-700 hover:text-emerald-900'} hover:underline cursor-pointer transition-colors`}>
@@ -113,6 +117,8 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // How far ATS matches IFMIS: the latest voucher recorded (for the store, who records them)
+  const [latest, setLatest] = useState<LatestVoucher | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -129,6 +135,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
       setApprovals(Array.isArray(a) ? a : []);
       setItems(Array.isArray(i) ? i : []);
       setError(false);
+      if (view === 'encoder') api.getIfmisSeries().then((r) => setLatest(r.latest)).catch(() => setLatest(null));
     } catch {
       setError(true);
     } finally {
@@ -226,6 +233,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [approvals, items, me, user?.departmentId, today]);
+  const highlights = useMemo(() => highlightsOf(items), [items]);
 
   if (loading) return <DashboardSkeleton />;
   if (error) {
@@ -343,6 +351,17 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
 
   return (
     <div className="space-y-6">
+      {/* What needs them first: sent back, missing vouchers, waiting, and what was approved lately */}
+      <MyWork onNavigate={onNavigate} />
+      <DashboardHighlights
+        longest={highlights.longest}
+        holders={highlights.holders}
+        latest={latest}
+        onSeeStock={() => onNavigate('assets')}
+        onSeePeople={() => onNavigate('people')}
+        onOpenItem={(id) => { requestOpenItem(id); onNavigate('assets'); }}
+        onOpenPerson={(id) => { requestPerson(id); onNavigate('people'); }}
+      />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <Card label="Sent back to me" value={f.mySentBack.length} note="To correct and resubmit, or cancel" tone={f.mySentBack.length ? 'warning' : 'neutral'} onClick={toAssets} action="Correct" />
         <Card label="My requests waiting" value={f.myWaiting.length} note={waitingNote(f.myWaiting)} onClick={toAssets} action="View requests" />
@@ -360,7 +379,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
           value={
             <div className="flex flex-col">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold tracking-tight">{f.countTotalItems}</span>
+                <span className="text-3xl font-bold tracking-tight">{f.countTotalItems}</span>
                 <span className="text-base font-bold text-slate-700">items</span>
               </div>
               <div className="mt-0.5 text-xs font-bold text-purple-700 tabular-nums">
@@ -380,10 +399,10 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
                   className="rounded-lg bg-purple-50/70 p-2 border border-purple-100/80 text-left hover:bg-purple-100/80 transition-colors cursor-pointer group/tile"
                   title="Filter to Fixed Assets count items"
                 >
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-purple-900/70 group-hover/tile:text-purple-900">
+                  <span className="block text-[10px] font-bold text-purple-900/70 group-hover/tile:text-purple-900">
                     Fixed
                   </span>
-                  <span className="block text-xs font-extrabold text-slate-900 tabular-nums">
+                  <span className="block text-xs font-bold text-slate-900 tabular-nums">
                     {f.countFixedItems} <span className="font-normal text-[10px] text-slate-500">items</span>
                   </span>
                   <span className="block text-[11px] font-semibold text-purple-900 tabular-nums">
@@ -399,10 +418,10 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
                   className="rounded-lg bg-purple-50/70 p-2 border border-purple-100/80 text-left hover:bg-purple-100/80 transition-colors cursor-pointer group/tile"
                   title="Filter to Consumables count items"
                 >
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-purple-900/70 group-hover/tile:text-purple-900">
+                  <span className="block text-[10px] font-bold text-purple-900/70 group-hover/tile:text-purple-900">
                     Consumable
                   </span>
-                  <span className="block text-xs font-extrabold text-slate-900 tabular-nums">
+                  <span className="block text-xs font-bold text-slate-900 tabular-nums">
                     {f.countConsumableItems} <span className="font-normal text-[10px] text-slate-500">items</span>
                   </span>
                   <span className="block text-[11px] font-semibold text-purple-900 tabular-nums">
@@ -417,17 +436,6 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
           action="See count items"
         />
       </div>
-      <ListPanel title="Sent back to me" count={f.mySentBack.length} empty="Nothing was sent back to you." action={{ label: 'Open assets', onClick: toAssets }}>
-        {f.mySentBack.slice(0, 6).map((r) => (
-          <RequestRow
-            key={r.lead.id}
-            lead={r.lead}
-            members={r.members}
-            today={today}
-            note={[r.lead.returnRemarks?.trim(), r.lead.returnedAtGc ? `rejected ${shortDate(r.lead.returnedAtGc)}` : ''].filter(Boolean).join(' · ')}
-          />
-        ))}
-      </ListPanel>
     </div>
   );
 };

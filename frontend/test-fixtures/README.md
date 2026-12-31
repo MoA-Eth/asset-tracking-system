@@ -10,8 +10,8 @@ Synthetic samples, made with the same layout and column positions as the real Mo
 in. They say in their footer that they are not IFMIS documents.
 
 - `sample-model19-po-receipt.pdf`: Model 19 No. 0000123 with a PO number (so a purchase), source, buyer, program,
-  both signature names and 3 lines: a laptop (code 0…, fixed asset), A4 paper and fuel coupons (code 1…,
-  consumables). Received by "Mamo, Abebech Dejene", the store man of Head office in the demo data, so the store fills
+  both signature names and 3 lines: a laptop, A4 paper and fuel coupons. All three codes start with 0 or 1, so all three come in as
+  consumables: only codes starting with 3 are fixed assets (the badge under a code changes it). Received by "Mamo, Abebech Dejene", the store man of Head office in the demo data, so the store fills
   in too. Grand total 127,500.
 - `sample-model19-donation.pdf`: Model 19 No. 0000124 with no PO number (so a donation) and 2 lines: a soil testing
   kit (fixed asset) and wheat seed (consumable).

@@ -378,6 +378,8 @@ model TransactionApproval {
   ifmisSlipDateGc        String
   ifmisSlipDateEc        String
   ifmisSlipAttachmentUrl String?
+  /// The IFMIS file the voucher was read from (PDF or Excel export), when it was imported or read rather than typed
+  ifmisSourceFileUrl     String?
 
   // Parties
   requestedById      String

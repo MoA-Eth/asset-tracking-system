@@ -216,7 +216,7 @@ export const SlipViewerModal: React.FC<SlipViewerModalProps> = ({ url, file, onC
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/70 backdrop-blur-xs animate-fadeIn"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/70 animate-fadeIn"
       role="dialog"
       aria-modal="true"
       aria-label={`IFMIS slip ${fileName}`}
@@ -224,7 +224,7 @@ export const SlipViewerModal: React.FC<SlipViewerModalProps> = ({ url, file, onC
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white rounded-md w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-white rounded-md w-full max-w-4xl max-h-[92vh] flex flex-col shadow-[0_12px_32px_rgba(25,33,43,0.18)] overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 shrink-0">
           <div className="flex items-start gap-2.5 min-w-0">
             <BackButton

@@ -49,10 +49,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-screen w-full bg-[#071911] text-white flex items-center justify-center p-4 selection:bg-emerald-600 selection:text-white">
-          <div className="max-w-lg w-full bg-[#092218] border border-emerald-900/80 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 animate-fadeIn">
+          <div className="max-w-lg w-full bg-[#092218] border border-emerald-900/80 rounded-2xl p-6 sm:p-8 shadow-[0_12px_32px_rgba(25,33,43,0.18)] space-y-6 animate-fadeIn">
             {/* Brand Logo & Icon */}
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0F4A2B] to-[#04180E] border border-amber-400/50 flex items-center justify-center p-2 shadow-lg shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-[#0F4A2B] border border-amber-400/50 flex items-center justify-center p-2 shadow-lg shrink-0">
                 <AlertTriangle className="w-6 h-6 text-amber-400" />
               </div>
               <div>

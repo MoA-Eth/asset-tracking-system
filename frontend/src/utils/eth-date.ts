@@ -134,3 +134,11 @@ export function formatETBShort(amount: number): string {
   if (abs >= 1_000_000) return `ETB ${(num / 1_000_000).toFixed(2)}M`;
   return formatETBTotal(num);
 }
+
+/** A Gregorian date (YYYY-MM-DD) as the Ethiopian date in words, e.g. "Tahsas 21, 2019 E.C."; as given when it isn't a date */
+export function formatGcToEcText(gcDateStr: string): string {
+  const ec = formatGcToEc(String(gcDateStr ?? '').slice(0, 10));
+  const [y, m, d] = ec.split('-').map(Number);
+  if (!y || !m || !d) return gcDateStr;
+  return `${ETHIOPIAN_MONTH_NAMES_EN[m - 1] ?? ''} ${d}, ${y} E.C.`;
+}

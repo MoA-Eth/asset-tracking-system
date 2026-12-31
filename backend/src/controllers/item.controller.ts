@@ -90,6 +90,26 @@ export class ItemController {
   });
 
   /**
+   * POST /api/items/ifmis/check  { vouchers: [{ form, number }] }
+   * Which IFMIS vouchers (Model 19, 22, 21) are already in ATS, by form and number.
+   */
+  public checkIfmisVouchers = asyncHandler(async (req: Request, res: Response) => {
+    assertPermission(req, 'stock-in.write', 'stock-out.write', 'transfers.write');
+    const result = await this.store.checkIfmisVouchers(req.body?.vouchers ?? []);
+    return sendSuccess(res, result, 'Vouchers checked');
+  });
+
+  /**
+   * GET /api/items/ifmis/series
+   * The last voucher number per IFMIS form, the numbers missing below it, and the latest voucher recorded.
+   */
+  public getIfmisSeries = asyncHandler(async (req: Request, res: Response) => {
+    assertPermission(req, 'stock-in.write', 'stock-out.write', 'transfers.write', 'inventory.read');
+    const result = await this.store.ifmisSeries();
+    return sendSuccess(res, result, 'IFMIS series');
+  });
+
+  /**
    * GET /api/items/check-slip?slip=...
    * Pre-flight check if a Model 19 slip number is already registered in the system.
    */

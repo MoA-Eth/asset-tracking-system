@@ -57,13 +57,13 @@ export const ArrivalBottomSnackbar: React.FC<ArrivalBottomSnackbarProps> = ({
       aria-atomic="true"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`no-print fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-[80] w-[calc(100%-1.5rem)] sm:w-auto sm:max-w-md transition-all duration-200 ease-out select-none ${
+      className={`arrival-snackbar no-print fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-[80] w-[calc(100%-1.5rem)] sm:w-auto sm:max-w-md transition-all duration-200 ease-out select-none ${
         leaving
           ? 'opacity-0 translate-y-2 pointer-events-none'
           : 'opacity-100 translate-y-0'
       }`}
     >
-      <div className="relative overflow-hidden rounded-md border border-slate-200/90 bg-white text-slate-900 shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 p-3.5 sm:p-4">
+      <div className="relative overflow-hidden rounded-md border border-slate-200/90 bg-white text-slate-900 shadow-[0_12px_32px_rgba(25,33,43,0.18)] shadow-slate-900/10 ring-1 ring-slate-900/5 p-3.5 sm:p-4">
         {/* Subtle Government Green Accent Edge */}
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-emerald-800" />
 

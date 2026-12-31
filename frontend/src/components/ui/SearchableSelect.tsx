@@ -159,7 +159,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             {total === 0 && !canCreate && <li className="px-3 py-3 text-center text-xs text-slate-500">Nothing matches “{query}”.</li>}
             {shown.map((group) => (
               <li key={group.label} role="presentation">
-                <p className="px-2.5 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="px-2.5 pb-1 pt-2 text-[11px] font-bold text-slate-500">
                   {group.label} ({group.options.length})
                 </p>
                 <ul role="group" aria-label={group.label}>

@@ -613,3 +613,13 @@ describe('Issue items (Model 22): what stops Submit, said once by the button', (
     expect(onCancel).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('Issue items (Model 22): started from a person', () => {
+  it('opens with that person as the recipient and their directorate filled in', () => {
+    const employee = { id: 'EMP-A', fullNameEn: 'Abebe Kebede', payrollId: '00000001', departmentId: 'DEP-1' } as any;
+    const department = { id: 'DEP-1', nameEn: 'Plant Protection', nameAm: '' } as any;
+    render(<StockOutForm availableItems={[item()]} departments={[department]} employees={[employee]} initialRecipientId="EMP-A" onCancel={vi.fn()} onSuccess={vi.fn()} />);
+    expect(screen.getByRole('combobox', { name: /Received by/ })).toHaveTextContent('Abebe Kebede');
+    expect(screen.getByLabelText(/Destination directorate/)).toHaveValue('DEP-1');
+  });
+});

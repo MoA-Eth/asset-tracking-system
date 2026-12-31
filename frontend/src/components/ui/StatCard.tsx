@@ -46,7 +46,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       <div className="flex-1 min-w-0">
         <span className="text-xs font-medium text-slate-500 block truncate">{label}</span>
         <div className="flex items-center mt-1">
-          <span className={clsx('text-2xl sm:text-3xl font-extrabold tracking-tight', valueColor)}>{value}</span>
+          <span className={clsx('text-2xl sm:text-3xl font-bold tracking-tight', valueColor)}>{value}</span>
           {trendIcon && <span className="ml-2">{trendIcon}</span>}
         </div>
         {subtitle && (

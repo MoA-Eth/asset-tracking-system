@@ -275,12 +275,26 @@ describe('RBAC Permission Matrix Enforcement', () => {
       expect(tabsOf(UserRole.DATA_ENCODER)).not.toContain('approvals');
     });
 
+    it('opens the Receive and Dispose screens for those who record store work, and People for whoever sees the register', () => {
+      expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['import', 'receive', 'dispose', 'people']));
+      // Their operations start from the menu, not a page of their own
+      for (const role of Object.values(UserRole)) expect(tabsOf(role)).not.toContain('store-work');
+      expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('receive');
+      expect(tabsOf(UserRole.TEAM_LEADER)).not.toContain('import');
+      // Approvers follow the register read-only: they see who holds what, but record no store work
+      expect(tabsOf(UserRole.TEAM_LEADER)).toContain('people');
+      // Managers read it as a report (Who holds what), from Reports
+      expect(tabsOf(UserRole.MANAGER)).toContain('people');
+      expect(tabsOf(UserRole.EMPLOYEE)).toEqual(['my-assets']);
+    });
+
     it('opens one Assets page in place of Receiving, Issuing and Transfers', () => {
       for (const role of Object.values(UserRole)) {
         for (const retired of ['stock-in', 'stock-out', 'assign-asset', 'transfer-asset', 'return-asset']) {
           expect(tabsOf(role)).not.toContain(retired);
         }
       }
+      // Data Encoders start on their dashboard, with what needs them
       expect(computeAllowedTabs(UserRole.DATA_ENCODER, ROLE_POLICY[UserRole.DATA_ENCODER].permissions).landingTab).toBe('home');
     });
 
@@ -315,8 +329,8 @@ describe('RBAC Permission Matrix Enforcement', () => {
       expect(hasPermission(UserRole.TEAM_LEADER, 'references.manage')).toBe(false);
     });
 
-    it('Managers keep the dashboard and reports only', () => {
-      expect(tabsOf(UserRole.MANAGER).sort()).toEqual(['dashboard', 'reports']);
+    it('Managers keep the dashboard and reports, with Who holds what among the reports', () => {
+      expect(tabsOf(UserRole.MANAGER).sort()).toEqual(['dashboard', 'people', 'reports']);
     });
   });
 });

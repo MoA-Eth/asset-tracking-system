@@ -64,7 +64,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   className,
   ...props
 }) => (
-  <h3 className={clsx('text-xs font-bold uppercase tracking-wider text-slate-800', className)} {...props}>
+  <h3 className={clsx('text-xs font-bold text-slate-800', className)} {...props}>
     {children}
   </h3>
 );

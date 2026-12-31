@@ -25,7 +25,7 @@ const NOISE = /^[|[\]{}()_\-—–=~'"`!¦]+$/;
  * lying down, 595 standing). Words close together form one cell; a wide gap, such as between table columns, starts the next.
  */
 export function ocrLinesToRows(lines: OcrLine[], scale: number, pageOffset = 0): PdfRow[] {
-  const rows: PdfRow[] = [];
+  const placed: { row: PdfRow; height: number }[] = [];
   for (const line of lines) {
     const words = line.words.filter((w) => w.text.trim() && !NOISE.test(w.text.trim())).sort((a, b) => a.bbox.x0 - b.bbox.x0);
     if (words.length === 0) continue;
@@ -41,12 +41,22 @@ export function ocrLinesToRows(lines: OcrLine[], scale: number, pageOffset = 0):
         cells.push({ x: word.bbox.x0, end: word.bbox.x1, text: word.text.trim() });
       }
     }
-    rows.push({
+    const row: PdfRow = {
       top: pageOffset + line.bbox.y0 * scale,
       cells: cells.map((c): PdfCell => ({ x: c.x * scale, text: c.text })),
-    });
+    };
+    const lineHeight = Math.max(1, (line.bbox.y1 - line.bbox.y0) * scale);
+    // A label and its value far to its right, such as "Model 19 No. :" and "0000005", can come back as two lines
+    // at the same height: they are one row of the slip, as in a PDF
+    const same = placed.find((p) => Math.abs(p.row.top - row.top) <= Math.min(p.height, lineHeight) * 0.5);
+    if (same) {
+      same.row.cells.push(...row.cells);
+      same.row.cells.sort((a, b) => a.x - b.x);
+    } else {
+      placed.push({ row, height: lineHeight });
+    }
   }
-  return rows.sort((a, b) => a.top - b.top);
+  return placed.map((p) => p.row).sort((a, b) => a.top - b.top);
 }
 
 /** About 300 dots per inch across an A4 page, which is what the OCR engine reads best */

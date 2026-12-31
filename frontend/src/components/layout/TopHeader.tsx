@@ -36,6 +36,7 @@ import {
   User,
   AlertTriangle,
   Ban,
+  ClipboardList,
 } from 'lucide-react';
 import { getTodayGcAndEc } from '../../utils/eth-date';
 import { UserRole, TransactionApproval, TransactionType, ApprovalStatus, Location } from '../../types/asset-management';
@@ -123,16 +124,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   const dateInfo = getTodayGcAndEc();
   const isManager = role === UserRole.MANAGER || role === UserRole.CHIEF_DIRECTOR;
-  // A shared or system account ("Super Administrator", "Data Encoder") has no first name to greet
-  const fullName = user?.fullNameEn?.trim() || '';
-  const isRoleName = /\b(admin|administrator|system|encoder|manager|officer|director|leader|user|test|demo)\b/i.test(fullName);
-  const firstName = !isRoleName && fullName ? fullName.split(/\s+/)[0] : '';
-  const greeting = (() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  })();
 
   const canEndorse = user?.permissions?.includes('approvals.endorse') ?? (role === UserRole.TEAM_LEADER);
   const canAuthorize = user?.permissions?.includes('approvals.authorize') ?? (role === UserRole.DEPARTMENT_HEAD || role === UserRole.CHIEF_DIRECTOR);
@@ -179,7 +170,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return {
           title: 'Dashboard',
           am: 'የንብረትና የመጋዘን ክምችት',
-          subtitle: 'Executive valuation, store inventory health & status distribution',
+          subtitle: 'Stock, value and who holds what, across every store',
           icon: LayoutDashboard,
           iconColor: 'text-emerald-700',
         };
@@ -187,71 +178,103 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return {
           title: 'Operations Hub',
           am: 'የሥራ ማጠቃለያ',
-          subtitle: 'Daily operational workflows, pending tasks & quick actions',
+          subtitle: 'What needs doing today',
           icon: LayoutDashboard,
           iconColor: 'text-emerald-700',
         };
       case 'assets':
         return {
-          title: 'Assets & Inventory Registry',
+          title: 'Inventory',
           am: 'ንብረቶች',
-          subtitle: 'Fixed assets, consumable supplies & catalog item records',
+          subtitle: 'Everything in store or signed out: fixed assets and supplies',
           icon: Boxes,
+          iconColor: 'text-emerald-700',
+        };
+      case 'dispose':
+        return {
+          title: 'Dispose of items',
+          am: '',
+          subtitle: 'Choose items in store to write off, sell or donate',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
+      case 'import':
+        return {
+          title: 'Import from IFMIS',
+          am: '',
+          subtitle: 'Read vouchers from IFMIS files and send them for approval',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
+      case 'receive':
+        return {
+          title: 'Receive goods',
+          am: '',
+          subtitle: 'Enter the Model 19 from IFMIS',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
+      case 'people':
+        return {
+          title: 'Who holds what',
+          am: '',
+          subtitle: 'Items and value held by each person',
+          icon: Users,
           iconColor: 'text-emerald-700',
         };
       case 'docs':
         return {
-          title: 'Help & Knowledge Base',
+          title: 'Help',
           am: 'የተጠቃሚ መመሪያ',
-          subtitle: 'ATS standard operating guides, voucher rules & user documentation',
+          subtitle: 'How to record each voucher, step by step',
           icon: CircleHelp,
           iconColor: 'text-emerald-700',
         };
       case 'my-assets':
         return {
-          title: 'My Custody Assets',
+          title: 'My items',
           am: 'የእኔ ንብረቶች',
-          subtitle: 'Fixed assets and equipment currently assigned under your personal custody',
+          subtitle: 'What is signed out to you',
           icon: PackageCheck,
           iconColor: 'text-emerald-700',
         };
       case 'approvals':
         return {
-          title: 'Voucher Approvals & Authorizations',
+          title: 'Approvals',
           am: 'የማረጋገጫና ፈቃድ መስጫ',
-          subtitle: 'Endorsement & authorization queue for Model 19, 20, 21 & 22 slips',
+          subtitle: 'Vouchers waiting for the Team Leader or the Department Head',
           icon: FileCheck2,
           iconColor: 'text-emerald-700',
         };
       case 'audit':
         return {
-          title: 'System Audit Trail',
+          title: 'Audit log',
           am: 'የኦዲት መዝገብ',
-          subtitle: 'Security, compliance & immutable activity tracking log',
+          subtitle: 'Who did what, and when',
           icon: ShieldCheck,
           iconColor: 'text-emerald-700',
         };
       case 'reports':
         return {
-          title: 'Reports & Analytics',
+          title: 'Reports',
           am: 'የሪፖርት መዝገብ',
-          subtitle: 'Official asset registers, store balance sheets & exportable summaries',
+          subtitle: 'Registers and store balances to print or download',
           icon: FileSpreadsheet,
           iconColor: 'text-emerald-700',
         };
       case 'settings-profile':
         return {
-          title: 'User Account Profile',
+          title: 'My profile',
           am: 'የተጠቃሚ መገለጫ',
-          subtitle: 'Manage your credentials, contact information & preferences',
+          subtitle: 'Your details, password and preferences',
           icon: User,
           iconColor: 'text-emerald-700',
         };
       case 'settings-users':
         return {
-          title: 'User Access & Accounts',
+          title: 'User accounts',
           am: 'ተጠቃሚዎች እና ፈቃዶች',
-          subtitle: 'Employee sign-in accounts, password resets & role assignments',
+          subtitle: 'Sign-in accounts, password resets and roles',
           icon: Settings,
           iconColor: 'text-emerald-700',
         };
@@ -259,63 +282,63 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return {
           title: 'Roles & Permissions',
           am: 'ሚናዎች',
-          subtitle: 'Access control matrices, segregation of duties & privilege policies',
+          subtitle: 'What each role can see and do',
           icon: Shield,
           iconColor: 'text-emerald-700',
         };
       case 'settings-employees':
         return {
-          title: 'Staff & Personnel Directory',
+          title: 'Staff',
           am: 'ሰራተኞች',
-          subtitle: 'Ministry employee records, directorates & job designations',
+          subtitle: 'Employees, their directorates and job titles',
           icon: UserCheck,
           iconColor: 'text-emerald-700',
         };
       case 'settings-stores':
         return {
-          title: 'Stores & Warehouses',
+          title: 'Stores',
           am: 'መጋዘኖች',
-          subtitle: 'Central & regional warehouse locations and designated storekeepers',
+          subtitle: 'Store locations and their store keepers',
           icon: Warehouse,
           iconColor: 'text-emerald-700',
         };
       case 'settings-organizations':
         return {
-          title: 'External Partner Organizations',
+          title: 'Partner organizations',
           am: 'ድርጅቶች',
-          subtitle: 'Inter-governmental agencies, donors & partner institutions',
+          subtitle: 'Donors and other bodies items come from or go to',
           icon: Building2,
           iconColor: 'text-emerald-700',
         };
       case 'settings-programs':
         return {
-          title: 'Programs & Development Projects',
+          title: 'Programs and projects',
           am: 'ፕሮግራሞች እና ፕሮጀክቶች',
-          subtitle: 'Agricultural programs & donor-funded project registry',
+          subtitle: 'Programs and donor-funded projects',
           icon: Briefcase,
           iconColor: 'text-emerald-700',
         };
       case 'settings-system':
         return {
-          title: 'System Configurations',
+          title: 'System settings',
           am: 'የስርዓት ቅንብሮች',
-          subtitle: 'Operational thresholds, voucher numbering sequences & global settings',
+          subtitle: 'Approval rules, voucher numbers and other settings',
           icon: Sliders,
           iconColor: 'text-emerald-700',
         };
       case 'settings-api-keys':
         return {
-          title: 'API Integration Keys',
+          title: 'API keys',
           am: 'የኤፒአይ ቁልፎች',
-          subtitle: 'External data integration credentials & sync tokens',
+          subtitle: 'Keys other systems use to connect to ATS',
           icon: KeyRound,
           iconColor: 'text-emerald-700',
         };
       default:
         return {
-          title: 'Fixed Asset Tracking',
+          title: 'Asset Tracking System',
           am: 'የግብርና ሚኒስቴር',
-          subtitle: 'Fixed assets & store inventory portfolio management',
+          subtitle: 'Ministry of Agriculture',
           icon: LayoutDashboard,
           iconColor: 'text-emerald-700',
         };
@@ -346,14 +369,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
         {/* Mobile Mini Emblem */}
         <div className="lg:hidden flex items-center shrink-0">
-          <MoaLogo className="w-8 h-8 drop-shadow-sm" alt="Ministry of Agriculture" />
+          <MoaLogo className="w-8 h-8" alt="Ministry of Agriculture" />
         </div>
 
         <div className="flex flex-col min-w-0">
-          <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight whitespace-nowrap truncate flex items-center gap-1.5">
-            <span>{greeting}{firstName && <>, <span className="text-emerald-700">{firstName}</span></>}</span>
-          </h1>
-          <p className="text-[11px] text-slate-500 truncate hidden sm:block">
+          <h1 className="text-base font-semibold text-slate-900 whitespace-nowrap truncate">{pageInfo.title}</h1>
+          <p className="text-xs text-slate-500 truncate hidden sm:block">
             {pageInfo.subtitle}
           </p>
         </div>
@@ -419,11 +440,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               title="Approvals & Activity Notifications"
               aria-label="Approvals & Activity Notifications"
             >
-              <Bell className={`w-4 h-4 ${hasNewArrival ? 'text-amber-700 animate-bounce' : ''}`} />
+              <Bell className={`w-4 h-4 ${hasNewArrival ? 'text-amber-700' : ''}`} />
               {displayBadgeCount > 0 && (
                 <span
-                  className={`absolute top-0.5 right-0.5 w-4 h-4 rounded-full font-extrabold text-[10px] flex items-center justify-center shadow-xs ${hasNewArrival
-                      ? 'bg-red-600 text-white animate-pulse ring-2 ring-red-300'
+                  className={`absolute top-0.5 right-0.5 w-4 h-4 rounded-full font-bold text-[10px] flex items-center justify-center shadow-xs ${hasNewArrival
+                      ? 'bg-red-600 text-white'
                       : 'bg-amber-400 text-slate-950'
                     }`}
                 >
@@ -434,7 +455,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
             {/* Floating Notification Popover (Responsive mobile-friendly popover) */}
             {showNotifications && (
-              <div className="fixed sm:absolute top-14 sm:top-full left-2 right-2 sm:left-auto sm:right-0 mt-0 sm:mt-2 sm:w-96 max-w-sm sm:max-w-none bg-white rounded-md border border-slate-200/90 shadow-2xl z-50 overflow-hidden animate-fadeIn text-slate-800">
+              <div className="fixed sm:absolute top-14 sm:top-full left-2 right-2 sm:left-auto sm:right-0 mt-0 sm:mt-2 sm:w-96 max-w-sm sm:max-w-none bg-white rounded-md border border-slate-200/90 shadow-[0_12px_32px_rgba(25,33,43,0.18)] z-50 overflow-hidden animate-fadeIn text-slate-800">
                 {/* Header */}
                 <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -703,7 +724,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <div
                 role="menu"
                 aria-label="User Account Menu"
-                className="absolute right-0 mt-2 w-64 bg-white rounded-md border border-slate-200/90 shadow-2xl z-50 overflow-hidden animate-fadeIn text-slate-800"
+                className="absolute right-0 mt-2 w-64 bg-white rounded-md border border-slate-200/90 shadow-[0_12px_32px_rgba(25,33,43,0.18)] z-50 overflow-hidden animate-fadeIn text-slate-800"
               >
                 {/* Identity Header Card */}
                 <div className="p-3.5 bg-slate-50/80 border-b border-slate-100 flex items-start gap-2.5">

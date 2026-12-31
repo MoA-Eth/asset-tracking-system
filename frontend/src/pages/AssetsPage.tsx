@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { findByTag } from '../utils/asset-tag';
 import {
   Boxes,
-  Plus,
+  PackagePlus,
   Search,
   RefreshCw,
   AlertCircle,
@@ -24,7 +25,6 @@ import {
   Lock,
   Clock,
   ChevronsUpDown,
-  ShieldAlert,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { btn, table } from '../components/ui/theme';
@@ -40,7 +40,8 @@ import { AssetRecord } from '../components/assets/AssetRecord';
 import { SlipRecord, SlipStatus, SlipUnitCost, slipLineTotal } from '../components/assets/SlipRecord';
 import { inCategory } from '../components/assets/receipt-options';
 import { assetsViewKey } from '../utils/assets-view';
-import { OPEN_CORRECTION_EVENT, OPEN_SLIP_EVENT, slipKey, slipNames, takePendingCorrection, takePendingSlip, voucherSize } from '../components/assets/slip-groups';
+import { firstOpenRequest, issuableItems, openRequestsByItem } from '../utils/store-data';
+import { ItemOrigin, OPEN_CORRECTION_EVENT, OPEN_ITEM_EVENT, OPEN_SLIP_EVENT, takePendingItem, slipKey, slipNames, takePendingCorrection, takePendingSlip, voucherSize } from '../components/assets/slip-groups';
 import { Model19PrintModal } from '../components/ui/Model19PrintModal';
 import { Model22PrintModal } from '../components/ui/Model22PrintModal';
 import { Model21PrintModal } from '../components/ui/Model21PrintModal';
@@ -298,11 +299,18 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   const [disposing, setDisposing] = useState<{ itemId: string } | null>(null);
   // The asset record open beside the list, and whether what it has pending is being corrected in place
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The page the open record was opened from (a search, a person's holdings), to go back to
+  const [cameFrom, setCameFrom] = useState<ItemOrigin | null>(null);
   const [editing, setEditing] = useState(false);
   // A Model 19 of several items open beside the list; and the one an item was opened from, to go back to
   const [selectedSlip, setSelectedSlip] = useState<string | null>(null);
   const [slipBack, setSlipBack] = useState<string | null>(null);
   const closeRecord = () => {
+    if (cameFrom) {
+      setCameFrom(null);
+      cameFrom.onBack?.();
+      onNavigate?.(cameFrom.tab);
+    }
     setSelectedId(null);
     setSelectedSlip(null);
     setSlipBack(null);
@@ -417,17 +425,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   );
 
   // The open requests of each record, oldest first: several issue requests can wait on one record
-  const openByItem = useMemo(() => {
-    const map = new Map<string, TransactionApproval[]>();
-    for (const a of approvals) {
-      if (a.status === ApprovalStatus.PENDING) map.set(a.itemId, [...(map.get(a.itemId) ?? []), a]);
-    }
-    const when = (a: TransactionApproval) => String(a.createdAt ?? a.createdAtGc ?? '');
-    for (const list of map.values()) list.sort((x, y) => when(x).localeCompare(when(y)));
-    return map;
-  }, [approvals]);
+  const openByItem = useMemo(() => openRequestsByItem(approvals), [approvals]);
   // The open request a record is known by: the oldest
-  const pendingByItem = useMemo(() => new Map([...openByItem].map(([id, list]) => [id, list[0]] as const)), [openByItem]);
+  const pendingByItem = useMemo(() => firstOpenRequest(openByItem), [openByItem]);
   // Which of a record's open requests is being corrected, when it has several
   const [editingRequestId, setEditingRequestId] = useState<string | null>(null);
 
@@ -1466,6 +1466,8 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   /** The items of a Model 19 with some units issued and the rest still in store */
   const partlyIn = (members: AssetGroup[]) => new Set(members.filter((g) => batchSummary(g.row, g.children).partly).map((g) => g.row.item.id));
   const rowTotal = (row: AssetRow, children: AssetRow[]) => {
+    // Written off: it counts nowhere in the totals, so it shows no value either
+    if (row.item.status === ItemStatus.DISPOSED) return 0;
     const { isBatch, totalUnits } = batchSummary(row, children);
     return valueOf(row.item, isBatch ? totalUnits : row.units);
   };
@@ -2097,6 +2099,21 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     return () => window.removeEventListener(OPEN_SLIP_EVENT, openRequested);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slips]);
+  // One item chosen elsewhere (a search, a person's holdings) opens here as its own page
+  useEffect(() => {
+    const openRequested = () => {
+      const taken = takePendingItem((id) => rows.some((r) => r.item.id === id));
+      if (!taken) return;
+      openRecord(taken.itemId);
+      setCameFrom(taken.from ?? null);
+      // Chosen on the Dispose screen: its disposal form opens straight away
+      if (taken.action === 'dispose' && canDispose) setDisposing({ itemId: taken.itemId });
+    };
+    openRequested();
+    window.addEventListener(OPEN_ITEM_EVENT, openRequested);
+    return () => window.removeEventListener(OPEN_ITEM_EVENT, openRequested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows]);
   // A request an approver chose to correct from the approvals queue opens in its record's edit form
   useEffect(() => {
     const openRequested = () => {
@@ -2252,20 +2269,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   const issueItem = issue?.edit ? items.find((i) => i.id === issue.edit!.itemId) : undefined;
   // What can go on a Model 22: records in store with nothing waiting, and records whose waiting requests are all issues.
   // Units on issues still waiting stay in store until the last approver approves, so all of them can be requested again
-  const availableItems = useMemo(() => {
-    const onIssues = new Map<string, number>();
-    const blocked = new Set<string>();
-    for (const a of approvals) {
-      if (a.status !== ApprovalStatus.PENDING) continue;
-      if (a.transactionType !== 'STOCK_OUT') blocked.add(a.itemId);
-      else onIssues.set(a.itemId, (onIssues.get(a.itemId) ?? 0) + (Number(a.requestDetails?.quantity) || 0));
-    }
-    return items.flatMap((i): ItemWithRelations[] => {
-      if (blocked.has(i.id)) return [];
-      if (i.status !== ItemStatus.AVAILABLE && i.status !== ItemStatus.PENDING_STOCK_OUT) return [];
-      return onIssues.get(i.id) ? [{ ...i, unitsOnPendingIssues: onIssues.get(i.id) }] : [i];
-    });
-  }, [items, approvals]);
+  const availableItems = useMemo(() => issuableItems(items, approvals), [items, approvals]);
 
   if (error) {
     return (
@@ -2313,7 +2317,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       </span>
                     </nav>
                     <div className="flex items-center gap-2.5">
-                      <h3 className="text-base font-extrabold text-slate-900">
+                      <h3 className="text-base font-bold text-slate-900">
                         {receipt.editBatch && receipt.editBatch.length > 1
                           ? `Edit receipt · Model 19 #${receipt.edit?.ifmisSlipNumber || ''} (${receipt.editBatch.length} items)`
                           : receipt.edit
@@ -2321,7 +2325,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                             // A copy keeps the item's real name; the title says which record it was copied from
                             : receipt.copyOf
                               ? `Duplicate of ${receipt.copyOf}`
-                              : 'Register assets · Model 19'}
+                              : 'Receive · Model 19'}
                       </h3>
                       <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {receipt.edit ? 'Correction' : 'New Delivery'}
@@ -2422,7 +2426,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
           ) : selectedRow ? (
             <AssetRecord
               backTo={
-                slipBack && slips.has(slipBack)
+                cameFrom
+                  ? { label: cameFrom.label, onClick: closeRecord }
+                  : slipBack && slips.has(slipBack)
                   ? { label: `Model 19 #${slips.get(slipBack)![0].row.item.ifmisSlipNumber}`, onClick: () => openSlip(slipBack) }
                   : undefined
               }
@@ -2454,9 +2460,10 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 setDisposing(null);
                 setEditing(false);
               }}
-              position={recordIndex >= 0 ? { index: recordIndex, total: flatSelectableIds.length } : undefined}
-              onPrevious={previousId ? () => openRecord(previousId) : undefined}
-              onNext={nextId ? () => openRecord(nextId) : undefined}
+              // Opened on its own from elsewhere: no list around it to step through
+              position={!cameFrom && recordIndex >= 0 ? { index: recordIndex, total: flatSelectableIds.length } : undefined}
+              onPrevious={!cameFrom && previousId ? () => openRecord(previousId) : undefined}
+              onNext={!cameFrom && nextId ? () => openRecord(nextId) : undefined}
               onSaveIfmisTag={
                 selectedRow.item.itemType !== 'CONSUMABLE' &&
                   selectedRow.state !== 'REJECTED' &&
@@ -2522,17 +2529,6 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                   );
                 })}
 
-                {onNavigate && user?.role === UserRole.SUPER_ADMIN && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('duplicate-audit')}
-                    className="ml-auto inline-flex items-center gap-1.5 px-3 h-8 rounded-[3px] text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition-colors cursor-pointer shrink-0"
-                    title="Open dedicated Duplicate Audit screen to cross-check pending items against store inventory (Super Admin only)"
-                  >
-                    <ShieldAlert size={14} className="text-amber-700" />
-                    <span>Audit Duplicates</span>
-                  </button>
-                )}
               </div>
             </div>
             <div className="flex flex-col gap-2.5 px-3.5 py-2.5">
@@ -2545,8 +2541,17 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     aria-label="Search assets"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search assets…"
-                    title="Search by name, code, serial, slip or person"
+                    onKeyDown={(e) => {
+                      // A scanner types the tag and presses Enter: open that asset, and clear the box for the next scan
+                      if (e.key !== 'Enter' || !search.trim()) return;
+                      const found = findByTag(rows.map((r) => r.item), search.trim());
+                      if (!found) return;
+                      e.preventDefault();
+                      setSearch('');
+                      openRecord(found.id);
+                    }}
+                    placeholder="Scan a tag or search assets…"
+                    title="Scan a tag, or search by name, code, serial, slip or person"
                     className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
                   />
                   {search ? (
@@ -2736,14 +2741,16 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </button>
                   )}
 
+                  {/* New deliveries are recorded on the Receive page (also in the side menu); corrections, copies and
+                      rejected receipts still open here, from the record */}
                   {canReceive && (
                     <button
                       type="button"
-                      onClick={() => openReceipt()}
+                      onClick={() => onNavigate('receive')}
                       className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[13px] rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
                     >
-                      <Plus className="w-4 h-4" />
-                      <span>Register assets</span>
+                      <PackagePlus className="w-4 h-4" />
+                      <span>Receive</span>
                     </button>
                   )}
 
@@ -2967,7 +2974,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 <p className="text-xs text-slate-500">
                   {rows.length === 0
                     ? canReceive
-                      ? 'Use "Register assets" to record the first delivery on Model 19.'
+                      ? 'Use "Receive" to record the first delivery on Model 19.'
                       : 'Assets appear here once they are received into store.'
                     : 'Try a different filter or search.'}
                 </p>
@@ -3073,7 +3080,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                                   <td colSpan={7} className="px-5 py-3 border-l-4 border-l-emerald-600">
                                     <div className="rounded-lg border border-slate-200/90 bg-white overflow-hidden shadow-xs">
                                       <table className="min-w-full text-left text-xs divide-y divide-slate-100" aria-label={`Line items in ${entry.slip}`}>
-                                        <thead className="bg-slate-100/90 text-slate-700 font-semibold text-[11px] uppercase tracking-wider">
+                                        <thead className="bg-slate-100/90 text-slate-700 font-semibold text-[11px]">
                                           <tr>
                                             <th className="px-3.5 py-2.5 w-16">Line #</th>
                                             <th className="px-3.5 py-2.5 w-32">Asset Tag</th>

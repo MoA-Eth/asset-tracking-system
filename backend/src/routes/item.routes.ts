@@ -20,7 +20,9 @@ router.get('/', requirePermission('inventory.read'), controller.getItems);
 // Before '/:id', so "mine", "check-serial", "check-slip", "check-tag", "check-po", and "check-description" aren't read as an item id
 router.get('/mine', requirePermission('assets.own'), controller.getMyAssets);
 router.get('/check-serial', requirePermission('stock-in.write', 'inventory.read'), controller.checkSerial);
-router.get('/check-slip', requirePermission('stock-in.write', 'inventory.read'), controller.checkSlip);
+router.post('/ifmis/check', requirePermission('stock-in.write', 'stock-out.write', 'transfers.write'), controller.checkIfmisVouchers);
+router.get('/ifmis/series', requirePermission('stock-in.write', 'stock-out.write', 'transfers.write', 'inventory.read'), controller.getIfmisSeries);
+router.get('/check-slip',requirePermission('stock-in.write', 'inventory.read'), controller.checkSlip);
 router.get('/check-tag', requirePermission('stock-in.write', 'inventory.read', 'transfers.write', 'disposals.write'), controller.checkTag);
 router.get('/check-po', requirePermission('stock-in.write', 'inventory.read'), controller.checkPo);
 router.get('/check-description', requirePermission('stock-in.write', 'inventory.read'), controller.checkDescription);

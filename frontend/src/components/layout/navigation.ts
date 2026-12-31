@@ -20,7 +20,14 @@ import {
   KeyRound,
   LucideIcon,
   User,
+  PackagePlus,
+  PackageMinus,
+  ArrowRightLeft,
+  Undo2,
+  Trash2,
+  FileUp,
 } from 'lucide-react';
+import { STORE_OPS, StoreOp, opTabId } from '../../utils/store-action';
 import { AuthUser } from '../../types/asset-management';
 
 export interface NavItem {
@@ -32,6 +39,34 @@ export interface NavItem {
   /** Hover text with the full form name */
   hint?: string;
   showsPendingCount?: boolean;
+  /** Other pages this entry is shown as current on (the dashboard, while an operation is under way) */
+  activeOn?: string[];
+}
+
+/** An operation in the menu's Store operations list: it opens the page the operation starts on, not a page of its own */
+export interface NavOperation {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  formTag?: string;
+  permission: string;
+}
+
+const OP_ICONS: Record<StoreOp, LucideIcon> = {
+  receive: PackagePlus,
+  issue: PackageMinus,
+  transfer: ArrowRightLeft,
+  return: Undo2,
+  dispose: Trash2,
+};
+
+const NAV_OPERATIONS: NavOperation[] = STORE_OPS.map((o) => ({
+  id: opTabId(o.op), label: o.label, icon: OP_ICONS[o.op], formTag: o.form, permission: o.permission,
+}));
+
+/** The operations Store operations offers: those the permissions given allow (all of them when none are given) */
+export function getNavOperations(permissions?: readonly string[]): NavOperation[] {
+  return NAV_OPERATIONS.filter((o) => !permissions || permissions.includes(o.permission));
 }
 
 export interface NavSection {
@@ -41,6 +76,14 @@ export interface NavSection {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    // The main way vouchers come in: read from IFMIS files; typing one by hand is under Store operations
+    id: 'import',
+    label: 'Import',
+    items: [
+      { id: 'import', label: 'Import from IFMIS', icon: FileUp, hint: 'Upload IFMIS vouchers (PDF, photo or Excel) and send them for approval' },
+    ],
+  },
   {
     id: 'overview',
     label: 'Overview',
@@ -54,7 +97,7 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'operations',
     label: 'Inventory',
     items: [
-      { id: 'assets', label: 'Assets', icon: Box, hint: 'Assets — receive (Model 19), issue (Model 22), transfer or return (Model 21)' },
+      { id: 'assets', label: 'Inventory', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
     ],
   },
   {
@@ -129,18 +172,21 @@ const RETIRED_TABS: Record<string, string> = {
   'assign-asset': 'assets',
   'transfer-asset': 'assets',
   'return-asset': 'assets',
+  // Store work (later Home): its lists are on the dashboard, its operations under Store operations
+  'store-work': 'home',
 };
 
 /** UI consumes the session policy returned by the API; no second role matrix. */
 export function getValidTab(user: Pick<AuthUser, 'allowedTabs' | 'landingTab'> | null, requested?: string | null): string {
   const allowed = user?.allowedTabs ?? [];
   const candidate = requested ? RETIRED_TABS[requested] ?? requested : requested;
-  // Profile, Help, and temporary Duplicate Audit are accessible directly
-  if (candidate === 'settings-profile' || candidate === 'docs' || candidate === 'duplicate-audit') return candidate;
+  // Profile and Help are accessible directly
+  if (candidate === 'settings-profile' || candidate === 'docs') return candidate;
   if (candidate && allowed.includes(candidate)) return candidate;
   return user?.landingTab && allowed.includes(user.landingTab) ? user.landingTab : (allowed[0] ?? '');
 }
 
+/** The side menu for these pages */
 export function getNavSections(allowedTabs: readonly string[] = []): NavSection[] {
   return NAV_SECTIONS.map((section) => ({ ...section,
     items: section.items.filter((item) => allowedTabs.includes(item.id)),
@@ -156,7 +202,7 @@ export function getSettingsGroups(allowedTabs: readonly string[] = []): Settings
 export function getMobileNavItems(allowedTabs: readonly string[] = []): { id: string; label: string; icon: LucideIcon; showsPendingCount?: boolean; matches: (tab: string) => boolean }[] {
   const main = getNavSections(allowedTabs).flatMap((section) => section.items.map((item) => ({
     id: item.id, label: item.label, icon: item.icon, showsPendingCount: item.showsPendingCount,
-    matches: (tab: string) => tab === item.id,
+    matches: (tab: string) => tab === item.id || (item.activeOn?.includes(tab) ?? false),
   })));
   const firstSettings = getSettingsGroups(allowedTabs)[0]?.items[0];
   return firstSettings ? [...main, { id: firstSettings.id, label: 'Settings', icon: SETTINGS_NAV.icon,

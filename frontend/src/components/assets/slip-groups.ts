@@ -107,6 +107,31 @@ export const takePendingSlip = (has: (key: string) => boolean): string | null =>
   return key;
 };
 
+// One item asked to be opened from elsewhere (a search, a person's holdings): the Assets page opens its record, and
+// going back returns to where it was opened from
+export interface ItemOrigin {
+  /** The page to go back to, and its name on the back link */
+  tab: string;
+  label: string;
+  /** Run before going back, to put that page as it was (the person who was open) */
+  onBack?: () => void;
+}
+/** What to start on the item once it is open: its disposal form */
+export type ItemAction = 'dispose';
+let pendingItem: { itemId: string; from?: ItemOrigin; action?: ItemAction } | null = null;
+export const OPEN_ITEM_EVENT = 'moa_open_item';
+export const requestOpenItem = (itemId: string, from?: ItemOrigin, action?: ItemAction) => {
+  pendingItem = action ? { itemId, from, action } : { itemId, from };
+  window.dispatchEvent(new CustomEvent(OPEN_ITEM_EVENT));
+};
+/** The item waiting to be opened, once the page has it */
+export const takePendingItem = (has: (itemId: string) => boolean): { itemId: string; from?: ItemOrigin; action?: ItemAction } | null => {
+  if (!pendingItem || !has(pendingItem.itemId)) return null;
+  const taken = pendingItem;
+  pendingItem = null;
+  return taken;
+};
+
 // A request an approver chose to correct (from the approvals queue): the Assets page opens its record into the edit form
 let pendingCorrection: { itemId: string; requestId?: string } | null = null;
 export const OPEN_CORRECTION_EVENT = 'moa_open_correction';
