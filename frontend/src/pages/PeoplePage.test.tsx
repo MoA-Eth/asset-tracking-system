@@ -83,7 +83,7 @@ describe('People', () => {
     const user = userEvent.setup();
     requestStoreAction('issue');
     render(<PeoplePage onNavigate={vi.fn()} />);
-    expect(await screen.findByText('Issue: who is receiving?')).toBeInTheDocument();
+    expect(await screen.findByText('Who is receiving?')).toBeInTheDocument();
     // Anyone still working here can receive, whether they hold anything or not; not those who left
     const table = screen.getByRole('table');
     expect(within(table).getByText('Sara Tadesse')).toBeInTheDocument();
@@ -96,7 +96,7 @@ describe('People', () => {
     render(<PeoplePage onNavigate={vi.fn()} />);
     await screen.findByRole('table');
     act(() => requestStoreAction('return'));
-    expect(screen.getByText('Return: who is bringing items back?')).toBeInTheDocument();
+    expect(screen.getByText('Who is bringing items back?')).toBeInTheDocument();
   });
 
   it('does not offer to issue or move items without the permission', async () => {
@@ -122,7 +122,7 @@ describe('Who holds what, as a report', () => {
     permissions = ['reports.read', 'inventory.read'];
     const user = userEvent.setup();
     render(<PeoplePage onNavigate={vi.fn()} />);
-    expect(await screen.findByRole('heading', { name: 'Who holds what' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Open Abebe Kebede/ })).toBeInTheDocument();
     expect(api.getApprovals).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: /Open Abebe Kebede/ }));
     expect(screen.queryByRole('button', { name: /Issue to|Transfer|Return/ })).toBeNull();

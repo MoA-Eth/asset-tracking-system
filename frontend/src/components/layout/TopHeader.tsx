@@ -45,6 +45,7 @@ import { useNotifications } from '../../context/NotificationContext';
 import { api } from '../../api/client';
 import { GlobalSearch } from './GlobalSearch';
 import { MoaLogo } from '../ui/MoaLogo';
+import { onPageTitle, type PageTitle } from '../../utils/page-title';
 import { approvalRows, needsChiefDirector, slipNames } from '../assets/slip-groups';
 
 interface TopHeaderProps {
@@ -88,6 +89,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 }) => {
   const { user, role, logout, canAccessTab } = useAuth();
   const [showAmDate, setShowAmDate] = useState(false);
+  // A page may name itself for what it is doing (the person picker: Issue, Transfer or Return)
+  const [titleOverride, setTitleOverride] = useState<PageTitle>(null);
+  useEffect(() => onPageTitle(setTitleOverride), []);
+  useEffect(() => setTitleOverride(null), [activeTab]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const {
@@ -202,7 +207,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return {
           title: 'Import from IFMIS',
           am: '',
-          subtitle: 'Read vouchers from IFMIS files and send them for approval',
+          subtitle: 'Read vouchers approved in IFMIS and send them for approval',
           icon: ClipboardList,
           iconColor: 'text-emerald-700',
         };
@@ -210,7 +215,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return {
           title: 'Receive goods',
           am: '',
-          subtitle: 'Enter the Model 19 from IFMIS',
+          subtitle: 'Model 19, typed in or read from its PDF',
           icon: ClipboardList,
           iconColor: 'text-emerald-700',
         };
@@ -218,7 +223,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return {
           title: 'Who holds what',
           am: '',
-          subtitle: 'Items and value held by each person',
+          subtitle: 'Items and value held by each person, including people who left',
           icon: Users,
           iconColor: 'text-emerald-700',
         };
@@ -345,7 +350,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     }
   };
 
-  const pageInfo = getPageInfo();
+  const pageInfo = titleOverride ? { ...getPageInfo(), ...titleOverride } : getPageInfo();
   const PageIcon = pageInfo.icon;
 
   return (

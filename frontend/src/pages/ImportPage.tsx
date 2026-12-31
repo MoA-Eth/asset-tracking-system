@@ -234,13 +234,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-4">
-      <header>
-        <p className="text-xs font-semibold text-ink-muted min-h-4">{receiveInto?.label ?? ''}</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">Import from IFMIS</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Upload vouchers already approved in IFMIS. ATS reads them, you check what it found, and they go to the Team Leader and Department Head, like any voucher.
-        </p>
-      </header>
+      {receiveInto?.label && <p className="text-xs font-semibold text-ink-muted">{receiveInto.label}</p>}
 
       {loadError && (
         <div role="alert" className="flex items-center gap-3 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">

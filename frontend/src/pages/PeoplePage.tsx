@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRightLeft, PackageMinus, Printer, RefreshCw, Search, Undo2, Users, X } from 'lucide-react';
+import { usePageTitle } from '../utils/page-title';
+import { AlertCircle, ArrowLeft, ArrowRightLeft, PackageMinus, Printer, RefreshCw, Search, Undo2, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -34,12 +35,19 @@ import { personHistory } from '../utils/person-history';
 type Show = 'holders' | 'left' | 'all';
 type Form = { kind: 'issue' } | { kind: 'transfer' | 'return'; itemIds: string[] };
 
+/** The top bar's title while the picker serves one of the store operations */
+const PICK_PAGE: Record<'issue' | 'transfer' | 'return', { title: string; subtitle: string }> = {
+  issue: { title: 'Issue items', subtitle: 'Model 22: sign items out to a person' },
+  transfer: { title: 'Transfer items', subtitle: 'Model 21: move items from one person to another' },
+  return: { title: 'Return items', subtitle: 'Model 21: bring items back to the store' },
+};
+
 const NO_HOLDINGS: Holdings = { items: [], units: 0, value: 0 };
 
 const PICK_TEXT: Record<'issue' | 'transfer' | 'return', { title: string; hint: string }> = {
-  issue: { title: 'Issue: who is receiving?', hint: 'Choose the person. The items and the Model 22 come next.' },
-  transfer: { title: 'Transfer: who holds the items now?', hint: 'Choose the person, tick what moves, then who gets it.' },
-  return: { title: 'Return: who is bringing items back?', hint: 'Choose the person, then tick what comes back to the store.' },
+  issue: { title: 'Who is receiving?', hint: 'Choose the person. The items and the Model 22 come next.' },
+  transfer: { title: 'Who holds the items now?', hint: 'Choose the person, tick what moves, then who gets it.' },
+  return: { title: 'Who is bringing items back?', hint: 'Choose the person, then tick what comes back to the store.' },
 };
 
 const initialsOf = (name: string) =>
@@ -81,6 +89,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
   const [show, setShow] = useState<Show>('holders');
   // The operation a person is being chosen for (from the menu's Operations), if any
   const [pick, setPick] = useState<'issue' | 'transfer' | 'return' | null>(null);
+  usePageTitle(pick ? PICK_PAGE[pick] : null);
   const [personId, setPersonId] = useState<string | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [form, setForm] = useState<Form | null>(null);
@@ -502,15 +511,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
             Cancel
           </button>
         </div>
-      ) : (
-        <header>
-          <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
-            <Users className="h-5 w-5 text-moa-green" />
-            Who holds what
-          </h1>
-          <p className="text-sm text-ink-muted">Items and value held by each person, including people who left without returning items.</p>
-        </header>
-      )}
+      ) : null}
 
       <div className="flex flex-wrap items-end gap-2.5">
         <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-ink-muted">

@@ -733,36 +733,22 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                 onClick={() => setReportType(report.id)}
                 className={`p-3 rounded-md text-left transition cursor-pointer select-none border bg-white ${
                   isSelected
-                    ? 'border-slate-300 border-t-2 border-t-slate-900 shadow-xs'
-                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 text-slate-600 shadow-2xs'
+                    ? 'border-moa-green shadow-[inset_0_0_0_1px_var(--color-moa-green)]'
+                    : 'border-line hover:border-moa-green'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                {/* A report lists records (one per line received, with the pieces issued from it), as the
+                    dashboard counts differently (fixed assets in units, consumables by the different supplies) */}
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className={`text-sm leading-tight ${isSelected ? 'font-bold text-moa-green' : 'font-semibold text-ink'}`}>{report.title}</span>
                   <span
-                    className={`text-xs font-mono px-1.5 py-0.5 rounded-[3px] ${
-                      isSelected
-                        ? 'bg-slate-100 text-slate-900 font-bold'
-                        : 'bg-slate-100/70 text-slate-500 font-medium'
-                    }`}
-                  >
-                    {report.tag}
-                  </span>
-                  {/* A report lists records (one per line received, with the pieces issued from it): said so, as the
-                      dashboard counts differently (fixed assets in units, consumables by the different supplies) */}
-                  <span
-                    className={`whitespace-nowrap text-xs px-2 py-0.5 rounded-full tabular-nums font-mono font-bold ${
-                      isSelected
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'bg-slate-100/70 text-slate-500'
-                    }`}
+                    className="whitespace-nowrap text-xs font-semibold tabular-nums text-ink-muted"
                     title="Records in this report: one per line received. The dashboard counts fixed assets in units and consumables by item."
                   >
-                    {report.count.toLocaleString()} <span className="font-sans font-medium">{report.count === 1 ? 'record' : 'records'}</span>
+                    {report.count.toLocaleString()}
                   </span>
                 </div>
-                <div className={`text-sm leading-tight ${isSelected ? 'font-bold text-slate-950' : 'font-semibold text-slate-700'}`}>
-                  {report.title}
-                </div>
+                <div className="mt-0.5 text-xs text-ink-muted">{report.tag}</div>
               </button>
             );
           })}
@@ -770,15 +756,13 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate!('people')}
-              className="p-3 rounded-md text-left transition cursor-pointer select-none border bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 text-slate-600 shadow-2xs"
+              className="p-3 rounded-md text-left transition cursor-pointer select-none border bg-white border-line hover:border-moa-green"
             >
-              <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                <span className="text-xs font-mono px-1.5 py-0.5 rounded-[3px] bg-slate-100/70 text-slate-500 font-medium">By person</span>
-                <span className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full tabular-nums font-mono font-bold bg-slate-100/70 text-slate-500">
-                  {holderCount.toLocaleString()} <span className="font-sans font-medium">{holderCount === 1 ? 'person' : 'people'}</span>
-                </span>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm leading-tight font-semibold text-ink">Who holds what</span>
+                <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-ink-muted">{holderCount.toLocaleString()}</span>
               </div>
-              <div className="text-sm leading-tight font-semibold text-slate-700">Who holds what</div>
+              <div className="mt-0.5 text-xs text-ink-muted">By person</div>
             </button>
           )}
         </div>
@@ -788,14 +772,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
             {/* Active Ledger Identity */}
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-xs font-bold font-mono px-2 py-0.5 rounded-[3px] bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
-                {activeReportDef.tag}
-              </span>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-sm font-bold text-slate-900 truncate">{activeReportDef.fullName}</h2>
-                </div>
-              </div>
+              <h2 className="text-lg font-bold text-ink truncate">{activeReportDef.fullName}</h2>
             </div>
 
             {/* Right: Quick Search + Filter Popover + CSV & PDF Export */}
@@ -1110,8 +1087,6 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
         {/* Authoritative Ledger Summary Subheader */}
         <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-bold text-slate-900">{activeReportDef.fullName}</span>
-            <span className="text-slate-300">•</span>
             <span className="text-slate-600 font-medium">{getTimeframeLabel()}</span>
             <span className="text-slate-300">•</span>
             <span className="font-semibold text-emerald-800">

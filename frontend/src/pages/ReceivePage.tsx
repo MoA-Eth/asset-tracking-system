@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, ArrowLeft, FileUp, PackagePlus, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { Employee, ItemStatus, ItemWithRelations, Location, Model19Voucher, UserRole } from '../types/asset-management';
@@ -82,31 +82,6 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-3 animate-fadeIn">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
-        <button type="button" onClick={() => onNavigate('home')} className="inline-flex items-center gap-1 font-medium text-moa-green hover:underline cursor-pointer">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Dashboard
-        </button>
-        <span className="text-slate-400">/</span>
-        <span className="text-slate-600">Receive</span>
-      </nav>
-
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
-            <PackagePlus className="h-5 w-5 text-moa-green" />
-            Receive goods
-            <span className="text-sm font-semibold text-ink-muted">Model 19</span>
-          </h1>
-          <p className="text-sm text-ink-muted">Enter the Model 19 from IFMIS, or read it from its PDF. It goes to the Team Leader for approval.</p>
-        </div>
-        {/* Several vouchers at once (PDFs, photos or the IFMIS Excel export) are read on Import from IFMIS */}
-        <button type="button" onClick={() => onNavigate('import')} className={btn.secondary}>
-          <FileUp className="h-4 w-4" />
-          Import from IFMIS
-        </button>
-      </header>
-
       {sent ? (
         <section role="status" className="rounded-[10px] border border-emerald-200 bg-emerald-50 p-5 space-y-3">
           <h2 className="text-lg font-bold text-emerald-900">Sent for approval</h2>

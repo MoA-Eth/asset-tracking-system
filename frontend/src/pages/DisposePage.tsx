@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowLeft, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { AlertCircle, RefreshCw, Search } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { ItemCondition, ItemWithRelations, TransactionApproval, UserRole } from '../types/asset-management';
@@ -98,20 +98,7 @@ export const DisposePage: React.FC<DisposePageProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-3 animate-fadeIn">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
-        <button type="button" onClick={() => onNavigate('home')} className="inline-flex items-center gap-1 font-medium text-moa-green hover:underline cursor-pointer">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Dashboard
-        </button>
-        <span className="text-slate-400">/</span>
-        <span className="text-slate-600">Dispose</span>
-      </nav>
-
       <header>
-        <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
-          <Trash2 className="h-5 w-5 text-moa-green" />
-          Choose what to dispose of
-        </h1>
         <p className="text-sm text-ink-muted">
           Items in store with no request waiting. Something issued to a person is returned to the store first.
         </p>
