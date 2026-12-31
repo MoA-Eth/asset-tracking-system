@@ -352,7 +352,7 @@ export async function readIfmisFile(file: File, ctx: ImportContext): Promise<Rea
         // Left as read
       }
     }
-    if (isDisposalForm(text)) return { file, note: 'This is a disposal form: record it from Dispose under Record by hand.' };
+    if (isDisposalForm(text)) return { file, note: 'This is a disposal form: record it from Dispose under Store operations.' };
     if (isModel19(text)) return [model19FromPdf(file, rows, ctx)];
     if (isModel22(text)) return [model22FromPdf(file, rows, ctx)];
     if (isModel21(text)) return [model21FromPdf(file, rows, ctx)];

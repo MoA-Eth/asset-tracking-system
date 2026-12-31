@@ -43,7 +43,7 @@ export interface NavItem {
   activeOn?: string[];
 }
 
-/** An operation in the menu's Record by hand list: it opens the page the operation starts on, not a page of its own */
+/** An operation in the menu's Store operations list: it opens the page the operation starts on, not a page of its own */
 export interface NavOperation {
   id: string;
   label: string;
@@ -64,7 +64,7 @@ const NAV_OPERATIONS: NavOperation[] = STORE_OPS.map((o) => ({
   id: opTabId(o.op), label: o.label, icon: OP_ICONS[o.op], formTag: o.form, permission: o.permission,
 }));
 
-/** The operations Record by hand offers: those the permissions given allow (all of them when none are given) */
+/** The operations Store operations offers: those the permissions given allow (all of them when none are given) */
 export function getNavOperations(permissions?: readonly string[]): NavOperation[] {
   return NAV_OPERATIONS.filter((o) => !permissions || permissions.includes(o.permission));
 }
@@ -77,7 +77,7 @@ export interface NavSection {
 
 export const NAV_SECTIONS: NavSection[] = [
   {
-    // The main way vouchers come in: read from IFMIS files; typing one by hand is under Record by hand
+    // The main way vouchers come in: read from IFMIS files; typing one by hand is under Store operations
     id: 'import',
     label: 'Import',
     items: [
@@ -172,7 +172,7 @@ const RETIRED_TABS: Record<string, string> = {
   'assign-asset': 'assets',
   'transfer-asset': 'assets',
   'return-asset': 'assets',
-  // Store work (later Home): its lists are on the dashboard, its operations under Record by hand
+  // Store work (later Home): its lists are on the dashboard, its operations under Store operations
   'store-work': 'home',
 };
 

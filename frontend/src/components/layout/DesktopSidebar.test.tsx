@@ -82,7 +82,7 @@ describe('Side menu: remembered Settings group', () => {
   });
 });
 
-describe('Side menu: Record by hand', () => {
+describe('Side menu: Store operations', () => {
   const onToggleCollapse = vi.fn();
   const renderOn = (activeTab: string, collapsed = false) => {
     auth.user = { ...auth.user, allowedTabs: ['home', 'receive', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
@@ -94,7 +94,7 @@ describe('Side menu: Record by hand', () => {
     setActiveTab.mockClear();
     renderOn('assets');
     // Closed at first, and as it was left after that
-    const group = screen.getByRole('button', { name: /^Record by hand/ });
+    const group = screen.getByRole('button', { name: /^Store operations/ });
     expect(group).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
@@ -112,20 +112,20 @@ describe('Side menu: Record by hand', () => {
   it('opens on an operation screen, with it marked as current', () => {
     localStorage.setItem('moa_record_by_hand_open', '0');
     renderOn('receive');
-    expect(screen.getByRole('button', { name: /^Record by hand/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Store operations/ })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toHaveAttribute('aria-current', 'page');
   });
 
   it('opens the menu out from the collapsed rail, to show the operations', async () => {
     onToggleCollapse.mockClear();
     renderOn('assets', true);
-    await userEvent.click(screen.getByRole('button', { name: 'Record by hand' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Store operations' }));
     expect(onToggleCollapse).toHaveBeenCalled();
   });
 
-  it('has no Record by hand for an account that records nothing', () => {
+  it('has no Store operations for an account that records nothing', () => {
     auth.user = { ...auth.user, allowedTabs: ['approvals', 'assets', 'reports'], permissions: ['approvals.endorse'] };
     renderSidebar();
-    expect(screen.queryByRole('button', { name: /^Record by hand/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Store operations/ })).toBeNull();
   });
 });

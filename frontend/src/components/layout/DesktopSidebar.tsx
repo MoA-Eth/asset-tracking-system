@@ -83,7 +83,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const hideTip = () => setTip(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  // Record by hand: the store's operations typed in by hand (importing from IFMIS is the main way in). A group that
+  // Store operations: the store's operations typed in by hand (importing from IFMIS is the main way in). A group that
   // opens like Settings, closed until opened, and stays as it was left
   const OPERATION_PAGES: Record<string, string> = { receive: 'op-receive', dispose: 'op-dispose' };
   const isOperationActive = activeTab in OPERATION_PAGES;
@@ -223,10 +223,10 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     );
   };
 
-  // Record by hand: each opens the screen it starts on (Issue, Transfer and Return start from the person)
+  // Store operations: each opens the screen it starts on (Issue, Transfer and Return start from the person)
   const renderOperations = () => {
     if (operations.length === 0) return null;
-    const label = 'Record by hand';
+    const label = 'Store operations';
     const hint = 'Type in a voucher yourself: receive, issue, transfer, return or dispose';
     return (
       <div key="record-by-hand" className="pt-1">
@@ -326,9 +326,11 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 </div>
               )}
               {section.items.map(renderItem)}
+              {/* The store's operations, right after Stock & assets */}
+              {section.id === 'operations' && renderOperations()}
             </div>
           ))}
-          {renderOperations()}
+          {!sections.some((x) => x.id === 'operations') && renderOperations()}
         </div>
 
         {settingsGroups.length > 0 && (

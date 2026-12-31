@@ -65,7 +65,7 @@ describe('Navigation consumes the server policy', () => {
   });
 });
 
-describe('Record by hand in the side menu', () => {
+describe('Store operations in the side menu', () => {
   it("offers the operations the account may record, and all for a Super Admin", () => {
     expect(getNavOperations(['stock-out.write']).map((o) => o.id)).toEqual(['op-issue']);
     expect(getNavOperations().map((o) => o.id)).toEqual(['op-receive', 'op-issue', 'op-transfer', 'op-return', 'op-dispose']);
