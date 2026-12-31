@@ -83,11 +83,11 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
                 key={o.id}
                 type="button"
                 onClick={() => onNavigate(o.id)}
-                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[5px] border border-line bg-white px-3.5 text-[13px] font-semibold text-ink hover:border-moa-green cursor-pointer"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[5px] border border-line bg-white px-3.5 text-sm font-semibold text-ink hover:border-moa-green cursor-pointer"
               >
                 <Icon className="h-4 w-4 text-moa-green" />
                 {o.label}
-                {o.formTag && <span className="text-[11px] font-mono text-ink-muted">{o.formTag}</span>}
+                {o.formTag && <span className="text-xs font-mono text-ink-muted">{o.formTag}</span>}
               </button>
             );
           })}
@@ -96,18 +96,18 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
         <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
           <div className="space-y-3">
             <section className="rounded-[10px] border border-line-soft bg-white p-4">
-              <h2 className="text-[15px] font-bold text-ink">Needs your action</h2>
+              <h2 className="text-lg font-bold text-ink">Needs your action</h2>
               {loading ? (
-                <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+                <p className="py-4 text-sm text-ink-muted">Loading…</p>
               ) : failed ? (
-                <p className="py-4 text-[13px] text-red-700">Your requests could not be loaded.</p>
+                <p className="py-4 text-sm text-red-700">Your requests could not be loaded.</p>
               ) : lists.sentBack.length === 0 && lists.noVoucher.length === 0 ? (
-                <p className="py-4 text-[13px] text-ink-muted">Nothing needs you right now.</p>
+                <p className="py-4 text-sm text-ink-muted">Nothing needs you right now.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-line-soft">
                   {lists.sentBack.map((r) => (
                     <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5">
-                      <span className="min-w-0 text-[13px]">
+                      <span className="min-w-0 text-sm">
                         <strong className="block truncate font-semibold text-ink">
                           {capital(nounOf(r.lead))} sent back · {whatOf(r)}
                         </strong>
@@ -119,7 +119,7 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
                       <button
                         type="button"
                         onClick={toSentBack}
-                        className="inline-flex h-9 shrink-0 items-center rounded-[3px] bg-moa-green px-3.5 text-[13px] font-semibold text-white hover:bg-moa-green-deep cursor-pointer"
+                        className="inline-flex h-9 shrink-0 items-center rounded-[3px] bg-moa-green px-3.5 text-sm font-semibold text-white hover:bg-moa-green-deep cursor-pointer"
                       >
                         Correct it
                       </button>
@@ -127,7 +127,7 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
                   ))}
                   {lists.noVoucher.map((r) => (
                     <li key={`v-${r.lead.id}`} className="flex items-center justify-between gap-3 py-2.5">
-                      <span className="min-w-0 text-[13px]">
+                      <span className="min-w-0 text-sm">
                         <strong className="block truncate font-semibold text-ink">
                           {capital(nounOf(r.lead))}
                           {recipientOf(r.lead) ? ` to ${recipientOf(r.lead)}` : ''} · {whatOf(r)}
@@ -140,7 +140,7 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
                         type="button"
                         onClick={() => addVoucher(r.lead)}
                         aria-label={`Add the signed voucher: ${nounOf(r.lead)} · ${whatOf(r)}`}
-                        className="inline-flex h-9 shrink-0 items-center rounded-[3px] border border-line bg-white px-3.5 text-[13px] font-semibold text-moa-green hover:border-moa-green cursor-pointer"
+                        className="inline-flex h-9 shrink-0 items-center rounded-[3px] border border-line bg-white px-3.5 text-sm font-semibold text-moa-green hover:border-moa-green cursor-pointer"
                       >
                         Add voucher
                       </button>
@@ -151,15 +151,15 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
             </section>
 
             <section className="rounded-[10px] border border-line-soft bg-white p-4">
-              <h2 className="text-[15px] font-bold text-ink">Waiting for approval</h2>
+              <h2 className="text-lg font-bold text-ink">Waiting for approval</h2>
               {loading ? (
-                <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+                <p className="py-4 text-sm text-ink-muted">Loading…</p>
               ) : lists.waiting.length === 0 ? (
-                <p className="py-4 text-[13px] text-ink-muted">Nothing you sent is waiting.</p>
+                <p className="py-4 text-sm text-ink-muted">Nothing you sent is waiting.</p>
               ) : (
                 <ul className="mt-2 divide-y divide-line-soft">
                   {lists.waiting.map((r) => (
-                    <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
+                    <li key={r.lead.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                       <span className="min-w-0">
                         <strong className="block truncate font-semibold text-ink">
                           {capital(nounOf(r.lead))}
@@ -176,15 +176,15 @@ export const MyWork: React.FC<{ onNavigate: (tab: string) => void }> = ({ onNavi
           </div>
 
           <section className="rounded-[10px] border border-line-soft bg-white p-4">
-            <h2 className="text-[15px] font-bold text-ink">Recent activity</h2>
+            <h2 className="text-lg font-bold text-ink">Recent activity</h2>
             {loading ? (
-              <p className="py-4 text-[13px] text-ink-muted">Loading…</p>
+              <p className="py-4 text-sm text-ink-muted">Loading…</p>
             ) : lists.recent.length === 0 ? (
-              <p className="py-4 text-[13px] text-ink-muted">Nothing approved yet.</p>
+              <p className="py-4 text-sm text-ink-muted">Nothing approved yet.</p>
             ) : (
               <ul className="mt-2 divide-y divide-line-soft">
                 {lists.recent.map((r) => (
-                  <li key={r.lead.id} className="flex items-start justify-between gap-3 py-2.5 text-[13px]">
+                  <li key={r.lead.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                     <span className="min-w-0">
                       <span className="block text-ink">
                         {capital(nounOf(r.lead))}: {whatOf(r)}

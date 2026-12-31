@@ -112,7 +112,7 @@ export const DisposePage: React.FC<DisposePageProps> = ({ onNavigate }) => {
           <Trash2 className="h-5 w-5 text-moa-green" />
           Choose what to dispose of
         </h1>
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-sm text-ink-muted">
           Items in store with no request waiting. Something issued to a person is returned to the store first.
         </p>
       </header>
@@ -135,7 +135,7 @@ export const DisposePage: React.FC<DisposePageProps> = ({ onNavigate }) => {
               type="button"
               aria-pressed={show === id}
               onClick={() => setShow(id)}
-              className={`px-3.5 text-[13px] font-semibold transition-colors cursor-pointer ${show === id ? 'bg-moa-green text-white' : 'bg-white text-ink hover:bg-slate-50'}`}
+              className={`px-3.5 text-sm font-semibold transition-colors cursor-pointer ${show === id ? 'bg-moa-green text-white' : 'bg-white text-ink hover:bg-slate-50'}`}
             >
               {label}
             </button>
@@ -144,7 +144,7 @@ export const DisposePage: React.FC<DisposePageProps> = ({ onNavigate }) => {
       </div>
 
       <div className="overflow-x-auto rounded-[10px] border border-line-soft bg-white">
-        <table className="w-full min-w-[760px] text-[13px]">
+        <table className="w-full min-w-[760px] text-sm">
           <thead>
             <tr className={table.headRow}>
               <th className="px-4 py-2 font-normal">Item</th>

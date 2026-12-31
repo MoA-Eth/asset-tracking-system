@@ -693,11 +693,11 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
       <div className="hidden print:block pb-4 mb-4 border-b-2 border-slate-900 text-slate-900">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[10px] uppercase font-bold tracking-widest text-slate-700">Federal Democratic Republic of Ethiopia</p>
+            <p className="text-xs uppercase font-bold tracking-widest text-slate-700">Federal Democratic Republic of Ethiopia</p>
             <h1 className="text-lg font-bold uppercase text-slate-950">Ministry of Agriculture (MoA)</h1>
             <p className="text-xs font-semibold text-slate-700">Asset & Store Management — Statutory Inventory Report</p>
           </div>
-          <div className="text-right text-[11px] font-mono space-y-0.5">
+          <div className="text-right text-xs font-mono space-y-0.5">
             <p><span className="font-bold">Report Type:</span> {getReportTypeLabel()}</p>
             <p><span className="font-bold">Period:</span> {getTimeframeLabel()}</p>
             <p><span className="font-bold">Date (G.C.):</span> {dateInfo.gc}</p>
@@ -705,7 +705,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-slate-300 flex items-center justify-between text-[11px]">
+        <div className="mt-3 pt-2 border-t border-slate-300 flex items-center justify-between text-xs">
           <div>
             <span><strong>Scope:</strong> {selectedCategory === "ALL" ? "All Categories" : selectedCategory.replace(/_/g, " ")} · </span>
             <span><strong>Location:</strong> {selectedLocation === "ALL" ? "All Stores" : locations.find(l => l.id === selectedLocation)?.siteName || "Store"} · </span>
@@ -739,7 +739,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
               >
                 <div className="flex items-center justify-between gap-1.5 mb-1.5">
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] ${
+                    className={`text-xs font-mono px-1.5 py-0.5 rounded-[3px] ${
                       isSelected
                         ? 'bg-slate-100 text-slate-900 font-bold'
                         : 'bg-slate-100/70 text-slate-500 font-medium'
@@ -760,7 +760,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                     {report.count.toLocaleString()} <span className="font-sans font-medium">{report.count === 1 ? 'record' : 'records'}</span>
                   </span>
                 </div>
-                <div className={`text-[13px] leading-tight ${isSelected ? 'font-bold text-slate-950' : 'font-semibold text-slate-700'}`}>
+                <div className={`text-sm leading-tight ${isSelected ? 'font-bold text-slate-950' : 'font-semibold text-slate-700'}`}>
                   {report.title}
                 </div>
               </button>
@@ -773,12 +773,12 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
               className="p-3 rounded-md text-left transition cursor-pointer select-none border bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 text-slate-600 shadow-2xs"
             >
               <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[3px] bg-slate-100/70 text-slate-500 font-medium">By person</span>
+                <span className="text-xs font-mono px-1.5 py-0.5 rounded-[3px] bg-slate-100/70 text-slate-500 font-medium">By person</span>
                 <span className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full tabular-nums font-mono font-bold bg-slate-100/70 text-slate-500">
                   {holderCount.toLocaleString()} <span className="font-sans font-medium">{holderCount === 1 ? 'person' : 'people'}</span>
                 </span>
               </div>
-              <div className="text-[13px] leading-tight font-semibold text-slate-700">Who holds what</div>
+              <div className="text-sm leading-tight font-semibold text-slate-700">Who holds what</div>
             </button>
           )}
         </div>
@@ -788,7 +788,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
             {/* Active Ledger Identity */}
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-[11px] font-bold font-mono px-2 py-0.5 rounded-[3px] bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
+              <span className="text-xs font-bold font-mono px-2 py-0.5 rounded-[3px] bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
                 {activeReportDef.tag}
               </span>
               <div className="min-w-0">
@@ -946,7 +946,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                 <span className="font-semibold text-slate-600">Date Range:</span>
                 <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-slate-500 font-medium text-[11px] shrink-0">From:</label>
+                    <label className="text-slate-500 font-medium text-xs shrink-0">From:</label>
                     <input
                       type="date"
                       value={customFrom}
@@ -955,7 +955,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                     />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <label className="text-slate-500 font-medium text-[11px] shrink-0">To:</label>
+                    <label className="text-slate-500 font-medium text-xs shrink-0">To:</label>
                     <input
                       type="date"
                       value={customTo}
@@ -981,14 +981,14 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
 
               {/* Quick Preset Buttons inside Custom Range */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-slate-400 font-medium mr-0.5">Quick Fill:</span>
+                <span className="text-xs text-slate-400 font-medium mr-0.5">Quick Fill:</span>
                 <button
                   type="button"
                   onClick={() => {
                     setCustomFrom(startOfMonthStr);
                     setCustomTo(endOfMonthStr);
                   }}
-                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
                 >
                   This Month
                 </button>
@@ -998,7 +998,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                     setCustomFrom(startOfLastMonthStr);
                     setCustomTo(endOfLastMonthStr);
                   }}
-                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
                 >
                   Last Month
                 </button>
@@ -1008,7 +1008,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                     setCustomFrom(startOfQuarterStr);
                     setCustomTo(endOfQuarterStr);
                   }}
-                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
                 >
                   This Quarter
                 </button>
@@ -1018,7 +1018,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                     setCustomFrom(startOfLastQuarterStr);
                     setCustomTo(endOfLastQuarterStr);
                   }}
-                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
                 >
                   Last Quarter
                 </button>
@@ -1028,7 +1028,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                     setCustomFrom(startOfYearStr);
                     setCustomTo(endOfYearStr);
                   }}
-                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+                  className="px-2 py-1 rounded-[3px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
                 >
                   This Year
                 </button>
@@ -1039,9 +1039,9 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
           {/* Active Filter Chips */}
           {(timeframe !== 'ALL_TIME' || selectedCategory !== 'ALL' || selectedLocation !== 'ALL' || selectedProgram !== 'ALL') && (
             <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-xs">
-              <span className="text-[11px] font-semibold text-slate-500">Active filters:</span>
+              <span className="text-xs font-semibold text-slate-500">Active filters:</span>
               {timeframe !== 'ALL_TIME' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 text-[11px] font-medium border border-emerald-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 text-xs font-medium border border-emerald-200">
                   <span>Period: {getTimeframeLabel()}</span>
                   <button
                     type="button"
@@ -1059,7 +1059,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                 </span>
               )}
               {selectedCategory !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 text-[11px] font-medium border border-blue-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 text-xs font-medium border border-blue-200">
                   <span>Category: {selectedCategory.replace(/_/g, ' ')}</span>
                   <button
                     type="button"
@@ -1073,7 +1073,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                 </span>
               )}
               {selectedLocation !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 text-[11px] font-medium border border-purple-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 text-xs font-medium border border-purple-200">
                   <span>Location: {locations.find((l) => l.id === selectedLocation)?.siteName || 'Store'}</span>
                   <button
                     type="button"
@@ -1087,7 +1087,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                 </span>
               )}
               {selectedProgram !== 'ALL' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-900 text-[11px] font-medium border border-teal-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-900 text-xs font-medium border border-teal-200">
                   <span>Project: {selectedProgram}</span>
                   <button
                     type="button"
@@ -1117,7 +1117,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
             <span className="font-semibold text-emerald-800">
               {filteredItems.length} {filteredItems.length === 1 ? 'record' : 'records'}
             </span>
-            <span className="text-slate-500 font-mono text-[11px]">
+            <span className="text-slate-500 font-mono text-xs">
               ({heldSummary})
             </span>
           </div>
@@ -1133,7 +1133,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
               </button>
             )}
             <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-slate-500 text-[11px]">Total Valuation:</span>
+              <span className="text-slate-500 text-xs">Total Valuation:</span>
               <span className="font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-200 shadow-2xs font-mono text-xs font-bold">
                 {formatETB(totalValuation)}
               </span>
@@ -1142,7 +1142,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
         </div>
 {/* Data Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
+          <table className="w-full text-left text-sm">
             <thead className={table.headRow}>
               <tr>
                 <th className="hidden sm:table-cell py-1.5 px-3 w-10 text-center shrink-0 font-normal">#</th>
@@ -1278,10 +1278,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                         <div className="text-slate-900 truncate" title={item.name}>
                           {item.name}
                         </div>
-                        <div className="2xl:hidden text-[11px] text-slate-500 tabular-nums">{item.itemCode}</div>
+                        <div className="2xl:hidden text-xs text-slate-500 tabular-nums">{item.itemCode}</div>
                         {item.programName && (
                           <div
-                            className="xl:hidden text-[11px] text-sky-700 truncate"
+                            className="xl:hidden text-xs text-sky-700 truncate"
                             title={`Project: ${item.programName}`}
                           >
                             Proj: {item.programName}
@@ -1306,7 +1306,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                       </td>
                       <td className="py-2 px-3 whitespace-nowrap w-28 shrink-0">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${
+                          className={`px-2 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${
                             isPartly
                               ? statusTone.partly
                               : isAvailable
@@ -1375,7 +1375,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
                         <div className="font-mono font-bold text-slate-900 text-xs">
                           {formatETB(valueOf(item, reportUnits(item)))}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="text-xs text-slate-500 font-mono">
                           {formatETB(costOf(item))} <span className="text-slate-400">/ {item.uom || "EA"}</span>
                         </div>
                       </td>
@@ -1424,25 +1424,25 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
             <p className="font-bold text-slate-800">Prepared By (Property Admin Officer)</p>
             <div className="border-t border-slate-400 pt-1">
               <p className="text-slate-600">Name & Signature</p>
-              <p className="text-[10px] text-slate-500">Date: ____________________</p>
+              <p className="text-xs text-slate-500">Date: ____________________</p>
             </div>
           </div>
           <div className="space-y-12">
             <p className="font-bold text-slate-800">Verified By (Store Controller)</p>
             <div className="border-t border-slate-400 pt-1">
               <p className="text-slate-600">Name & Signature</p>
-              <p className="text-[10px] text-slate-500">Date: ____________________</p>
+              <p className="text-xs text-slate-500">Date: ____________________</p>
             </div>
           </div>
           <div className="space-y-12">
             <p className="font-bold text-slate-800">Approved By (Director, Property Admin)</p>
             <div className="border-t border-slate-400 pt-1">
               <p className="text-slate-600">Name & Signature / Stamp</p>
-              <p className="text-[10px] text-slate-500">Date: ____________________</p>
+              <p className="text-xs text-slate-500">Date: ____________________</p>
             </div>
           </div>
         </div>
-        <p className="mt-6 text-[10px] text-center text-slate-500 italic">
+        <p className="mt-6 text-xs text-center text-slate-500 italic">
           Official statutory asset register report generated from the Ministry of Agriculture Asset Tracking System.
         </p>
       </div>

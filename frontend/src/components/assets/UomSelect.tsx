@@ -45,7 +45,7 @@ export const UomSelect: React.FC<UomSelectProps> = ({
           }}
           title="Choose from standard units"
           aria-label="Back to standard units"
-          className="absolute right-1 text-slate-400 hover:text-emerald-700 cursor-pointer text-[10px] font-bold"
+          className="absolute right-1 text-slate-400 hover:text-emerald-700 cursor-pointer text-xs font-bold"
         >
           ✕
         </button>

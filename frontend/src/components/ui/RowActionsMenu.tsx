@@ -130,7 +130,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
             style={{ top: pos.top, left: pos.left, width: MENU_WIDTH }}
             className="fixed z-[60] overflow-hidden rounded-md border border-slate-200 bg-white text-left shadow-[0_16px_40px_-12px_rgba(15,23,42,0.35)] animate-fadeIn"
           >
-            <div role="presentation" className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 text-[10px] font-semibold text-slate-500">
+            <div role="presentation" className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 text-xs font-semibold text-slate-500">
               Actions · <span className="font-mono normal-case tracking-normal text-slate-700">{label}</span>
             </div>
             <div className="p-1">
@@ -150,7 +150,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
                         close(false);
                         a.onClick?.();
                       }}
-                      className={`group flex w-full items-start gap-2.5 rounded-[3px] px-2 py-1.5 text-left text-[13px] font-medium transition focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent cursor-pointer ${
+                      className={`group flex w-full items-start gap-2.5 rounded-[3px] px-2 py-1.5 text-left text-sm font-medium transition focus:outline-none disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent cursor-pointer ${
                         kind === 'danger'
                           ? 'text-rose-700 hover:bg-rose-50 focus:bg-rose-50'
                           : 'text-slate-700 hover:bg-ghost-hover hover:text-ink focus:bg-ghost-hover focus:text-ink'
@@ -170,7 +170,7 @@ export const RowActionsMenu: React.FC<RowActionsMenuProps> = ({ actions, label }
                       <span className="min-w-0 self-center">
                         <span className="block whitespace-nowrap leading-snug">{a.label}</span>
                         {a.disabled && a.reason && (
-                          <span className="mt-0.5 block whitespace-normal text-[10px] font-normal leading-snug text-slate-500">{a.reason}</span>
+                          <span className="mt-0.5 block whitespace-normal text-xs font-normal leading-snug text-slate-500">{a.reason}</span>
                         )}
                       </span>
                     </button>

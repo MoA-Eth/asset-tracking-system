@@ -1587,7 +1587,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     if (match) {
       return (
         <span className="inline-flex items-baseline justify-end whitespace-nowrap">
-          <span className="text-[11px] font-normal text-slate-400 select-none mr-1">ETB </span>
+          <span className="text-xs font-normal text-slate-400 select-none mr-1">ETB </span>
           <span className="tabular-nums font-semibold text-slate-900">{match[1]}</span>
         </span>
       );
@@ -1721,7 +1721,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 {nested && <span className="mr-1.5 text-emerald-700 font-mono text-xs select-none" aria-hidden="true">↳</span>}
                 {item.name}
                 {nested && (
-                  <span className={`ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${row.state === 'DISPOSED'
+                  <span className={`ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold ${row.state === 'DISPOSED'
                     ? 'bg-slate-200/80 text-slate-700'
                     : row.state === 'ISSUED'
                       ? 'bg-blue-100 text-blue-800'
@@ -1735,7 +1735,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 <span className={`${table.code} whitespace-nowrap`}>{item.itemCode}</span>
                 <ItemTypeBadge type={item.itemType} />
                 {(item.isHistoricalData || /^(count-|ቆጠራ)/i.test(item.ifmisSlipNumber || '')) && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200">
                     Count
                   </span>
                 )}
@@ -1746,7 +1746,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                 )}
                 {row.daysInStore !== undefined && row.daysInStore >= STALE_IN_STORE_DAYS && inStoreUnits > 0 && (
                   <span
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-900 border border-amber-200/90"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200/90"
                     title={`In store for ${row.daysInStore} days without being issued (${Math.floor(row.daysInStore / 30)} months)`}
                   >
                     <Clock className="w-2.5 h-2.5 text-amber-600" />
@@ -1754,7 +1754,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                   </span>
                 )}
               </span>
-              {orphanParent && <span className="block text-[10px] text-slate-500">Part of {orphanParent.itemCode}</span>}
+              {orphanParent && <span className="block text-xs text-slate-500">Part of {orphanParent.itemCode}</span>}
 
               {/* Inline custody subline when expanded */}
               {isBatch && batch?.open && children.length > 0 && (
@@ -1794,15 +1794,15 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
         <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 whitespace-nowrap">
           <span className="font-bold text-slate-900" title={breakdown ? qtyBreakdown : undefined}>
             {disposedUnits > 0 && !allDisposed ? `${totalUnits} of ${received}` : received.toLocaleString()}{' '}
-            <span className="text-[11px] font-normal text-slate-500">{uom.toLowerCase()}</span>
+            <span className="text-xs font-normal text-slate-500">{uom.toLowerCase()}</span>
           </span>
           {disposedUnits > 0 && (
-            <span className="mt-0.5 block whitespace-nowrap font-sans text-[10px] font-normal leading-tight text-slate-500">
+            <span className="mt-0.5 block whitespace-nowrap font-sans text-xs font-normal leading-tight text-slate-500">
               {allDisposed ? 'all disposed' : `${disposedUnits.toLocaleString()} disposed`}
             </span>
           )}
           {!disposedUnits && qtyNote && (
-            <span className="mt-0.5 block whitespace-nowrap font-sans text-[10px] font-normal leading-tight text-slate-500">
+            <span className="mt-0.5 block whitespace-nowrap font-sans text-xs font-normal leading-tight text-slate-500">
               {qtyNote}
             </span>
           )}
@@ -1811,7 +1811,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
         <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
           {inStoreUnits > 0 ? (
             <span className="font-semibold text-emerald-950">
-              {inStoreUnits.toLocaleString()} <span className="text-[11px] font-normal text-slate-500">{uom.toLowerCase()}</span>
+              {inStoreUnits.toLocaleString()} <span className="text-xs font-normal text-slate-500">{uom.toLowerCase()}</span>
             </span>
           ) : (
             <span className="text-slate-300 font-normal select-none">—</span>
@@ -1925,18 +1925,18 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
               </span>
               <span className="flex items-center gap-x-1.5 whitespace-nowrap text-xs text-slate-600 mt-0.5">
                 {isCountSlip ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-purple-200 bg-purple-50 px-1.5 py-0.5 text-[10px] font-semibold text-purple-800">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-purple-200 bg-purple-50 px-1.5 py-0.5 text-xs font-semibold text-purple-800">
                     <Lock className="h-2.5 w-2.5 text-purple-600" />
                     <span>Count</span>
                     {lead.ifmisSlipNumber && <span className="font-mono text-purple-900">· {lead.ifmisSlipNumber}</span>}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
                     <span>Model 19</span>
                     {lead.ifmisSlipNumber && <span className="font-mono text-slate-600">· {lead.ifmisSlipNumber}</span>}
                   </span>
                 )}
-                {lead.poNumber && <span className="text-[11px] text-slate-500 font-mono">PO {lead.poNumber}</span>}
+                {lead.poNumber && <span className="text-xs text-slate-500 font-mono">PO {lead.poNumber}</span>}
               </span>
             </div>
           </div>
@@ -1981,7 +1981,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                   <span className="font-medium text-slate-700">{members.length} lines</span>
                 )}
                 {totalRej > 0 && (
-                  <span className="mt-0.5 block whitespace-nowrap font-sans text-[10px] font-medium leading-tight text-rose-600">
+                  <span className="mt-0.5 block whitespace-nowrap font-sans text-xs font-medium leading-tight text-rose-600">
                     {totalRej === totalAll ? 'all rejected' : `${totalRej.toLocaleString()} rejected`}
                   </span>
                 )}
@@ -1990,7 +1990,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
               <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 whitespace-nowrap">
                 {totalAvail > 0 ? (
                   <span className="font-semibold text-emerald-950">
-                    {totalAvail.toLocaleString()} {sameUom && <span className="text-[11px] font-normal text-slate-500">{uom}</span>}
+                    {totalAvail.toLocaleString()} {sameUom && <span className="text-xs font-normal text-slate-500">{uom}</span>}
                   </span>
                 ) : (
                   <span className="text-slate-300 font-normal select-none">—</span>
@@ -2327,7 +2327,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                               ? `Duplicate of ${receipt.copyOf}`
                               : 'Receive · Model 19'}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {receipt.edit ? 'Correction' : 'New Delivery'}
                       </span>
                     </div>
@@ -2504,7 +2504,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       {count !== undefined && ' '}
                       {count !== undefined && (
                         <span
-                          className={`inline-flex items-center justify-center h-5.5 min-w-[22px] px-2 rounded-full text-[11px] font-bold tabular-nums leading-none transition-colors ${
+                          className={`inline-flex items-center justify-center h-5.5 min-w-[22px] px-2 rounded-full text-xs font-bold tabular-nums leading-none transition-colors ${
                             isPending
                               ? isActive
                                 ? 'bg-amber-100 text-amber-950 border border-amber-300 ring-1 ring-amber-300/50'
@@ -2552,7 +2552,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     }}
                     placeholder="Scan a tag or search assets…"
                     title="Scan a tag, or search by name, code, serial, slip or person"
-                    className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
+                    className="w-full pl-9 pr-8 h-9 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
                   />
                   {search ? (
                     <button
@@ -2569,7 +2569,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </button>
                   ) : (
                     <div className="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center pointer-events-none">
-                      <kbd className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 border border-slate-200 rounded select-none" title="Press / or Ctrl+K to search">
+                      <kbd className="inline-flex items-center px-1.5 py-0.5 text-xs font-mono text-slate-400 bg-slate-100 border border-slate-200 rounded select-none" title="Press / or Ctrl+K to search">
                         /
                       </kbd>
                     </div>
@@ -2747,7 +2747,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={() => onNavigate('receive')}
-                      className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[13px] rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
+                      className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
                     >
                       <PackagePlus className="w-4 h-4" />
                       <span>Receive</span>
@@ -2829,9 +2829,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
               {/* Active Filter Chips (if any filter, search, or sort is active) */}
               {viewChanged && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100 text-xs">
-                  <span className="text-[11px] font-semibold text-slate-500">Active filters:</span>
+                  <span className="text-xs font-semibold text-slate-500">Active filters:</span>
                   {sourceFilter !== 'ALL' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 text-[11px] font-medium border border-purple-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 text-xs font-medium border border-purple-200">
                       <span>Source: {sourceFilter === 'COUNT' ? 'Physical Count (ቆጠራ)' : 'Regular Receipts'}</span>
                       <button
                         type="button"
@@ -2845,7 +2845,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {staleOnly && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 text-[11px] font-medium border border-amber-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 text-xs font-medium border border-amber-200">
                       <span>In store over {STALE_IN_STORE_DAYS} days</span>
                       <button
                         type="button"
@@ -2859,7 +2859,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {locationFilter !== 'ALL' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Store: {storeLocationLabel(locations.find((l) => l.id === locationFilter) || ({ nameEn: locationFilter } as any))}</span>
                       <button
                         type="button"
@@ -2873,7 +2873,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {categoryFilter !== 'ALL' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Category: {CATEGORY_OPTIONS.find((c) => c.value === categoryFilter)?.label || categoryFilter}</span>
                       <button
                         type="button"
@@ -2887,7 +2887,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {typeFilter !== 'ALL' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Type: {ITEM_TYPE_OPTIONS.find((t) => t.value === typeFilter)?.label || typeFilter}</span>
                       <button
                         type="button"
@@ -2901,7 +2901,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {departmentFilter !== 'ALL' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Directorate: {departments.find((d) => d.id === departmentFilter)?.nameEn || departmentFilter}</span>
                       <button
                         type="button"
@@ -2915,7 +2915,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {programFilter !== 'ALL' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Project: {programFilter}</span>
                       <button
                         type="button"
@@ -2929,7 +2929,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {search && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Search: "{search}"</span>
                       <button
                         type="button"
@@ -2943,7 +2943,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   {(sortColumn !== 'activity' || sortDirection !== 'desc') && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                       <span>Sorted by {SORT_LABELS[sortColumn]} ({sortDirection === 'asc' ? 'ascending' : 'descending'})</span>
                       <button
                         type="button"
@@ -3001,7 +3001,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-[13px]">
+                  <table className="w-full min-w-[720px] text-left text-sm">
                     <thead className={table.headRow}>
                       <tr>
                         <SortableHeader
@@ -3080,7 +3080,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                                   <td colSpan={7} className="px-5 py-3 border-l-4 border-l-emerald-600">
                                     <div className="rounded-lg border border-slate-200/90 bg-white overflow-hidden shadow-xs">
                                       <table className="min-w-full text-left text-xs divide-y divide-slate-100" aria-label={`Line items in ${entry.slip}`}>
-                                        <thead className="bg-slate-100/90 text-slate-700 font-semibold text-[11px]">
+                                        <thead className="bg-slate-100/90 text-slate-700 font-semibold text-xs">
                                           <tr>
                                             <th className="px-3.5 py-2.5 w-16">Line #</th>
                                             <th className="px-3.5 py-2.5 w-32">Asset Tag</th>
@@ -3110,7 +3110,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                                                 <td className="px-3.5 py-2.5 font-mono font-medium text-slate-800">{assetTag}</td>
                                                 <td className="px-3.5 py-2.5">
                                                   {hasSerial ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-50 text-amber-900 border border-amber-200/90">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-amber-50 text-amber-900 border border-amber-200/90">
                                                       [SN: {item.serialNumber}]
                                                     </span>
                                                   ) : (
@@ -3294,7 +3294,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       >
                         <div className="min-w-0">
                           <p className="font-semibold truncate text-slate-900">{it.name}</p>
-                          <p className="text-[11px] font-mono text-slate-500">
+                          <p className="text-xs font-mono text-slate-500">
                             {it.itemCode} · Qty: {it.quantity || 1} · {costOf(it) > 0 ? formatETB(costOf(it)) : '—'}
                           </p>
                         </div>

@@ -96,9 +96,9 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
           <h1 className="flex items-center gap-2 text-lg font-bold text-ink">
             <PackagePlus className="h-5 w-5 text-moa-green" />
             Receive goods
-            <span className="text-[13px] font-semibold text-ink-muted">Model 19</span>
+            <span className="text-sm font-semibold text-ink-muted">Model 19</span>
           </h1>
-          <p className="text-[13px] text-ink-muted">Enter the Model 19 from IFMIS, or read it from its PDF. It goes to the Team Leader for approval.</p>
+          <p className="text-sm text-ink-muted">Enter the Model 19 from IFMIS, or read it from its PDF. It goes to the Team Leader for approval.</p>
         </div>
         {/* Several vouchers at once (PDFs, photos or the IFMIS Excel export) are read on Import from IFMIS */}
         <button type="button" onClick={() => onNavigate('import')} className={btn.secondary}>
@@ -109,8 +109,8 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
 
       {sent ? (
         <section role="status" className="rounded-[10px] border border-emerald-200 bg-emerald-50 p-5 space-y-3">
-          <h2 className="text-[15px] font-bold text-emerald-900">Sent for approval</h2>
-          <p className="text-[13px] text-emerald-900">The Team Leader endorses it, then the Department Head approves. The items can be issued once it's approved.</p>
+          <h2 className="text-lg font-bold text-emerald-900">Sent for approval</h2>
+          <p className="text-sm text-emerald-900">The Team Leader endorses it, then the Department Head approves. The items can be issued once it's approved.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={another} className={btn.primary}>
               Receive another delivery
@@ -140,7 +140,7 @@ export const ReceivePage: React.FC<ReceivePageProps> = ({ onNavigate }) => {
               }}
             />
           ) : (
-            <p className="py-8 text-center text-[13px] text-ink-muted">No store is set up yet. A System Administrator adds stores under Settings → Stores.</p>
+            <p className="py-8 text-center text-sm text-ink-muted">No store is set up yet. A System Administrator adds stores under Settings → Stores.</p>
           )}
         </section>
       )}

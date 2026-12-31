@@ -136,7 +136,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const itemClass = (isActive: boolean) =>
     `group relative w-full flex items-center ${
       collapsed ? 'justify-center px-0 h-10' : 'gap-3 px-3 py-2.5'
-    } rounded-[5px] text-[13px] transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
+    } rounded-[5px] text-sm transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
       isActive
         ? 'bg-nav-active border border-transparent text-white font-semibold'
         : 'text-nav-text hover:bg-nav-hover hover:text-white font-medium border border-transparent'
@@ -151,7 +151,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const importClass = (isActive: boolean) =>
     `group relative w-full flex items-center ${
       collapsed ? 'justify-center px-0 h-10' : 'gap-3 px-3 py-2.5'
-    } mb-2 rounded-[5px] text-[13px] font-bold transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 text-white ${
+    } mb-2 rounded-[5px] text-sm font-bold transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 text-white ${
       isActive ? 'bg-moa-green-hover' : 'bg-moa-green hover:bg-moa-green-hover'
     }`;
 
@@ -196,7 +196,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         <Icon className={iconClass(isActive)} />
         {!collapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
         {!collapsed && item.formTag && !showCount && (
-          <span className="text-[10px] font-mono font-medium text-nav-muted">
+          <span className="text-xs font-mono font-medium text-nav-muted">
             {item.formTag}
           </span>
         )}
@@ -261,13 +261,13 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                   type="button"
                   onClick={() => setActiveTab(o.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
+                  className={`group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
                     isActive ? 'bg-nav-active text-white font-semibold' : 'text-nav-text hover:bg-nav-hover hover:text-white font-medium'
                   }`}
                 >
                   <OpIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-nav-muted group-hover:text-white'}`} />
                   <span className="flex-1 text-left truncate">{o.label}</span>
-                  {o.formTag && <span className="text-[10px] font-mono font-medium text-nav-muted">{o.formTag}</span>}
+                  {o.formTag && <span className="text-xs font-mono font-medium text-nav-muted">{o.formTag}</span>}
                 </button>
               );
             })}
@@ -314,7 +314,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             <div key={section.id} className="space-y-1">
               {!collapsed && section.id === 'insights' && (
                 <div className="flex items-center gap-2 px-3 pt-2 pb-1 select-none">
-                  <span className="text-[11px] font-medium text-nav-muted">{section.label}</span>
+                  <span className="text-xs font-medium text-nav-muted">{section.label}</span>
                   <div className="flex-1 border-t border-nav-rule" />
                 </div>
               )}
@@ -356,7 +356,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               <div className="mt-1 ml-4 pl-2.5 border-l border-nav-rule space-y-1.5 pb-1">
                 {settingsGroups.map((group) => (
                   <div key={group.label}>
-                    <p className="px-2 pt-1 pb-1 text-[11px] font-medium text-nav-muted">{group.label}</p>
+                    <p className="px-2 pt-1 pb-1 text-xs font-medium text-nav-muted">{group.label}</p>
                     <div className="space-y-0.5">
                       {group.items.map((sub) => {
                         const isActive = activeTab === sub.id;
@@ -366,7 +366,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                             key={sub.id}
                             onClick={() => setActiveTab(sub.id)}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
+                            className={`group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
                               isActive
                                 ? 'bg-nav-active text-white font-semibold'
                                 : 'text-nav-text hover:bg-nav-hover hover:text-white font-medium'
@@ -423,7 +423,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                   <span className="block font-semibold text-xs text-white truncate">
                     {user.fullNameEn || ROLE_TITLES[role] || role}
                   </span>
-                  <span className="block text-[11px] text-nav-muted truncate mt-0.5">
+                  <span className="block text-xs text-nav-muted truncate mt-0.5">
                     {ROLE_TITLES[role] || role}
                   </span>
                 </div>
@@ -455,17 +455,17 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                     {user.fullNameEn || ROLE_TITLES[role] || role}
                   </span>
                   {user.email && (
-                    <span className="block text-[10px] text-nav-muted font-mono truncate mt-0.5">
+                    <span className="block text-xs text-nav-muted font-mono truncate mt-0.5">
                       {user.email}
                     </span>
                   )}
                   <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-nav-active text-white border border-transparent">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-xs font-semibold bg-nav-active text-white border border-transparent">
                       <Shield className="w-2.5 h-2.5" />
                       {ROLE_TITLES[role] || role}
                     </span>
                     {user.payrollId && (
-                      <span className="text-[10px] text-nav-muted font-mono">
+                      <span className="text-xs text-nav-muted font-mono">
                         ID: {user.payrollId}
                       </span>
                     )}
@@ -545,7 +545,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             className="pointer-events-none fixed z-[70] -translate-y-1/2 rounded-[3px] bg-slate-900 px-2.5 py-1.5 text-white shadow-lg animate-fadeIn"
           >
             <span className="block text-xs font-semibold">{tip.label}</span>
-            {tip.hint && <span className="block text-[10px] text-slate-300">{tip.hint}</span>}
+            {tip.hint && <span className="block text-xs text-slate-300">{tip.hint}</span>}
           </div>,
           document.body,
         )}

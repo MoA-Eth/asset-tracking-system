@@ -158,7 +158,7 @@ const StoreMen: React.FC<{ store: Store; canManage: boolean; employees: Employee
         {men.map((k) => (
           <span key={k.employeeId} className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 py-1 pl-3 pr-2 font-medium text-emerald-900">
             {k.fullNameEn}
-            <span className="font-mono text-[10px] text-emerald-700/70">{k.payrollId}</span>
+            <span className="font-mono text-xs text-emerald-700/70">{k.payrollId}</span>
             {canManage && (
               <button
                 type="button"
@@ -314,7 +314,7 @@ export const StoresPage: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by store, address or location…"
               aria-label="Search stores and locations"
-              className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
+              className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
             />
           </div>
 
@@ -366,7 +366,7 @@ export const StoresPage: React.FC = () => {
         {/* Active filter chips */}
         {statusFilter !== 'ACTIVE' && (
           <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 mt-2.5">
-            <span className="text-[11px] font-medium text-slate-500">Active filters:</span>
+            <span className="text-xs font-medium text-slate-500">Active filters:</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
               <span>Status: {statusFilter === 'INACTIVE' ? 'Deactivated' : 'All'}</span>
               <button
@@ -381,7 +381,7 @@ export const StoresPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setStatusFilter('ACTIVE')}
-              className="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
+              className="text-xs font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
             >
               Clear all
             </button>
@@ -442,7 +442,7 @@ export const StoresPage: React.FC = () => {
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className={`text-sm font-bold ${store.isActive ? 'text-slate-900' : 'text-slate-500'}`}>{store.name}</h3>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {[store.address, plural(store.locations.length, 'location'), canManage ? `${plural(held, 'item record')} in store` : null]
                         .filter(Boolean)
                         .join(' · ')}
@@ -495,7 +495,7 @@ export const StoresPage: React.FC = () => {
                 />
 
                 {/* Its locations */}
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-sm">
                   <thead>
                     <tr className={table.headRow}>
                       <SortableHeader

@@ -121,7 +121,7 @@ export const ProfilePage: React.FC = () => {
                 <BadgeCheck className="w-3.5 h-3.5 text-emerald-300" />
                 <span>{roleTitle}</span>
                 {roleTitleAm && (
-                  <span className="text-[11px] text-emerald-200/90 font-normal">({roleTitleAm})</span>
+                  <span className="text-xs text-emerald-200/90 font-normal">({roleTitleAm})</span>
                 )}
               </span>
             </div>
@@ -165,7 +165,7 @@ export const ProfilePage: React.FC = () => {
           {/* Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="rounded-md p-3.5 bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition">
-              <div className="flex items-center justify-between text-slate-400 text-[11px] font-medium">
+              <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
                 <span className="flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-slate-500" />
                   <span>Full Name &bull; ሙሉ ስም</span>
@@ -175,14 +175,14 @@ export const ProfilePage: React.FC = () => {
                 {user?.fullNameEn || '—'}
               </div>
               {user?.fullNameAm && (
-                <div className="text-[11px] text-slate-600 font-sans mt-0.5 truncate">
+                <div className="text-xs text-slate-600 font-sans mt-0.5 truncate">
                   {user.fullNameAm}
                 </div>
               )}
             </div>
 
             <div className="rounded-md p-3.5 bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition">
-              <div className="flex items-center justify-between text-slate-400 text-[11px] font-medium">
+              <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
                 <span className="flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5 text-slate-500" />
                   <span>Sign-in Email &bull; ኢሜይል</span>
@@ -205,13 +205,13 @@ export const ProfilePage: React.FC = () => {
               <div className="mt-1.5 font-mono font-medium text-xs text-slate-900 truncate">
                 {user?.email || '—'}
               </div>
-              <div className="text-[11px] text-emerald-700 font-medium mt-0.5">
+              <div className="text-xs text-emerald-700 font-medium mt-0.5">
                 Primary authentication ID
               </div>
             </div>
 
             <div className="rounded-md p-3.5 bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition">
-              <div className="flex items-center justify-between text-slate-400 text-[11px] font-medium">
+              <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
                 <span className="flex items-center gap-1.5">
                   <IdCard className="w-3.5 h-3.5 text-slate-500" />
                   <span>Payroll ID &bull; የደመወዝ መለያ</span>
@@ -234,46 +234,46 @@ export const ProfilePage: React.FC = () => {
               <div className="mt-1.5 font-mono font-semibold text-xs text-slate-900 truncate">
                 {user?.payrollId || 'Not assigned'}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-xs text-slate-500 mt-0.5">
                 FDRE Civil Service identifier
               </div>
             </div>
 
             <div className="rounded-md p-3.5 bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition">
-              <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-medium">
+              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
                 <Building2 className="w-3.5 h-3.5 text-slate-500" />
                 <span>Directorate &bull; የስራ ክፍል</span>
               </div>
               <div className="mt-1.5 font-semibold text-xs text-slate-900 truncate">
                 {deptDisplay}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-xs text-slate-500 mt-0.5">
                 Assigned organizational unit
               </div>
             </div>
 
             <div className="rounded-md p-3.5 bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition">
-              <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-medium">
+              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
                 <Phone className="w-3.5 h-3.5 text-slate-500" />
                 <span>Contact Phone &bull; ስልክ ቁጥር</span>
               </div>
               <div className="mt-1.5 font-mono text-xs text-slate-900 truncate">
                 {user?.phone || 'Not recorded'}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="text-xs text-slate-500 mt-0.5">
                 Official contact telephone
               </div>
             </div>
 
             <div className="rounded-md p-3.5 bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition">
-              <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-medium">
+              <div className="flex items-center gap-1.5 text-slate-400 text-xs font-medium">
                 <Shield className="w-3.5 h-3.5 text-slate-500" />
                 <span>System Role &bull; የስርዓት ሚና</span>
               </div>
               <div className="mt-1.5 font-semibold text-xs text-emerald-800 truncate">
                 {roleTitle}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
+              <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                 <span>{user?.permissions?.length ? `${user.permissions.length} active permissions` : 'Standard role access'}</span>
               </div>
             </div>
@@ -315,7 +315,7 @@ export const ProfilePage: React.FC = () => {
               <span className="block text-xs font-bold text-slate-900">
                 Active Authenticated Session
               </span>
-              <span className="block text-[11px] text-slate-500 mt-0.5">
+              <span className="block text-xs text-slate-500 mt-0.5">
                 Signed in as <span className="font-mono text-emerald-800 font-semibold">{user?.email}</span> &bull; Security token valid
               </span>
             </div>
@@ -333,7 +333,7 @@ export const ProfilePage: React.FC = () => {
       </section>
 
       <p
-        className="text-center text-[11px] font-mono text-slate-400 pt-2"
+        className="text-center text-xs font-mono text-slate-400 pt-2"
         title={APP_COMMIT ? `Commit ${APP_COMMIT}` : undefined}
       >
         FDRE Ministry of Agriculture &bull; Asset Tracking System &bull; Version {APP_VERSION}

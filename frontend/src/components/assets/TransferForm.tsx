@@ -1282,7 +1282,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
       <Part
         title={rows.length > 1 ? `Assets (${rows.length})` : 'Asset'}
         aside={
-          <span className="text-[11px] text-slate-500">
+          <span className="text-xs text-slate-500">
             Fixed assets in store and assets issued to a custodian are listed. Consumables are issued, not transferred.
           </span>
         }
@@ -1320,7 +1320,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
                         {editTransfer ? (
                           <p className="pt-2 text-slate-800">
                             <span className="font-mono font-semibold">{editTransfer.itemCode}</span> — {editTransfer.itemName}
-                            <span className="block text-[10px] text-slate-500">
+                            <span className="block text-xs text-slate-500">
                               The asset can't be changed. To transfer a different asset, ask an approver to reject this request.
                             </span>
                           </p>
@@ -1338,7 +1338,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
                               groups={optionsFor(row)}
                             />
                             {item && (
-                              <p className="mt-0.5 text-[10px] text-slate-500">
+                              <p className="mt-0.5 text-xs text-slate-500">
                                 Tag: <span className="font-mono">{item.itemCode}</span>
                                 {item.serialNumber ? ` · S/N: ${item.serialNumber}` : ''}
                               </p>
@@ -1648,7 +1648,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
-                  <p className="text-[11px] text-slate-500">Add any additional vehicle spare parts, tools, or items not listed above.</p>
+                  <p className="text-xs text-slate-500">Add any additional vehicle spare parts, tools, or items not listed above.</p>
                 </div>
                 <button
                   type="button"

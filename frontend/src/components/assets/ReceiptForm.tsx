@@ -1732,12 +1732,12 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
             className={cellClass({ invalid: !!fieldErrors.error('itemName') || !!primaryDuplicateAs })}
           />
           {primaryDuplicateAs && (
-            <p role="status" className="mt-0.5 text-[10px] font-semibold text-rose-600">
+            <p role="status" className="mt-0.5 text-xs font-semibold text-rose-600">
               Already received as {primaryDuplicateAs} (Model 19 No. {ifmisSlipNumber.trim()}). Duplicate entrance is not permitted.
             </p>
           )}
           {!primaryDuplicateAs && descInfo.count > 0 && (
-            <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded border border-sky-200 dark:border-sky-800">
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded border border-sky-200 dark:border-sky-800">
               <span className="font-medium">
                 Inventory note: {descInfo.count} item{descInfo.count > 1 ? 's' : ''} with similar description already in store
               </span>
@@ -1847,8 +1847,8 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
         />
       </td>
       <td className={`px-2.5 py-2.5 text-right font-mono tabular-nums text-slate-800 font-semibold text-xs whitespace-nowrap ${rowText}`}>
-        {money(totalAmount)} <span className="text-[10px] text-slate-400 font-normal">ETB</span>
-        {vatApplicable && vat1 > 0 && <span className="block text-[10px] font-normal text-emerald-700">incl. VAT {money(vat1)}</span>}
+        {money(totalAmount)} <span className="text-xs text-slate-400 font-normal">ETB</span>
+        {vatApplicable && vat1 > 0 && <span className="block text-xs font-normal text-emerald-700">incl. VAT {money(vat1)}</span>}
       </td>
       <td className="px-1 py-2.5 text-center" />
     </tr>
@@ -1902,7 +1902,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
                   <span className="font-mono font-bold text-slate-700">{c.existingItemCode}</span>{' '}
                   ({c.existingItemName}) on Model 19{' '}
                   <span className="font-mono font-bold text-slate-700">#{c.existingSlipNumber}</span>{' '}
-                  <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${c.existingStatus === 'AVAILABLE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                  <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${c.existingStatus === 'AVAILABLE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                     {c.existingStatus.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -1976,10 +1976,10 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
               className={`${input({ mono: true, invalid: !!fieldErrors.error('model19No') })} font-semibold`}
             />
             {checkingSlip && (
-              <span className="block mt-0.5 text-[10px] text-slate-500 font-normal">Checking voucher…</span>
+              <span className="block mt-0.5 text-xs text-slate-500 font-normal">Checking voucher…</span>
             )}
             {dbSlipInfo.exists && !isEdit && (
-              <p className="mt-1 text-[10px] text-amber-800 bg-amber-50 rounded px-1.5 py-0.5 border border-amber-200">
+              <p className="mt-1 text-xs text-amber-800 bg-amber-50 rounded px-1.5 py-0.5 border border-amber-200">
                 Notice: Model 19 No. {dbSlipInfo.checkedSlip} already has {dbSlipInfo.count} item{dbSlipInfo.count === 1 ? '' : 's'} registered{dbSlipInfo.items[0]?.storeName ? ` (${dbSlipInfo.items[0].storeName})` : ''}.
               </p>
             )}
@@ -1988,15 +1988,15 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
           <Field label="PO number" optional htmlFor="stock-in-po" hint="As printed on the Model 19">
             <input id="stock-in-po" type="text" placeholder="e.g. PO-2024-001" value={poNumber} onChange={(e) => setPoNumber(e.target.value)} className={input({ mono: true })} />
             {checkingPo && (
-              <span className="block mt-0.5 text-[10px] text-slate-500 font-normal">Checking PO history…</span>
+              <span className="block mt-0.5 text-xs text-slate-500 font-normal">Checking PO history…</span>
             )}
             {dbPoInfo.exists && !isEdit && !isExactDuplicateVoucher && (
-              <p className="mt-1 text-[10px] text-blue-700 bg-blue-50 rounded px-1.5 py-0.5 border border-blue-200">
+              <p className="mt-1 text-xs text-blue-700 bg-blue-50 rounded px-1.5 py-0.5 border border-blue-200">
                 PO delivery history: {dbPoInfo.receiptCount} prior receipt{dbPoInfo.receiptCount === 1 ? '' : 's'} recorded ({dbPoInfo.totalItems} items total).
               </p>
             )}
             {isExactDuplicateVoucher && (
-              <p className="mt-1 text-[10px] font-semibold text-rose-700 bg-rose-50 rounded px-1.5 py-0.5 border border-rose-200">
+              <p className="mt-1 text-xs font-semibold text-rose-700 bg-rose-50 rounded px-1.5 py-0.5 border border-rose-200">
                 Warning: Model 19 #{ifmisSlipNumber.trim()} under PO #{poNumber.trim()} has already been registered in the system.
               </p>
             )}
@@ -2053,7 +2053,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
       </Part>
 
       <Part title={`Items (${extraLines.length + 1})`}>
-        <p className="-mt-1 mb-2 text-[11px] text-slate-500">
+        <p className="-mt-1 mb-2 text-xs text-slate-500">
           {!donation
             ? `${ITEM_CODE_RULE} Click the badge under a code to change the type.`
             : 'IFMIS inventory item codes are optional for donation receipts.'}
@@ -2153,7 +2153,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-800">Vehicle & Machinery Details</p>
-                <p className="text-[11px] text-slate-500">Record chassis number, plate, engine, accessories checklist, and spare parts.</p>
+                <p className="text-xs text-slate-500">Record chassis number, plate, engine, accessories checklist, and spare parts.</p>
               </div>
             </div>
             <button
@@ -2245,7 +2245,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
-                    <p className="text-[11px] text-slate-500">Add any additional vehicle spare parts, tools, or items not listed above.</p>
+                    <p className="text-xs text-slate-500">Add any additional vehicle spare parts, tools, or items not listed above.</p>
                   </div>
                   <button
                     type="button"

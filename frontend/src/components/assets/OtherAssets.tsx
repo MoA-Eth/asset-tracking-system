@@ -33,17 +33,17 @@ export const OtherAssets: React.FC<{
           <span className="min-w-0">
             <span className="font-mono font-semibold text-slate-800">{o.code}</span>
             {o.name && <span className="ml-2 text-slate-700">{o.name}</span>}
-            {o.problem && <span className="mt-0.5 block text-[11px] text-amber-800">{o.problem}</span>}
+            {o.problem && <span className="mt-0.5 block text-xs text-amber-800">{o.problem}</span>}
           </span>
           <span className="flex shrink-0 items-center gap-2">
-            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${o.problem ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${o.problem ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
               {o.problem ? notLabel : okLabel}
             </span>
             <button
               type="button"
               onClick={() => onLeaveOut(o.key)}
               aria-label={`Leave out ${o.code}`}
-              className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
+              className="text-xs font-semibold text-slate-500 hover:text-rose-600 cursor-pointer"
             >
               Leave out
             </button>

@@ -74,7 +74,7 @@ export const Row: React.FC<{ label: string; children?: React.ReactNode; mono?: b
 
 export const Section: React.FC<{ title: string; icon: React.ElementType; children: React.ReactNode }> = ({ title, icon: Icon, children }) => (
   <section className="rounded-md border border-slate-200 bg-white">
-    <h4 className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 bg-slate-50 rounded-t-md text-[11px] font-bold text-slate-600">
+    <h4 className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-200 bg-slate-50 rounded-t-md text-xs font-bold text-slate-600">
       <Icon className="w-3.5 h-3.5 text-emerald-700" />
       {title}
     </h4>
@@ -92,7 +92,7 @@ export const HistoryList: React.FC<{ history?: ItemWithRelations['history'] }> =
         <li key={h.id} className="py-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <span className="font-semibold text-slate-900">{actionText(h.action)}</span>
-            <span className="text-[11px] text-slate-500 font-mono">{h.dateEc} E.C. · {h.dateGc}</span>
+            <span className="text-xs text-slate-500 font-mono">{h.dateEc} E.C. · {h.dateGc}</span>
           </div>
           <p className="text-slate-600">
             {withRoleNames(h.performedBy)}
@@ -229,7 +229,7 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ itemId, ap
                       </Row>
                       {d?.condition && (
                         <Row label="Return condition">
-                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold ${
                             d.condition === 'GOOD' ? 'bg-emerald-100 text-emerald-800' :
                             d.condition === 'NEEDS_REPAIR' ? 'bg-amber-100 text-amber-800' :
                             'bg-red-100 text-red-800'

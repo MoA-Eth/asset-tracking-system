@@ -57,7 +57,7 @@ export const ApprovalSteps: React.FC<{ approval: TransactionApproval }> = ({ app
     {approvalSteps(approval).map((s) => (
       <li key={s.who} className={`border-t-[3px] pt-1.5 ${BAR[s.tone]}`}>
         <span className="block text-xs font-semibold text-ink">{s.who}</span>
-        <span className="block text-[11px] text-ink-muted">{s.state}</span>
+        <span className="block text-xs text-ink-muted">{s.state}</span>
       </li>
     ))}
   </ol>
@@ -93,7 +93,7 @@ export const ApprovalVoucher: React.FC<{ approval: TransactionApproval; onOpen: 
         <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
         <div>
           <p className="font-bold text-amber-900">No signed voucher attached</p>
-          <p className="text-[11px] text-amber-900/80">Send it back if the signed paper voucher is needed first.</p>
+          <p className="text-xs text-amber-900/80">Send it back if the signed paper voucher is needed first.</p>
         </div>
       </div>
     );
@@ -105,7 +105,7 @@ export const ApprovalVoucher: React.FC<{ approval: TransactionApproval; onOpen: 
           <FileText className="h-5 w-5 shrink-0 text-emerald-700" />
           <div className="min-w-0">
             <p className="truncate font-bold text-slate-900">{signed ? 'Signed voucher attached' : 'Read from IFMIS · no signed copy attached'}</p>
-            <p className="truncate text-[11px] text-slate-500">{getSlipDisplayName(url)} · compare the names and tags before you decide</p>
+            <p className="truncate text-xs text-slate-500">{getSlipDisplayName(url)} · compare the names and tags before you decide</p>
           </div>
         </div>
         <div className="flex shrink-0 gap-1.5">

@@ -247,7 +247,7 @@ export const AuditLogsPage: React.FC = () => {
               placeholder="Search by person, action, slip number or description…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
+              className="w-full pl-9 pr-4 py-2 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
             />
           </div>
 
@@ -364,9 +364,9 @@ export const AuditLogsPage: React.FC = () => {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-left text-[13px]">
+              <table className="w-full min-w-[860px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-100 text-[13px] font-normal text-slate-600">
+                  <tr className="border-b border-slate-200 bg-slate-100 text-sm font-normal text-slate-600">
                     <th scope="col" className="w-8 px-2 py-2"><span className="sr-only">Details</span></th>
                     <SortableHeader
                       label="Date & time"
@@ -439,7 +439,7 @@ export const AuditLogsPage: React.FC = () => {
                             <span className="block text-xs text-slate-500">{roleName(log.userRole)}</span>
                           </td>
                           <td className="px-3 py-2">
-                            <span className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-medium ${KIND_TONE[activityKind(log.action)]}`}>
+                            <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${KIND_TONE[activityKind(log.action)]}`}>
                               {actionLabel(log.action)}
                             </span>
                           </td>
@@ -454,7 +454,7 @@ export const AuditLogsPage: React.FC = () => {
                             <td />
                             <td colSpan={5} className="px-3 pb-3.5 pt-1">
                               <AuditEntryDetails log={log} context={context} />
-                              <p className="mt-2 font-mono text-[10px] text-slate-400">
+                              <p className="mt-2 font-mono text-xs text-slate-400">
                                 Entry {log.id} · {log.timestampGc} G.C.
                               </p>
                             </td>

@@ -113,7 +113,7 @@ export const Toast: React.FC<ToastProps> = ({
 
         <div className="min-w-0 flex-1 pt-0.5">
           <span className="sr-only">{style.label}: </span>
-          <p className="text-[13px] font-semibold leading-5 text-slate-900">{title}</p>
+          <p className="text-sm font-semibold leading-5 text-slate-900">{title}</p>
           {message && <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{message}</p>}
         </div>
 

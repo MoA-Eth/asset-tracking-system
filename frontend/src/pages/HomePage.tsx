@@ -72,8 +72,8 @@ const ListPanel: React.FC<{ title: string; action?: { label: string; onClick: ()
   <section className="rounded-2xl border border-slate-200/85 bg-white p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)]">
     <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
       <div className="flex items-center gap-2">
-        <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{title}</h2>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">{title}</h2>
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
           {count}
         </span>
       </div>
@@ -96,12 +96,12 @@ const RequestRow: React.FC<{ lead: TransactionApproval; members: TransactionAppr
     <li className="flex items-center gap-3 py-2.5 text-xs hover:bg-slate-50/70 -mx-2 px-2 rounded-lg transition-colors">
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-slate-900">{what}</p>
-        <p className="truncate text-[11px] text-slate-500 mt-0.5">
+        <p className="truncate text-xs text-slate-500 mt-0.5">
           <span className="capitalize font-medium text-slate-700">{kind}</span> · {voucherName(lead.transactionType)} {lead.ifmisSlipNumber}
           {note ? ` · ${note}` : ''}
         </p>
       </div>
-      <span className={`shrink-0 tabular-nums text-[11px] px-2.5 py-0.5 rounded-full font-medium ${days > 3 ? 'bg-amber-50 text-amber-800 border border-amber-200 font-semibold' : 'bg-slate-50 text-slate-600 border border-slate-200'}`}>
+      <span className={`shrink-0 tabular-nums text-xs px-2.5 py-0.5 rounded-full font-medium ${days > 3 ? 'bg-amber-50 text-amber-800 border border-amber-200 font-semibold' : 'bg-slate-50 text-slate-600 border border-slate-200'}`}>
         {days === 0 ? 'today' : `${plural(days, 'day')}`}
       </span>
     </li>
@@ -306,7 +306,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
             {accessChanges.slice(0, 6).map((l) => (
               <li key={l.id} className="py-2 text-xs">
                 <p className="truncate text-slate-900">{l.details}</p>
-                <p className="text-[11px] text-slate-500">{l.userName} · {l.timestampEc ? `${l.timestampEc} E.C.` : shortDate(l.timestampGc)}</p>
+                <p className="text-xs text-slate-500">{l.userName} · {l.timestampEc ? `${l.timestampEc} E.C.` : shortDate(l.timestampGc)}</p>
               </li>
             ))}
           </ListPanel>
@@ -340,7 +340,7 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
           <Card label="My directorate holds" value={plural(f.heldUnits, 'fixed asset')} note={`and ${plural(f.heldConsumables, 'consumable item')}, issued to it`} onClick={toAssets} action="See assets" />
         </div>
         {f.forChief > 0 && (
-          <p className="text-[11px] text-slate-500">{plural(f.forChief, 'request')} above 10 million birr {f.forChief === 1 ? 'goes' : 'go'} to the Chief Director.</p>
+          <p className="text-xs text-slate-500">{plural(f.forChief, 'request')} above 10 million birr {f.forChief === 1 ? 'goes' : 'go'} to the Chief Director.</p>
         )}
         <ListPanel title="Waiting for my approval, oldest first" count={f.forHead.length} empty="Nothing is waiting for you." action={{ label: 'Open approvals', onClick: toApprovals }}>
           {f.forHead.slice(0, 6).map((r) => <RequestRow key={r.lead.id} lead={r.lead} members={r.members} today={today} />)}
@@ -399,14 +399,14 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
                   className="rounded-lg bg-purple-50/70 p-2 border border-purple-100/80 text-left hover:bg-purple-100/80 transition-colors cursor-pointer group/tile"
                   title="Filter to Fixed Assets count items"
                 >
-                  <span className="block text-[10px] font-bold text-purple-900/70 group-hover/tile:text-purple-900">
+                  <span className="block text-xs font-bold text-purple-900/70 group-hover/tile:text-purple-900">
                     Fixed
                   </span>
                   <span className="block text-xs font-bold text-slate-900 tabular-nums">
-                    {f.countFixedItems} <span className="font-normal text-[10px] text-slate-500">items</span>
+                    {f.countFixedItems} <span className="font-normal text-xs text-slate-500">items</span>
                   </span>
-                  <span className="block text-[11px] font-semibold text-purple-900 tabular-nums">
-                    {f.countFixedUnits.toLocaleString()} <span className="font-normal text-[10px] text-slate-500">units</span>
+                  <span className="block text-xs font-semibold text-purple-900 tabular-nums">
+                    {f.countFixedUnits.toLocaleString()} <span className="font-normal text-xs text-slate-500">units</span>
                   </span>
                 </button>
                 <button
@@ -418,14 +418,14 @@ export const HomePage: React.FC<{ onNavigate: (tab: string) => void; currentRole
                   className="rounded-lg bg-purple-50/70 p-2 border border-purple-100/80 text-left hover:bg-purple-100/80 transition-colors cursor-pointer group/tile"
                   title="Filter to Consumables count items"
                 >
-                  <span className="block text-[10px] font-bold text-purple-900/70 group-hover/tile:text-purple-900">
+                  <span className="block text-xs font-bold text-purple-900/70 group-hover/tile:text-purple-900">
                     Consumable
                   </span>
                   <span className="block text-xs font-bold text-slate-900 tabular-nums">
-                    {f.countConsumableItems} <span className="font-normal text-[10px] text-slate-500">items</span>
+                    {f.countConsumableItems} <span className="font-normal text-xs text-slate-500">items</span>
                   </span>
-                  <span className="block text-[11px] font-semibold text-purple-900 tabular-nums">
-                    {f.countConsumableUnits.toLocaleString()} <span className="font-normal text-[10px] text-slate-500">units</span>
+                  <span className="block text-xs font-semibold text-purple-900 tabular-nums">
+                    {f.countConsumableUnits.toLocaleString()} <span className="font-normal text-xs text-slate-500">units</span>
                   </span>
                 </button>
               </div>

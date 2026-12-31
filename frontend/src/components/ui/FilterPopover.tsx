@@ -104,7 +104,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
         <ListFilter className={`w-3.5 h-3.5 shrink-0 transition-colors ${hasActive || isOpen ? 'text-emerald-800' : 'text-slate-700'}`} />
         {showText && <span className="hidden sm:inline">{label}</span>}
         {hasActive && (
-          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-moa-green px-1 text-[10px] font-bold text-white leading-none">
+          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-moa-green px-1 text-xs font-bold text-white leading-none">
             {activeCount}
           </span>
         )}
@@ -208,7 +208,7 @@ export const FilterSection: React.FC<{
       <label htmlFor={htmlFor} className="block text-xs font-semibold text-slate-700">
         {label}
       </label>
-      {badge && <span className="text-[10px] text-slate-400 font-medium">{badge}</span>}
+      {badge && <span className="text-xs text-slate-400 font-medium">{badge}</span>}
     </div>
     {children}
   </div>
@@ -281,7 +281,7 @@ export const FilterSelect: React.FC<{
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex h-9 w-full items-center justify-between gap-2 rounded-[3px] border bg-white px-3 py-1.5 text-left text-[13px] transition cursor-pointer select-none shadow-2xs ${
+        className={`flex h-9 w-full items-center justify-between gap-2 rounded-[3px] border bg-white px-3 py-1.5 text-left text-sm transition cursor-pointer select-none shadow-2xs ${
           isOpen
             ? 'border-emerald-700 ring-1 ring-emerald-700 text-slate-900'
             : 'border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-50/50'
@@ -299,7 +299,7 @@ export const FilterSelect: React.FC<{
 
       {/* Dropdown menu options */}
       {isOpen && (
-        <div className="absolute left-0 top-full z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-slate-200 bg-white p-1 shadow-lg animate-fadeIn text-[13px]">
+        <div className="absolute left-0 top-full z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-slate-200 bg-white p-1 shadow-lg animate-fadeIn text-sm">
           {placeholder && (
             <button
               type="button"
@@ -371,7 +371,7 @@ export const FilterPill: React.FC<{
       <>
         {' '}
         <span
-          className={`text-[10px] font-mono rounded px-1 py-0.2 leading-tight ${
+          className={`text-xs font-mono rounded px-1 py-0.2 leading-tight ${
             active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
           }`}
         >

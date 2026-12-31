@@ -21,7 +21,7 @@ export const ItemTypeBadge: React.FC<{ type?: ItemType | string | null }> = ({ t
   return (
     <span
       title={itemTypeLabel(type)}
-      className={`inline-block rounded px-1.5 py-px text-[10px] font-semibold leading-4 border ${
+      className={`inline-block rounded px-1.5 py-px text-xs font-semibold leading-4 border ${
         // Violet, a colour no status uses, so the type is never read as a state such as "Receipt pending" (amber)
         consumable ? 'bg-violet-50 text-violet-800 border-violet-200' : 'bg-slate-100 text-slate-700 border-slate-200'
       }`}
@@ -172,7 +172,7 @@ export const RejectionNote: React.FC<{ request: TransactionApproval }> = ({ requ
   const kind = requestLabel(request.transactionType, request.requestDetails).noun;
   const reason = request.reviewRemarks?.trim();
   return (
-    <span className="block max-w-[220px] whitespace-normal text-[10px] leading-snug text-red-700" title={reason}>
+    <span className="block max-w-[220px] whitespace-normal text-xs leading-snug text-red-700" title={reason}>
       <span className="font-semibold">
         {kind.charAt(0).toUpperCase() + kind.slice(1)} {request.status === 'CANCELLED' ? 'cancelled' : 'rejected'}{request.reviewedAtGc ? ` · ${shortDate(request.reviewedAtGc)}` : ''}
       </span>
@@ -187,7 +187,7 @@ export const ReturnedNote: React.FC<{ request: TransactionApproval }> = ({ reque
   const by = request.returnedFromStage === 2 ? 'Department Head' : 'Team Leader';
   const detail = [request.returnedBy?.fullNameEn, shortDate(request.returnedAtGc), reason].filter(Boolean).join(' · ');
   return (
-    <span className="block max-w-[220px] whitespace-normal text-[10px] leading-snug text-amber-800 line-clamp-2" title={detail}>
+    <span className="block max-w-[220px] whitespace-normal text-xs leading-snug text-amber-800 line-clamp-2" title={detail}>
       <span className="text-slate-500">by {by}{reason ? ': ' : ''}</span>
       {reason && <span>{reason}</span>}
     </span>
@@ -204,7 +204,7 @@ export const AssetStatus: React.FC<{ row: AssetRow; partly?: boolean }> = ({ row
       >
         <span className="h-1.5 w-1.5 rounded-full bg-slate-400 inline-block"></span>
         <span>Draft</span>
-        <span className="text-[11px]">📝</span>
+        <span className="text-xs">📝</span>
       </span>
     );
   }
@@ -303,9 +303,9 @@ export const AssetStatus: React.FC<{ row: AssetRow; partly?: boolean }> = ({ row
           {partly ? 'Partly issued' : 'In store'}
           <Clock className="h-3 w-3 text-amber-700" aria-hidden />
         </span>
-        <span className="text-[11px] font-medium leading-tight text-amber-700 whitespace-nowrap">
+        <span className="text-xs font-medium leading-tight text-amber-700 whitespace-nowrap">
           {pending}: {asked.toLocaleString()} of {row.units.toLocaleString()}
-          {stage ? <span className="text-[10px] text-amber-600/80 font-normal ml-1">({stage})</span> : null}
+          {stage ? <span className="text-xs text-amber-600/80 font-normal ml-1">({stage})</span> : null}
         </span>
       </div>
     );

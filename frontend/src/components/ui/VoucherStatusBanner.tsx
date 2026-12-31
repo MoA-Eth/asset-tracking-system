@@ -45,8 +45,8 @@ export const VoucherStatusBanner: React.FC<{ state?: VoucherApprovalState; note?
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
         <p className="text-xs font-bold tracking-wide">{TEXT[state].title}</p>
-        <p className="text-[11px] leading-snug">{TEXT[state].detail}</p>
-        {note && <p className="mt-1 text-[11px] font-semibold leading-snug">{note}</p>}
+        <p className="text-xs leading-snug">{TEXT[state].detail}</p>
+        {note && <p className="mt-1 text-xs font-semibold leading-snug">{note}</p>}
       </div>
     </div>
   );

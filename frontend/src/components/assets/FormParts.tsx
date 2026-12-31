@@ -61,7 +61,7 @@ export const SlipPreview: React.FC<{ ifmisFile: File | null; signedFile: File | 
   if (!shown) return null;
   const fileName = shown.file?.name ?? getSlipDisplayName(shown.url ?? '');
   const tab = (active: boolean) =>
-    `rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`;
+    `rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer ${active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`;
 
   return (
     <Part
@@ -90,7 +90,7 @@ export const SlipPreview: React.FC<{ ifmisFile: File | null; signedFile: File | 
           <SlipContent state={state} fileName={fileName} heightClass="h-[75vh]" />
         </div>
       ) : (
-        <p className="text-[11px] text-slate-500">{fileName}: hidden.</p>
+        <p className="text-xs text-slate-500">{fileName}: hidden.</p>
       )}
     </Part>
   );

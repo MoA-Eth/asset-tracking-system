@@ -296,7 +296,7 @@ export const Model19ImportModal: React.FC<{
             >
               {busy === 'reading' ? <RefreshCw className="h-7 w-7 animate-spin text-emerald-700" /> : <FileSpreadsheet className="h-7 w-7 text-emerald-700" />}
               <span className="text-sm font-semibold text-slate-900">{busy === 'reading' ? `Reading ${fileName}…` : 'Choose the filled-in template (.xlsx)'}</span>
-              <span className="text-[11px] text-slate-500">Excel format (.xlsx) only. The "Model 19 lines" sheet is read directly.</span>
+              <span className="text-xs text-slate-500">Excel format (.xlsx) only. The "Model 19 lines" sheet is read directly.</span>
               <input
                 ref={inputRef}
                 id="model19-import-file"
@@ -392,19 +392,19 @@ export const Model19ImportModal: React.FC<{
                       <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-900">
                         <span>Row {c.row}: {c.itemName}</span>
                         {(c.ifmisItemCode || c.existingIfmisCode) && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-600 border border-slate-200" title="Ethiopian Federal IFMIS Chart of Accounts Commodity Code">
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-mono font-medium text-slate-600 border border-slate-200" title="Ethiopian Federal IFMIS Chart of Accounts Commodity Code">
                             IFMIS: {c.ifmisItemCode || c.existingIfmisCode}
                           </span>
                         )}
                         <span className="text-slate-500 font-normal">({formatETB(c.unitCostETB)})</span>
                       </div>
                       {isAutoExcluded ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800 border border-rose-200">
                           <XCircle className="h-3 w-3 text-rose-600" />
                           Auto-Excluded
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 border border-amber-200">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-900 border border-amber-200">
                           <AlertTriangle className="h-3 w-3 text-amber-600" />
                           Matches existing {c.existingItemCode} in {c.storeName || 'Store'}
                         </span>
@@ -417,10 +417,10 @@ export const Model19ImportModal: React.FC<{
                           <p className="text-xs font-semibold text-rose-900">
                             🚫 Model 19 Voucher Already Registered
                           </p>
-                          <p className="text-[11px] font-semibold text-rose-700 bg-rose-100/70 rounded px-2.5 py-1 inline-block border border-rose-200">
+                          <p className="text-xs font-semibold text-rose-700 bg-rose-100/70 rounded px-2.5 py-1 inline-block border border-rose-200">
                             [Auto-Excluded - Duplicate Voucher Entrance Prohibited]
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {c.message}
                           </p>
                         </div>
@@ -429,10 +429,10 @@ export const Model19ImportModal: React.FC<{
                           <p className="text-xs font-semibold text-rose-900">
                             ❌ Matches DISPOSED Asset {c.existingItemCode} ({c.disposedDate ? `Disposed ${c.disposedDate}` : 'Disposed'})
                           </p>
-                          <p className="text-[11px] font-semibold text-rose-700 bg-rose-100/70 rounded px-2.5 py-1 inline-block border border-rose-200">
+                          <p className="text-xs font-semibold text-rose-700 bg-rose-100/70 rounded px-2.5 py-1 inline-block border border-rose-200">
                             [Auto-Excluded - Cannot import disposed item]
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-slate-500">
                             Government asset disposal regulations strictly prohibit re-registering previously disposed items. This row will be excluded from the import batch.
                           </p>
                         </div>
@@ -462,7 +462,7 @@ export const Model19ImportModal: React.FC<{
                               <div className="text-xs font-bold text-slate-900">
                                 This is a duplicate (Already registered)
                               </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">
+                              <div className="text-xs text-slate-500 mt-0.5">
                                 Skip this row; do not import.
                               </div>
                             </div>
@@ -492,7 +492,7 @@ export const Model19ImportModal: React.FC<{
                               <div className="text-xs font-bold text-slate-900">
                                 This is a new, separate unit
                               </div>
-                              <div className="text-[11px] text-slate-500 mt-0.5">
+                              <div className="text-xs text-slate-500 mt-0.5">
                                 Import it with a new asset ID.
                               </div>
                             </div>
@@ -592,7 +592,7 @@ export const Model19ImportModal: React.FC<{
                         <td className="px-3 py-2 font-mono">
                           <div>{r.model19No || '—'}</div>
                           {r.isHistoricalData && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800 border border-purple-200 mt-0.5 whitespace-nowrap">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200 mt-0.5 whitespace-nowrap">
                               ቆጠራ · Count
                             </span>
                           )}
@@ -605,11 +605,11 @@ export const Model19ImportModal: React.FC<{
                         <td className="px-3 py-2">
                           {statusOf(r)}
                           {problems.length > 0 && (
-                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-rose-700">
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-rose-700">
                               {problems.map((p) => <li key={p}>{p}</li>)}
                             </ul>
                           )}
-                          {refused && 'reason' in refused && <p className="mt-1 text-[11px] text-rose-700">{refused.reason}</p>}
+                          {refused && 'reason' in refused && <p className="mt-1 text-xs text-rose-700">{refused.reason}</p>}
                         </td>
                       </tr>
                     );

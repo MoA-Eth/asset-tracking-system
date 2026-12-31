@@ -33,7 +33,7 @@ export const OfflineBanner: React.FC = () => {
       )}
 
       {isInstallable && !installHidden && (
-        <div className="bg-moa-green-deep text-emerald-50 px-4 py-1.5 text-xs md:text-[13px] flex items-center justify-between gap-3">
+        <div className="bg-moa-green-deep text-emerald-50 px-4 py-1.5 text-xs md:text-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <DownloadCloud className="w-4 h-4 shrink-0 text-emerald-200" />
             <span className="truncate sm:whitespace-normal">Install MoA-ATS on this device to use it offline in the field</span>

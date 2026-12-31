@@ -109,7 +109,7 @@ export const MyAssetsPage: React.FC = () => {
         <>
           {/* Wide screens: one table */}
           <div className="rounded-md hidden overflow-hidden bg-white sm:block shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-sm">
               <thead>
                 <tr className={table.headRow}>
                   <th className="px-3 py-1.5">Asset</th>
@@ -142,12 +142,12 @@ export const MyAssetsPage: React.FC = () => {
                       <td className="px-3 py-2.5 text-right tabular-nums text-slate-900">{units(asset)}</td>
                       <td className="px-3 py-2.5 text-slate-700">
                         {asset.assignedOnGc ?? '—'}
-                        {asset.voucherNo && <span className="block tabular-nums text-[10px] text-slate-500">{asset.voucherNo}</span>}
+                        {asset.voucherNo && <span className="block tabular-nums text-xs text-slate-500">{asset.voucherNo}</span>}
                       </td>
                       <td className="px-3 py-2.5">
                         <span className={`${pill} ${status.tone}`}>{status.label}</span>
                         {status.detail && (
-                          <span className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-500">
+                          <span className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
                             <Clock className="h-3 w-3" />
                             {status.detail}
                           </span>
@@ -183,11 +183,11 @@ export const MyAssetsPage: React.FC = () => {
                     <span className={`${pill} ${status.tone} shrink-0`}>{status.label}</span>
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-slate-700">
-                    <div><dt className="text-[10px] uppercase text-slate-500">Serial no.</dt><dd className="font-mono">{displaySerialNumber(asset.serialNumber)}</dd></div>
-                    <div><dt className="text-[10px] uppercase text-slate-500">Quantity</dt><dd className="font-mono font-semibold">{units(asset)}</dd></div>
-                    <div><dt className="text-[10px] uppercase text-slate-500">Assigned on</dt><dd>{asset.assignedOnGc ?? '—'}</dd></div>
+                    <div><dt className="text-xs uppercase text-slate-500">Serial no.</dt><dd className="font-mono">{displaySerialNumber(asset.serialNumber)}</dd></div>
+                    <div><dt className="text-xs uppercase text-slate-500">Quantity</dt><dd className="font-mono font-semibold">{units(asset)}</dd></div>
+                    <div><dt className="text-xs uppercase text-slate-500">Assigned on</dt><dd>{asset.assignedOnGc ?? '—'}</dd></div>
                   </dl>
-                  {status.detail && <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-500"><Clock className="h-3 w-3" />{status.detail}</p>}
+                  {status.detail && <p className="mt-2 flex items-center gap-1 text-xs text-slate-500"><Clock className="h-3 w-3" />{status.detail}</p>}
                 </li>
               );
             })}
@@ -215,7 +215,7 @@ export const MyAssetsPage: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`${pill} ${status.tone}`}>{status.label}</span>
                   {status.detail && (
-                    <span className="flex items-center gap-1 text-[11px] text-slate-500">
+                    <span className="flex items-center gap-1 text-xs text-slate-500">
                       <Clock className="h-3 w-3" />
                       {status.detail}
                     </span>
@@ -232,7 +232,7 @@ export const MyAssetsPage: React.FC = () => {
                   <Detail label="Issue slip no." mono>{selected.voucherNo}</Detail>
                   <Detail label="Purpose">{selected.purpose}</Detail>
                 </dl>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   You are responsible for this asset while it is assigned to you. If something is wrong with these details, contact the store.
                 </p>
               </div>

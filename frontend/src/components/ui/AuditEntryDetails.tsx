@@ -76,7 +76,7 @@ export const fieldValue = (value: unknown): string => {
 };
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div className="flex gap-2 text-[11px]">
+  <div className="flex gap-2 text-xs">
     <dt className="w-28 shrink-0 text-slate-500">{label}</dt>
     <dd className="min-w-0 break-words text-slate-800">{children}</dd>
   </div>
@@ -84,7 +84,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 
 const Card: React.FC<{ title: string; children: React.ReactNode; className?: string }> = ({ title, children, className = '' }) => (
   <section className={`min-w-0 rounded-md border border-slate-200 bg-white p-3 ${className}`}>
-    <h4 className="mb-1.5 text-[10px] font-bold text-slate-500">{title}</h4>
+    <h4 className="mb-1.5 text-xs font-bold text-slate-500">{title}</h4>
     <dl className="space-y-1">{children}</dl>
   </section>
 );
@@ -101,7 +101,7 @@ const Changes: React.FC<{ before?: Record<string, unknown> | null; after?: Recor
   const shown = all || !both ? keys : changed;
   return (
     <Card title={both ? `Changes (${changed.length} of ${keys.length} fields)` : 'Recorded values'} className="md:col-span-2">
-      <table className="w-full text-[11px]">
+      <table className="w-full text-xs">
         <thead>
           <tr className="text-left text-slate-500">
             <th className="w-40 py-0.5 pr-2 font-normal">Field</th>
@@ -126,7 +126,7 @@ const Changes: React.FC<{ before?: Record<string, unknown> | null; after?: Recor
         </tbody>
       </table>
       {both && keys.length > changed.length && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="mt-1.5 text-[11px] font-semibold text-emerald-800 hover:underline cursor-pointer">
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-1.5 text-xs font-semibold text-emerald-800 hover:underline cursor-pointer">
           {all ? 'Show only what changed' : `Show all ${keys.length} fields`}
         </button>
       )}
@@ -148,7 +148,7 @@ export const AuditEntryDetails: React.FC<{ log: AuditLogEntry; context: AuditCon
     <div className="grid gap-2.5 md:grid-cols-2">
       <Card title="Entry">
         <Row label="Action">
-          {actionText(log.action)} <span className="font-mono text-[10px] text-slate-400">{log.action}</span>
+          {actionText(log.action)} <span className="font-mono text-xs text-slate-400">{log.action}</span>
         </Row>
         <Row label="Done by">{log.userName} · {roleName(log.userRole)}</Row>
         <Row label="When">
@@ -168,7 +168,7 @@ export const AuditEntryDetails: React.FC<{ log: AuditLogEntry; context: AuditCon
       </Card>
 
       {context === null ? (
-        <Card title="Request"><p className="text-[11px] text-slate-500">Loading…</p></Card>
+        <Card title="Request"><p className="text-xs text-slate-500">Loading…</p></Card>
       ) : request ? (
         <Card title="Request, as it stands now">
           <Row label="Request">

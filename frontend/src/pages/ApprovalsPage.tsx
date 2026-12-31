@@ -765,7 +765,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
   const getTypeBadge = (type: TransactionType, details?: { disposal?: boolean } | null) => {
     if (type === TransactionType.STOCK_OUT && details?.disposal) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 text-slate-800 border border-slate-300">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300">
           <PackageMinus className="w-3 h-3 text-slate-600" />
           Model 22 (DISPOSAL)
         </span>
@@ -774,42 +774,42 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     switch (type) {
       case TransactionType.STOCK_IN:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
             <PackagePlus className="w-3 h-3 text-emerald-700" />
             Model 19 (IN)
           </span>
         );
       case TransactionType.STOCK_OUT:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
             <PackageMinus className="w-3 h-3 text-sky-700" />
             Model 22 (OUT)
           </span>
         );
       case TransactionType.RETURN:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
             <RotateCcw className="w-3 h-3 text-amber-700" />
             Model 21 (RET)
           </span>
         );
       case TransactionType.TRANSFER:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
             <ArrowRightLeft className="w-3 h-3 text-violet-700" />
             Model 21 (TRF)
           </span>
         );
       case TransactionType.DISPOSAL:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 text-slate-800 border border-slate-300">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300">
             <Trash2 className="w-3 h-3 text-slate-600" />
             Disposal (DSP)
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200">
             {type}
           </span>
         );
@@ -844,12 +844,12 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       const detail = [isVoided ? `Voided by ${appr.voidDetails?.voidedByName || 'Admin'}` : person?.fullNameEn, shortDate(date), reason].filter(Boolean).join(' · ');
       return (
         <div className="flex min-w-[150px] max-w-[220px] flex-col gap-0.5" title={detail}>
-          <span className={`inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${tone.badge}`}>
+          <span className={`inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold border ${tone.badge}`}>
             {tone.icon}
             {tone.label}
           </span>
-          <span className="truncate text-[11px] text-slate-500">{[`by ${by}`, dayMonth(date)].filter(Boolean).join(' · ')}</span>
-          {reason && <span className={`truncate text-[11px] ${tone.text}`}>{reason}</span>}
+          <span className="truncate text-xs text-slate-500">{[`by ${by}`, dayMonth(date)].filter(Boolean).join(' · ')}</span>
+          {reason && <span className={`truncate text-xs ${tone.text}`}>{reason}</span>}
         </div>
       );
     }
@@ -862,12 +862,12 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     if (stage === 1) {
       return (
         <div className="flex flex-col gap-1 text-xs whitespace-nowrap">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300/90 w-fit">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300/90 w-fit">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
             <span>Stage 1 (Team Leader)</span>
             <span className="sr-only">1. Endorse</span>
           </span>
-          <span className="text-[11px] text-slate-500 flex items-center gap-1 pl-1">
+          <span className="text-xs text-slate-500 flex items-center gap-1 pl-1">
             <span className="text-slate-400 select-none">→</span>
             <span>Stage 2 (Awaiting)</span>
             <span className="sr-only">{stage2Label}</span>
@@ -878,11 +878,11 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
 
     return (
       <div className="flex flex-col gap-1 text-xs whitespace-nowrap">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/90 w-fit">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/90 w-fit">
           <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
           <span>Stage 1 (Done)</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 w-fit">
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 w-fit">
           <span className={`w-1.5 h-1.5 rounded-full ${isHighValue ? 'bg-purple-600' : 'bg-emerald-600'} shrink-0`} />
           <span>{stage2PillText}</span>
           <span className="sr-only">{stage2Label}</span>
@@ -951,7 +951,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 placeholder="Search by item code, IFMIS code, PO #..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
+                className="w-full pl-9 pr-4 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors shadow-2xs"
               />
             </div>
             <FilterPopover
@@ -1024,9 +1024,9 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       {/* Active Filter Chips */}
       {(typeFilter !== 'ALL' || valueFilter !== 'ALL') && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-[11px] font-semibold text-slate-500">Active filters:</span>
+          <span className="text-xs font-semibold text-slate-500">Active filters:</span>
           {typeFilter !== 'ALL' && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 text-[11px] font-medium border border-emerald-200">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-900 text-xs font-medium border border-emerald-200">
               <span>
                 {typeFilter === TransactionType.STOCK_IN
                   ? 'Model 19 (Receipt)'
@@ -1050,7 +1050,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
             </span>
           )}
           {valueFilter !== 'ALL' && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 text-[11px] font-medium border border-purple-200">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 text-xs font-medium border border-purple-200">
               <span>{valueFilter === 'HIGH_VALUE' ? 'High Value (> 10M ETB)' : 'Standard (≤ 10M ETB)'}</span>
               <button
                 type="button"
@@ -1071,10 +1071,10 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         
         {approveAll.ids.length > 1 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 bg-emerald-50/60 px-4 py-2.5">
-            <p className="text-[13px] text-emerald-950">
+            <p className="text-sm text-emerald-950">
               <strong className="font-semibold">{approveAll.ids.length} vouchers imported from IFMIS</strong>, each with its signed copy, are waiting for {approveAll.stage === 1 ? 'Team Leader endorsement' : 'final approval'}.
             </p>
-            <button type="button" onClick={startApproveAll} className="inline-flex h-9 items-center gap-1.5 rounded-[3px] bg-moa-green px-4 text-[13px] font-semibold text-white hover:bg-moa-green-hover cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            <button type="button" onClick={startApproveAll} className="inline-flex h-9 items-center gap-1.5 rounded-[3px] bg-moa-green px-4 text-sm font-semibold text-white hover:bg-moa-green-hover cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
               <CheckCircle2 className="h-4 w-4" />
               Approve all {approveAll.ids.length}
             </button>
@@ -1105,7 +1105,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums min-w-[18px] ${
+                    className={`inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-xs font-bold tabular-nums min-w-[18px] ${
                       isActive
                         ? 'bg-emerald-100 text-emerald-800'
                         : isPending
@@ -1151,7 +1151,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
+            <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className={table.headRow}>
                   {canReview && activeTab !== 'APPROVED' && activeTab !== 'REJECTED' && (
@@ -1242,7 +1242,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                 className="rounded border-slate-300 text-emerald-700 focus:ring-focus-ring cursor-pointer w-4 h-4"
                               />
                             ) : (
-                              <span className="text-slate-300 font-mono text-[10px]">—</span>
+                              <span className="text-slate-300 font-mono text-xs">—</span>
                             )}
                           </td>
                         )}
@@ -1278,7 +1278,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                     <button
                                       type="button"
                                       onClick={() => toggleExpandSlip(appr.id)}
-                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition cursor-pointer"
                                       title="Expand/collapse line items"
                                     >
                                       <ChevronRight className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
@@ -1287,7 +1287,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                     {linesUnits(lines) && <span className="text-xs text-sky-800 font-medium">· Qty {linesUnits(lines)}</span>}
                                   </>
                                 ) : approvalUnits(appr) ? (
-                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-[3px] text-[11px] font-medium bg-sky-50 text-sky-800 border border-sky-100">
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-[3px] text-xs font-medium bg-sky-50 text-sky-800 border border-sky-100">
                                     · {approvalUnits(appr)}
                                   </span>
                                 ) : null}
@@ -1298,7 +1298,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                       e.stopPropagation();
                                       setViewingSlipUrl(appr.ifmisSlipAttachmentUrl ?? null);
                                     }}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition cursor-pointer"
                                     title="View attached scanned slip"
                                     aria-label={`View attached slip for ${appr.ifmisSlipNumber || appr.itemCode}`}
                                   >
@@ -1307,15 +1307,15 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                                   </button>
                                 )}
                                 {isPending && !hasSignedCopy(appr) && (appr.ifmisSourceFileUrl && !signedRequired ? (
-                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-white text-slate-600 border border-slate-200">
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-white text-slate-600 border border-slate-200">
                                     No signed copy (optional)
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300">
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300">
                                     Signed voucher missing
                                   </span>
                                 ))}
-                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium border ${appr.ifmisSourceFileUrl ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-white text-slate-600 border-slate-200'}`}>
+                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${appr.ifmisSourceFileUrl ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-white text-slate-600 border-slate-200'}`}>
                                   {appr.ifmisSourceFileUrl ? 'from IFMIS' : 'typed by hand'}
                                 </span>
                               </div>
@@ -1336,11 +1336,11 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                             <span className="text-slate-800 font-medium truncate" title={appr.requestedBy?.fullNameEn}>
                               {appr.requestedBy?.fullNameEn || '—'}
                             </span>
-                            <span className="text-[11px] text-slate-400 truncate">
+                            <span className="text-xs text-slate-400 truncate">
                               {appr.requestedBy?.role ? deciderRole(appr.requestedBy.role, 1) : 'Store Encoder'}
                             </span>
                             {appr.purposeOrRemarks && (
-                              <span className="text-[10px] text-slate-400 truncate mt-0.5" title={appr.purposeOrRemarks}>
+                              <span className="text-xs text-slate-400 truncate mt-0.5" title={appr.purposeOrRemarks}>
                                 {appr.purposeOrRemarks}
                               </span>
                             )}
@@ -1357,7 +1357,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                         <td className="py-2.5 px-2.5 text-right tabular-nums whitespace-nowrap">
                           <span className="font-bold text-slate-900">{formatETB(appr.totalAmount || 0)}</span>
                           {isHighValue && (
-                            <span className="block text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 rounded px-1.5 py-0.2 mt-0.5 w-fit ml-auto">
+                            <span className="block text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 rounded px-1.5 py-0.2 mt-0.5 w-fit ml-auto">
                               &gt; 10M ETB
                             </span>
                           )}
@@ -1473,24 +1473,24 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                           >
                             {canReview && activeTab !== 'APPROVED' && activeTab !== 'REJECTED' && (
                               <td className="py-2 px-3 text-center text-slate-300">
-                                <span className="font-mono text-[10px]">↳</span>
+                                <span className="font-mono text-xs">↳</span>
                               </td>
                             )}
                             <td className="py-2 px-3.5">
                               <div className="flex flex-col pl-4 border-l-2 border-sky-300">
-                                <span className="text-[11px] font-semibold text-slate-500 mb-0.5">Line {idx + 1}</span>
+                                <span className="text-xs font-semibold text-slate-500 mb-0.5">Line {idx + 1}</span>
                                 <span className="font-medium text-slate-800">{sub.itemName}</span>
-                                <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500 font-mono">
+                                <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 font-mono">
                                   <span>{sub.itemCode}</span>
                                   {sub.ifmisItemCode && <span>· IFMIS {sub.ifmisItemCode}</span>}
                                   {approvalUnits(sub) && <span className="text-sky-800 font-sans font-semibold">· {approvalUnits(sub)}</span>}
                                 </span>
                               </div>
                             </td>
-                            <td className="hidden md:table-cell py-2 px-3.5 text-slate-400 text-[11px]">
+                            <td className="hidden md:table-cell py-2 px-3.5 text-slate-400 text-xs">
                               {/* Inherited */}
                             </td>
-                            <td className="py-2 px-3.5 text-slate-400 text-[11px]">
+                            <td className="py-2 px-3.5 text-slate-400 text-xs">
                               {/* Inherited */}
                             </td>
                             <td className="py-2 px-3.5 text-right tabular-nums text-slate-700 whitespace-nowrap font-medium">
@@ -1514,13 +1514,13 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
           <div className="flex flex-wrap items-center gap-2.5">
             <span>Showing <strong>{filteredApprovals.length}</strong> {filteredApprovals.length === 1 ? 'request' : 'requests'}</span>
             {queueStats.s1 > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200/90 px-2 py-0.5 rounded">
+              <span className="inline-flex items-center gap-1.5 text-xs text-amber-900 bg-amber-50 border border-amber-200/90 px-2 py-0.5 rounded">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                 <span><strong>{queueStats.s1}</strong> Stage 1 (Endorsement)</span>
               </span>
             )}
             {queueStats.s2 > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200/90 px-2 py-0.5 rounded">
+              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-900 bg-emerald-50 border border-emerald-200/90 px-2 py-0.5 rounded">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 <span><strong>{queueStats.s2}</strong> Stage 2 (Authorization)</span>
               </span>
@@ -1546,7 +1546,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 Selected Requests
               </span>
               {selectedTotalValue > 0 && (
-                <span className="text-[11px] font-bold text-emerald-800 tabular-nums">
+                <span className="text-xs font-bold text-emerald-800 tabular-nums">
                   Total: {formatETB(selectedTotalValue)}
                 </span>
               )}
@@ -1685,7 +1685,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 {slipLines.has(selectedApproval.id) ? (
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Batch Voucher:</span>
-                    <span className="px-1.5 py-0.5 rounded-[3px] text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                    <span className="px-1.5 py-0.5 rounded-[3px] text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
                       {slipLines.get(selectedApproval.id)!.length} lines decided together
                       {linesUnits(slipLines.get(selectedApproval.id)!) ? ` · ${linesUnits(slipLines.get(selectedApproval.id)!)}` : ''}
                     </span>
@@ -1766,7 +1766,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                     {selectedApproval.requestDetails?.condition && (
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500">Return Condition:</span>
-                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold ${
                           selectedApproval.requestDetails.condition === 'GOOD' ? 'bg-emerald-100 text-emerald-800' :
                           selectedApproval.requestDetails.condition === 'NEEDS_REPAIR' ? 'bg-amber-100 text-amber-800' :
                           'bg-red-100 text-red-800'
@@ -1830,7 +1830,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                         <tr key={l.id}>
                           <td className="px-3 py-1.5">
                             <span className="block text-slate-900">{l.itemName}</span>
-                            <span className="font-mono text-[10px] text-slate-500">{l.itemCode}</span>
+                            <span className="font-mono text-xs text-slate-500">{l.itemCode}</span>
                           </td>
                           <td className="px-3 py-1.5 text-right text-slate-600 whitespace-nowrap">{approvalUnits(l)?.replace(/^Qty /, '')}</td>
                           <td className="px-3 py-1.5 text-right tabular-nums text-slate-800 whitespace-nowrap">{formatETB(l.totalAmount || 0)}</td>
@@ -1890,7 +1890,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                   onChange={(e) => setReviewRemarks(e.target.value)}
                   className="w-full px-3 py-2 bg-white border border-field hover:border-field-hover rounded-[3px] text-slate-900 focus:outline-none focus:border-focus-ring text-xs"
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {selectedApproval.currentStage === 1
                     ? 'Optional endorsement remarks recorded in the official audit trail. If rejecting, a reason is required.'
                     : 'Optional for authorization. If rejecting, a reason is required to send back to the requester.'}
@@ -2051,11 +2051,11 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
               <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <span className="font-bold text-amber-950 block">Audited Statutory Reversal</span>
-                <p className="text-[11px] leading-relaxed">
+                <p className="text-xs leading-relaxed">
                   {getVoidReversalDescription(voidingApproval)}
                 </p>
                 {slipLines.get(voidingApproval.id) && (
-                  <p className="text-[11px] font-semibold text-amber-900 mt-1">
+                  <p className="text-xs font-semibold text-amber-900 mt-1">
                     Affects {slipLines.get(voidingApproval.id)!.length} line items grouped on this voucher.
                   </p>
                 )}
@@ -2068,7 +2068,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 <span className="font-semibold text-slate-900">{voidingApproval.itemName}</span>
                 <span className="font-mono text-slate-600">{voidingApproval.itemCode}</span>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
                 {voidingApproval.ifmisSlipNumber && <span>Slip: <strong className="text-slate-700">{voidingApproval.ifmisSlipNumber}</strong></span>}
                 {voidingApproval.poNumber && <span>PO: <strong className="text-slate-700">{voidingApproval.poNumber}</strong></span>}
                 {voidingApproval.totalAmount ? <span>Amount: <strong className="text-slate-700">{formatETB(voidingApproval.totalAmount)}</strong></span> : null}
@@ -2090,7 +2090,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 <span className="font-semibold text-slate-800">
                   Mandatory Audit Reason <span className="text-red-600">*</span>
                 </span>
-                <span className={`text-[10px] ${voidReason.trim().length >= 10 ? 'text-emerald-700 font-semibold' : 'text-slate-600'}`}>
+                <span className={`text-xs ${voidReason.trim().length >= 10 ? 'text-emerald-700 font-semibold' : 'text-slate-600'}`}>
                   {voidReason.trim().length}/10 chars min
                 </span>
               </div>
@@ -2103,7 +2103,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
                 placeholder="Explain why this approved voucher is being voided (e.g. Issued to incorrect department; physical item returned unissued)..."
                 className="w-full resize-y rounded-[3px] border border-slate-300 px-3 py-2 text-xs focus:border-red-600 focus:outline-none"
               />
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 This explanation is permanently logged in the item audit trail and stamped on all printed voucher records.
               </p>
             </label>

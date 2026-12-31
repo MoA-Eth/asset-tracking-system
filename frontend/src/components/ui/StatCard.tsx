@@ -50,7 +50,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           {trendIcon && <span className="ml-2">{trendIcon}</span>}
         </div>
         {subtitle && (
-          <p className="text-[10px] text-slate-400 mt-0.5 truncate">{subtitle}</p>
+          <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>
         )}
       </div>
     </div>

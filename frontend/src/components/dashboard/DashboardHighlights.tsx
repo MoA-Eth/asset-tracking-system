@@ -63,10 +63,10 @@ const Card: React.FC<{ title: string; subtitle: string; action?: { label: string
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
         <h2 className="text-base font-bold text-ink">{title}</h2>
-        <p className="mt-0.5 text-[13px] text-ink-muted">{subtitle}</p>
+        <p className="mt-0.5 text-sm text-ink-muted">{subtitle}</p>
       </div>
       {action && (
-        <button type="button" onClick={action.onClick} className="text-[13px] font-semibold text-moa-green hover:text-moa-green-deep cursor-pointer">
+        <button type="button" onClick={action.onClick} className="text-sm font-semibold text-moa-green hover:text-moa-green-deep cursor-pointer">
           {action.label}
         </button>
       )}
@@ -87,7 +87,7 @@ export const DashboardHighlights: React.FC<{
   <div className="space-y-2">
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card title="Longest in store" subtitle="Issue these before buying new" action={onSeeStock ? { label: 'See all', onClick: onSeeStock } : undefined}>
-        {longest.length === 0 && <li className="border-t border-line-soft py-2.5 text-[13px] text-ink-muted">Nothing is in store.</li>}
+        {longest.length === 0 && <li className="border-t border-line-soft py-2.5 text-sm text-ink-muted">Nothing is in store.</li>}
         {longest.map((a) => (
           <li key={a.id} className="flex justify-between gap-3 border-t border-line-soft py-2.5 text-sm">
             <span className="min-w-0">
@@ -96,14 +96,14 @@ export const DashboardHighlights: React.FC<{
               ) : (
                 <strong className="font-semibold text-ink">{a.name}</strong>
               )}
-              <span className="block text-[13px] text-ink-muted">{a.unitsInStore} {a.uom || 'EA'}{a.storeName ? ` in ${a.storeName}` : ''}</span>
+              <span className="block text-sm text-ink-muted">{a.unitsInStore} {a.uom || 'EA'}{a.storeName ? ` in ${a.storeName}` : ''}</span>
             </span>
             <strong className={`shrink-0 font-bold ${a.daysInStore >= 365 ? 'text-red-700' : 'text-amber-800'}`}>{age(a.daysInStore)}</strong>
           </li>
         ))}
       </Card>
       <Card title="Who holds the most" subtitle="Units signed out to each person" action={onSeePeople ? { label: 'Everyone', onClick: onSeePeople } : undefined}>
-        {holders.length === 0 && <li className="border-t border-line-soft py-2.5 text-[13px] text-ink-muted">No items are with people.</li>}
+        {holders.length === 0 && <li className="border-t border-line-soft py-2.5 text-sm text-ink-muted">No items are with people.</li>}
         {holders.map((h) => (
           <li key={h.employeeId} className="flex justify-between gap-3 border-t border-line-soft py-2.5 text-sm">
             <span className="min-w-0">
@@ -112,7 +112,7 @@ export const DashboardHighlights: React.FC<{
               ) : (
                 <strong className="font-semibold text-ink">{h.name}</strong>
               )}
-              <span className="block text-[13px] text-ink-muted">{[h.jobTitle, h.departmentName].filter(Boolean).join(' · ')}</span>
+              <span className="block text-sm text-ink-muted">{[h.jobTitle, h.departmentName].filter(Boolean).join(' · ')}</span>
             </span>
             <strong className="shrink-0 font-bold text-ink">{h.items} unit{h.items === 1 ? '' : 's'}</strong>
           </li>
@@ -120,7 +120,7 @@ export const DashboardHighlights: React.FC<{
       </Card>
     </div>
     {latest && (
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-sm text-ink-muted">
         Last IFMIS voucher recorded: <strong className="font-semibold text-ink">{latest.form} {latest.number}</strong>, dated {formatGcToEcText(latest.dateGc)}
       </p>
     )}

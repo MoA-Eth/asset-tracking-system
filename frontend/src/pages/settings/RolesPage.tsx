@@ -486,7 +486,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
                             {departments.find((dept) => dept.id === member.departmentId)?.nameEn ||
                               'Department unavailable'}
                           </p>
-                          <p className="text-[11px] text-slate-400 mt-1 break-all">{member.email}</p>
+                          <p className="text-xs text-slate-400 mt-1 break-all">{member.email}</p>
                         </li>
                       ))}
                     </ul>

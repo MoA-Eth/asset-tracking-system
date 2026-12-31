@@ -76,7 +76,7 @@ export const SystemSettingsPage: React.FC = () => {
             Slip & Attachment Settings
           </h3>
           {!canEdit && (
-            <span className="flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="flex items-center gap-1 text-xs font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
               <Lock className="w-3 h-3" /> View only
             </span>
           )}

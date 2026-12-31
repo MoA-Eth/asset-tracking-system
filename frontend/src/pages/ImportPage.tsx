@@ -270,19 +270,19 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
             className="sr-only"
           />
           <FileUp aria-hidden="true" className="h-8 w-8 text-moa-green" />
-          <strong className="text-[15px] font-bold text-ink">Drop IFMIS voucher PDFs, photos or an IFMIS Excel export</strong>
-          <span className="text-[13px] text-ink-muted">Model 19, Model 22 and Model 21 are recognised. Several files at once is fine. A photo is read too, then checked on its form.</span>
+          <strong className="text-lg font-bold text-ink">Drop IFMIS voucher PDFs, photos or an IFMIS Excel export</strong>
+          <span className="text-sm text-ink-muted">Model 19, Model 22 and Model 21 are recognised. Several files at once is fine. A photo is read too, then checked on its form.</span>
           <span className={`${btn.primary} mt-1 pointer-events-none`}>{reading ? 'Reading…' : 'Choose files'}</span>
-          <span role="status" className="text-[13px] font-semibold text-moa-green-deep min-h-5">
+          <span role="status" className="text-sm font-semibold text-moa-green-deep min-h-5">
             {reading ? 'Reading the files…' : filesRead ? `${filesRead} file${filesRead === 1 ? '' : 's'} read` : ''}
           </span>
         </label>
 
         <section aria-label="Recorded so far" className="min-w-0 flex-[1_1_260px] rounded-[10px] border border-line-soft bg-white px-5 py-4">
-          <h2 className="text-[15px] font-bold text-ink">ATS matches IFMIS up to</h2>
+          <h2 className="text-lg font-bold text-ink">ATS matches IFMIS up to</h2>
           <ul className="mt-2">
             {(series?.series ?? []).map((s) => (
-              <li key={s.form} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 border-t border-line-soft py-2 text-[13px]">
+              <li key={s.form} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 border-t border-line-soft py-2 text-sm">
                 <strong className="font-semibold text-ink">{s.form} {s.last ?? ''}</strong>
                 <span className={`font-semibold ${s.missingCount ? 'text-red-700' : 'text-moa-green-deep'}`}>
                   {!s.last
@@ -295,7 +295,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
                 </span>
               </li>
             ))}
-            {!series && <li className="border-t border-line-soft py-2 text-[13px] text-ink-muted">Not available right now.</li>}
+            {!series && <li className="border-t border-line-soft py-2 text-sm text-ink-muted">Not available right now.</li>}
           </ul>
           {series?.latest && (
             <p className="mt-1 text-xs text-ink-muted">
@@ -324,7 +324,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
               <option key={s.id} value={s.id}>{s.label}</option>
             ))}
           </select>
-          <span className="text-[13px] text-ink-muted">You work in more than one store: the receipts read here go into this one.</span>
+          <span className="text-sm text-ink-muted">You work in more than one store: the receipts read here go into this one.</span>
         </div>
       )}
 
@@ -332,7 +332,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
         <section aria-label="What was read" className="flex min-w-0 flex-col gap-3 rounded-[10px] border border-line-soft bg-white p-5">
           <div>
             <h2 className="text-base font-bold text-ink">What ATS read</h2>
-            <p className="mt-0.5 text-[13px] text-ink-muted">
+            <p className="mt-0.5 text-sm text-ink-muted">
               {vouchers(rows.length)} in {filesRead} file{filesRead === 1 ? '' : 's'}: {counts.ready} ready, {counts.look} to look at, {counts.dup} already in ATS.
             </p>
           </div>
@@ -340,7 +340,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm tabular-nums">
                 <thead>
-                  <tr className="bg-field text-left text-[13px] text-ink-muted">
+                  <tr className="bg-field text-left text-sm text-ink-muted">
                     <th scope="col" className="w-[6%] px-3 py-2 font-semibold">Record</th>
                     <th scope="col" className="w-[18%] px-3 py-2 font-semibold">IFMIS voucher</th>
                     <th scope="col" className="w-[30%] px-3 py-2 font-semibold">What</th>
@@ -379,21 +379,21 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
                         <td className="px-3 py-2.5">
                           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                             <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{label}</span>
-                            <span className="text-[13px] text-ink-muted">{result && result.ok === false ? result.error : v.note}</span>
+                            <span className="text-sm text-ink-muted">{result && result.ok === false ? result.error : v.note}</span>
                             {(v.check === 'look' || (result && !result.ok)) && (
-                              <button type="button" onClick={() => fix(v)} className="text-[13px] font-semibold text-moa-green hover:text-moa-green-deep cursor-pointer">
+                              <button type="button" onClick={() => fix(v)} className="text-sm font-semibold text-moa-green hover:text-moa-green-deep cursor-pointer">
                                 Fix it
                               </button>
                             )}
                             {v.check === 'ready' && !done && (signedRequired || signed.has(v.key)) && (
-                              <label className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-moa-green hover:text-moa-green-deep">
+                              <label className="inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-moa-green hover:text-moa-green-deep">
                                 <Paperclip className="h-3.5 w-3.5" />
                                 {signed.get(v.key)?.name ?? (signedRequired ? 'Attach the signed copy' : 'Signed copy')}
                                 <input type="file" accept=".pdf,image/*" className="sr-only" onChange={pickSigned(v.key)} aria-label={`Signed copy of ${v.form} ${v.number}`} />
                               </label>
                             )}
                             {v.check === 'ready' && !done && !signedRequired && !signed.has(v.key) && (
-                              <label className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-ink-muted hover:text-moa-green">
+                              <label className="inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-ink-muted hover:text-moa-green">
                                 <Paperclip className="h-3.5 w-3.5" />
                                 Add signed copy (optional)
                                 <input type="file" accept=".pdf,image/*" className="sr-only" onChange={pickSigned(v.key)} aria-label={`Signed copy of ${v.form} ${v.number}`} />
@@ -409,7 +409,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
             </div>
           )}
           {unread.length > 0 && (
-            <ul aria-label="Files not read" className="space-y-1 text-[13px]">
+            <ul aria-label="Files not read" className="space-y-1 text-sm">
               {unread.map((u, i) => (
                 <li key={`${u.file.name}-${i}`} className="text-ink-muted">
                   <strong className="font-semibold text-ink">{u.file.name}</strong>: {u.note}
@@ -418,7 +418,7 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
             </ul>
           )}
           <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line-soft pt-3.5">
-            <span role="status" className={`flex-[1_1_260px] text-[13px] ${sentCount ? 'font-semibold text-moa-green-deep' : 'text-ink-muted'}`}>{hint}</span>
+            <span role="status" className={`flex-[1_1_260px] text-sm ${sentCount ? 'font-semibold text-moa-green-deep' : 'text-ink-muted'}`}>{hint}</span>
             <button type="button" onClick={() => void sendPicked()} disabled={sending || picked.length === 0} className={btn.primary}>
               {sending ? 'Sending…' : picked.length ? `Send ${vouchers(picked.length)} for approval` : sentCount ? 'Sent' : 'Send for approval'}
             </button>

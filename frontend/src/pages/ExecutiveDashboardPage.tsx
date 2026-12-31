@@ -223,9 +223,9 @@ const Panel: React.FC<{
         <div className="flex min-w-0 items-center gap-2">
           {Icon && <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} />}
           <div className="min-w-0">
-            <h2 className="text-[15px] font-bold tracking-tight text-slate-900">{title}</h2>
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 text-[11px] text-slate-500 font-normal leading-snug" title={subtitle}>
+              <p className="mt-0.5 text-xs text-slate-500 font-normal leading-snug" title={subtitle}>
                 {subtitle}
               </p>
             )}
@@ -239,7 +239,7 @@ const Panel: React.FC<{
 };
 
 const CountPill: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+  <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
     {children}
   </span>
 );
@@ -247,7 +247,7 @@ const CountPill: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 const LinkButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
   <button
     onClick={onClick}
-    className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+    className="flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
   >
     <Eye className="h-3.5 w-3.5" /> {children}
   </button>
@@ -368,7 +368,7 @@ const DualMetricHeadline: React.FC<{
 }> = ({ fixed, consumables }) => (
   <div className="grid grid-cols-2 divide-x divide-slate-100">
     <div className="min-w-0 pr-2.5">
-      <div className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-600 whitespace-nowrap">
+      <div className="flex items-center gap-1 text-xs font-semibold text-slate-600 whitespace-nowrap">
         <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" aria-hidden="true" />
         <span>Fixed</span>
       </div>
@@ -376,13 +376,13 @@ const DualMetricHeadline: React.FC<{
         <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
           {fixed.toLocaleString()}
         </span>
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-xs font-medium text-slate-400">
           {fixed === 1 ? 'unit' : 'units'}
         </span>
       </div>
     </div>
     <div className="min-w-0 pl-2.5">
-      <div className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-600 whitespace-nowrap">
+      <div className="flex items-center gap-1 text-xs font-semibold text-slate-600 whitespace-nowrap">
         <span className="h-2 w-2 rounded-full bg-violet-500 shrink-0" aria-hidden="true" />
         <span>Consumables</span>
       </div>
@@ -390,7 +390,7 @@ const DualMetricHeadline: React.FC<{
         <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
           {consumables.toLocaleString()}
         </span>
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-xs font-medium text-slate-400">
           {consumables === 1 ? 'item' : 'items'}
         </span>
       </div>
@@ -403,7 +403,7 @@ const BreakdownSubtext: React.FC<{
   fixed: number;
   consumables: number;
 }> = ({ fixed, consumables }) => (
-  <div className="flex flex-col gap-1 text-[11px] sm:text-xs">
+  <div className="flex flex-col gap-1 text-xs sm:text-xs">
     <div className="flex items-center justify-between text-slate-600">
       <span className="inline-flex items-center gap-1.5 min-w-0">
         <span className="h-1.5 w-1.5 rounded-full bg-sky-500 shrink-0" />
@@ -413,7 +413,7 @@ const BreakdownSubtext: React.FC<{
       </span>
       <span className="tabular-nums ml-2 shrink-0 inline-flex items-baseline gap-1">
         <span className="font-semibold text-slate-800">{fixed.toLocaleString()}</span>
-        <span className="text-[10.5px] font-medium text-slate-400">{fixed === 1 ? 'unit' : 'units'}</span>
+        <span className="text-xs font-medium text-slate-400">{fixed === 1 ? 'unit' : 'units'}</span>
       </span>
     </div>
     <div className="flex items-center justify-between text-slate-600">
@@ -425,7 +425,7 @@ const BreakdownSubtext: React.FC<{
       </span>
       <span className="tabular-nums ml-2 shrink-0 inline-flex items-baseline gap-1">
         <span className="font-semibold text-slate-800">{consumables.toLocaleString()}</span>
-        <span className="text-[10.5px] font-medium text-slate-400">{consumables === 1 ? 'item' : 'items'}</span>
+        <span className="text-xs font-medium text-slate-400">{consumables === 1 ? 'item' : 'items'}</span>
       </span>
     </div>
   </div>
@@ -448,12 +448,12 @@ const TypeColumns: React.FC<{
       ['Consumables', TYPE_COLORS.consumables, consumables],
     ] as const).map(([name, color, col], i) => (
       <div key={name} className={`min-w-0 ${i === 0 ? 'pr-3' : 'pl-3'}`} title={col.title}>
-        <p className="flex items-center gap-1.5 text-[11px] text-slate-600">
+        <p className="flex items-center gap-1.5 text-xs text-slate-600">
           <span className={`h-2 w-2 shrink-0 rounded-sm ${color}`} aria-hidden />
           <span className="truncate">{name}</span>
         </p>
         <p className="mt-1 truncate text-base font-bold leading-tight tabular-nums text-slate-900">{col.value}</p>
-        {col.detail && <p className="truncate text-[11px] tabular-nums text-slate-600">{col.detail}</p>}
+        {col.detail && <p className="truncate text-xs tabular-nums text-slate-600">{col.detail}</p>}
       </div>
     ))}
   </div>
@@ -500,7 +500,7 @@ const TypeRows: React.FC<{
               <span className="group-hover/row:text-slate-900 transition-colors">{r.name}</span>
             </span>
             {r.share && (
-              <span className="inline-flex items-center ml-4 mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200/60">
+              <span className="inline-flex items-center ml-4 mt-0.5 px-1.5 py-0.2 rounded text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200/60">
                 {r.share}
               </span>
             )}
@@ -543,7 +543,7 @@ const WorkTile: React.FC<{
     <div className="min-w-0 w-full">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-2xl font-bold font-mono leading-tight text-slate-900 tracking-tight">{count}</span>
-        {note && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeTone}`}>{note}</span>}
+        {note && <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${badgeTone}`}>{note}</span>}
       </div>
       <span className="block text-xs font-bold text-slate-700 mt-1">{label}</span>
     </div>
@@ -570,7 +570,7 @@ const Dot: React.FC<{ color: string }> = ({ color }) => (
 const StatusTag: React.FC<{ status: string }> = ({ status }) => {
   const s = ITEM_STATUS_STYLE[status] || { label: status.replace(/_/g, ' ').toLowerCase(), color: '#cbd5e1' };
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700">
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700">
       <Dot color={s.color} />
       {s.label}
     </span>
@@ -846,7 +846,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         onClick={() => openAssets(preset)}
         title={`Open the list of ${what} on the Assets page`}
         aria-label={`Open the list of ${what} on the Assets page`}
-        className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100 transition hover:bg-emerald-100 hover:text-emerald-900 cursor-pointer"
+        className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100 transition hover:bg-emerald-100 hover:text-emerald-900 cursor-pointer"
       >
         List &rarr;
       </button>
@@ -1030,7 +1030,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         />
         {filters.period === 'custom' ? (
           <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="text-[11px] text-slate-500">
+            <label className="text-xs text-slate-500">
               From
               <input
                 type="date"
@@ -1038,11 +1038,11 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 value={filters.from}
                 max={filters.to || undefined}
                 onChange={(e) => changeFilters({ ...filters, from: e.target.value })}
-                className="mt-0.5 h-9 w-full rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-[13px] text-slate-800 focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
+                className="mt-0.5 h-9 w-full rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-sm text-slate-800 focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
               />
               {filters.from && <span className="block">{formatGcToEc(filters.from)} E.C.</span>}
             </label>
-            <label className="text-[11px] text-slate-500">
+            <label className="text-xs text-slate-500">
               To
               <input
                 type="date"
@@ -1050,13 +1050,13 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 value={filters.to}
                 min={filters.from || undefined}
                 onChange={(e) => changeFilters({ ...filters, to: e.target.value })}
-                className="mt-0.5 h-9 w-full rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-[13px] text-slate-800 focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
+                className="mt-0.5 h-9 w-full rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-sm text-slate-800 focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
               />
               {filters.to && <span className="block">{formatGcToEc(filters.to)} E.C.</span>}
             </label>
           </div>
         ) : (
-          period && <p className="mt-1 text-[11px] text-slate-500">{period.from} – {period.to} G.C.</p>
+          period && <p className="mt-1 text-xs text-slate-500">{period.from} – {period.to} G.C.</p>
         )}
       </FilterSection>
       <FilterSection label="Store" htmlFor="dashboard-filter-store">
@@ -1143,7 +1143,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           trendTitle="100% of assets on record (in store and in use)"
           trendDirection="neutral"
           headline={<DualMetricHeadline fixed={fixedTotal} consumables={consumableStockItems} />}
-          subtext={<p className="text-[11px] text-slate-500">In store and in use</p>}
+          subtext={<p className="text-xs text-slate-500">In store and in use</p>}
           tableData={<TypeRows fixed={fixedTotal} consumables={consumableStockItems} />}
           footer="In store and in use"
           onClick={canOpenAssets ? () => openAssets({ filter: 'ALL' }) : undefined}
@@ -1157,7 +1157,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           trendTitle={`${inUseShare.toFixed(1)}% of ${shareSubject} currently in use`}
           trendDirection="up"
           headline={<DualMetricHeadline fixed={fixedIssued} consumables={consumableStockItemsIssued} />}
-          subtext={<p className="text-[11px] text-slate-500">Issued to staff &amp; directorates</p>}
+          subtext={<p className="text-xs text-slate-500">Issued to staff &amp; directorates</p>}
           tableData={<TypeRows fixed={fixedIssued} fixedOf={fixedTotal} consumables={consumableStockItemsIssued} />}
           footer="In use"
           onClick={canOpenAssets ? () => openAssets({ filter: 'ISSUED' }) : undefined}
@@ -1171,7 +1171,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           trendTitle={`${availableShare.toFixed(1)}% of ${shareSubject} currently in store`}
           trendDirection="neutral"
           headline={<DualMetricHeadline fixed={fixedInStore} consumables={consumableStockItemsInStore} />}
-          subtext={<p className="text-[11px] text-slate-500">Ready in store for issue</p>}
+          subtext={<p className="text-xs text-slate-500">Ready in store for issue</p>}
           tableData={<TypeRows fixed={fixedInStore} fixedOf={fixedTotal} consumables={consumableStockItemsInStore} />}
           footer="In store"
           onClick={canOpenAssets ? () => openAssets({ filter: 'IN_STORE' }) : undefined}
@@ -1190,7 +1190,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
               <span>{formatETBShort(totalValuation).replace('ETB ', '')}</span>
             </span>
           }
-          subtext={<p className="text-[11px] text-slate-500">In store and in use</p>}
+          subtext={<p className="text-xs text-slate-500">In store and in use</p>}
           footer="In store and in use"
           onClick={canOpenAssets ? () => openAssets({ filter: 'ALL' }) : undefined}
         />
@@ -1224,21 +1224,21 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
           footer={
             pendingApprovals > 0 ? (
               <div className="space-y-1 pt-0.5 text-xs">
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">Team Lead:</span>
                   <span className="font-semibold text-amber-800 tabular-nums">
                     {pendingStageCounts.stage1}
                   </span>
                 </div>
                 {/* Stage 2 by who authorizes it: above 10 million birr (a voucher by its grand total) the Chief Director */}
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">Dept Head:</span>
                   <span className="font-semibold text-blue-800 tabular-nums">
                     {pendingStageCounts.departmentHead ?? pendingStageCounts.stage2}
                   </span>
                 </div>
                 {approvalPolicy.chiefDirectorAboveThreshold && (
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">Executive (&gt; 10M):</span>
                   <span className="font-semibold text-purple-800 tabular-nums">
                     {pendingStageCounts.executive ?? 0}
@@ -1247,7 +1247,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 )}
               </div>
             ) : (
-              <span className="text-emerald-700 font-medium text-[11px]">All queues clear</span>
+              <span className="text-emerald-700 font-medium text-xs">All queues clear</span>
             )
           }
         />
@@ -1286,7 +1286,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   value: (
                     <>
                       {staleFixed.toLocaleString()}
-                      <span className="ml-1 text-[11px] font-normal text-slate-500">{staleFixed === 1 ? 'item' : 'items'}</span>
+                      <span className="ml-1 text-xs font-normal text-slate-500">{staleFixed === 1 ? 'item' : 'items'}</span>
                     </>
                   ),
                 }}
@@ -1294,13 +1294,13 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   value: (
                     <>
                       {staleSupplies.toLocaleString()}
-                      <span className="ml-1 text-[11px] font-normal text-slate-500">{staleSupplies === 1 ? 'item' : 'items'}</span>
+                      <span className="ml-1 text-xs font-normal text-slate-500">{staleSupplies === 1 ? 'item' : 'items'}</span>
                     </>
                   ),
                 }}
               />
             ) : (
-              <span className="text-emerald-700 font-medium text-[11px]">Zero stagnant inventory in stores</span>
+              <span className="text-emerald-700 font-medium text-xs">Zero stagnant inventory in stores</span>
             )
           }
         />
@@ -1370,7 +1370,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${
+                  className={`inline-flex items-center px-2 py-0.5 rounded font-mono text-xs font-bold shrink-0 ${
                     lowStock.criticalCount > 0 ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-amber-100 text-amber-800 border border-amber-200'
                   }`}
                 >
@@ -1427,15 +1427,15 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                         <td className="py-1.5 px-3 text-slate-600">{it.storeName} · {it.locationName}</td>
                         <td className="py-1.5 px-3 text-right font-semibold tabular-nums text-slate-900">
                           {it.unitsInStore} {it.uom}
-                          <span className="text-[10px] text-slate-400 font-normal ml-1">(≤{it.threshold})</span>
+                          <span className="text-xs text-slate-400 font-normal ml-1">(≤{it.threshold})</span>
                         </td>
                         <td className="py-1.5 px-3 text-center">
                           {it.unitsInStore === 0 ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-800">Out of Stock</span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800">Out of Stock</span>
                           ) : it.isCritical ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Critical</span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Critical</span>
                           ) : (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Low Stock</span>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Low Stock</span>
                           )}
                         </td>
                       </tr>
@@ -1484,7 +1484,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   <div key={dept.departmentId} className="space-y-1">
                     <div className="flex items-start justify-between gap-2 text-xs">
                       <div className="min-w-0 flex-1 flex items-center gap-2">
-                        <span className="h-5 w-5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-600 font-bold text-[10px] flex items-center justify-center shrink-0">
+                        <span className="h-5 w-5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
                           #{rank + 1}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -1515,12 +1515,12 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                         {SHOW_VALUES ? (
                           <>
                             <span className="block font-bold text-slate-900">{formatETBTotal(dept.totalValueETB)}</span>
-                            <span className="text-[10px] text-slate-500">{deptLines(dept).toLocaleString()} {deptLines(dept) === 1 ? 'item' : 'items'}</span>
+                            <span className="text-xs text-slate-500">{deptLines(dept).toLocaleString()} {deptLines(dept) === 1 ? 'item' : 'items'}</span>
                           </>
                         ) : (
                           <span className="block font-bold text-slate-900 tabular-nums">
                             {deptFixed(dept).toLocaleString()} fixed {deptFixed(dept) === 1 ? 'asset' : 'assets'}
-                            <span className="text-[10px] text-slate-500 font-medium ml-1">
+                            <span className="text-xs text-slate-500 font-medium ml-1">
                               {deptSupplies(dept).toLocaleString()} consumable {deptSupplies(dept) === 1 ? 'item' : 'items'}
                             </span>
                           </span>
@@ -1678,7 +1678,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   <p className="text-xs font-medium text-slate-800 truncate">
                     <span className="font-semibold text-slate-900">{actionText(log.action)}:</span> {log.details || 'Store transaction'}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-400 mt-0.5">
                     {log.timestampGc ? formatGcToEc(log.timestampGc) : 'Recently'}
                   </p>
                 </div>
@@ -1711,11 +1711,11 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 assets ({stale.thresholdDays}+ days)
               </span>
             </div>
-            <p className="text-[11px] text-slate-600">
+            <p className="text-xs text-slate-600">
               Items should be distributed to staff or directorates within a month of arriving.
             </p>
             {stale.itemCount > 0 && (
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md">
+              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md">
                 <span>Fixed: {staleFixed}</span>
                 <span className="text-amber-400">•</span>
                 <span>Supplies: {staleSupplies}</span>
@@ -1745,7 +1745,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-amber-900">These items should have been distributed by now</p>
-                    <p className="text-[11px] text-amber-800/80">
+                    <p className="text-xs text-amber-800/80">
                       Each has stayed in store longer than {stale.thresholdDays} days since it arrived.
                     </p>
                   </div>
@@ -1759,7 +1759,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                     ...(SHOW_VALUES ? [{ label: 'Value', value: formatETBTotal(stale.valueETB), of: undefined }] : []),
                   ].map((s) => (
                     <div key={s.label}>
-                      <dt className="text-[10px] font-semibold text-amber-800/70">{s.label}</dt>
+                      <dt className="text-xs font-semibold text-amber-800/70">{s.label}</dt>
                       <dd className="text-base font-semibold text-slate-900 whitespace-nowrap">
                         {s.value}
                         {typeof s.of === 'number' && <span className="text-xs font-normal text-slate-500"> of {s.of.toLocaleString()} in store</span>}
@@ -1776,12 +1776,12 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                     <p className="text-xs font-semibold text-slate-700">
                       Overdue items for accountability
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Specific items held in store exceeding the {stale.thresholdDays}-day distribution limit
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                    <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
                       {staleItems.length} {staleItems.length === 1 ? 'item' : 'items'} overdue
                     </span>
                     <button
@@ -1801,7 +1801,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                     {/* Concise Category Accountability Table */}
                     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs max-h-96 overflow-y-auto">
                       <table className="min-w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
+                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
                           <tr>
                             <th className="py-2.5 px-3">Asset Category</th>
                             <th className="py-2.5 px-3 text-right">Overdue Quantity</th>
@@ -1846,7 +1846,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                             ? `${catGroup.fixedUnits.toLocaleString()} ${catGroup.fixedUnits === 1 ? 'unit' : 'units'}`
                                             : `${catGroup.consumableItems.toLocaleString()} ${catGroup.consumableItems === 1 ? 'item' : 'items'}`}
                                       </span>
-                                      <span className="block text-[10px] text-slate-400 font-normal">
+                                      <span className="block text-xs text-slate-400 font-normal">
                                         {catGroup.itemsCount} {catGroup.itemsCount === 1 ? 'record' : 'records'}
                                       </span>
                                     </td>
@@ -1854,14 +1854,14 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                       {[...catGroup.stores].join(', ')}
                                     </td>
                                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${
                                         overdue >= 30
                                           ? 'bg-rose-100 text-rose-800 border border-rose-200'
                                           : 'bg-amber-100 text-amber-800 border border-amber-200'
                                       }`}>
                                         Up to +{overdue}d overdue
                                       </span>
-                                      <span className="block text-[10px] text-slate-400 mt-0.5">
+                                      <span className="block text-xs text-slate-400 mt-0.5">
                                         Oldest: {catGroup.maxDaysInStore}d in store
                                       </span>
                                     </td>
@@ -1873,7 +1873,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                         title={itemsTooltip}
                                       >
                                         <span>{isExpanded ? 'Hide items' : `${catGroup.itemsCount} items`}</span>
-                                        <span className="text-[10px] text-slate-400" title={itemsTooltip}>ⓘ</span>
+                                        <span className="text-xs text-slate-400" title={itemsTooltip}>ⓘ</span>
                                         {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                                       </button>
                                     </td>
@@ -1889,7 +1889,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                     <tr className="bg-slate-50/60">
                                       <td colSpan={SHOW_VALUES ? 6 : 5} className="py-2 px-4">
                                         <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2 shadow-2xs">
-                                          <p className="text-[10px] font-semibold text-slate-500">
+                                          <p className="text-xs font-semibold text-slate-500">
                                             Overdue items in {style.en}:
                                           </p>
                                           <div className="divide-y divide-slate-100 text-xs">
@@ -1899,7 +1899,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                                   <div className="font-semibold text-slate-900 truncate" title={it.name}>
                                                     {it.name}
                                                   </div>
-                                                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 mt-0.5">
+                                                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mt-0.5">
                                                     <span className="font-mono text-slate-700 font-medium">{it.itemCode}</span>
                                                     {it.ifmisSlipNumber && (
                                                       <span
@@ -1921,7 +1921,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                                                   <span className="font-semibold text-slate-800 tabular-nums">
                                                     {it.unitsInStore} {it.uom}
                                                   </span>
-                                                  <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                                                  <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                                                     +{Math.max(0, it.daysInStore - stale.thresholdDays)}d overdue
                                                   </span>
                                                 </div>
@@ -1987,7 +1987,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-xs" aria-label="Consumables in stock by unit">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500">
                     <th className="py-2 pr-3">Unit</th>
                     <th className="px-3 py-2 text-right" title="Different products measured in this unit (each IFMIS item code once)">
                       Items
@@ -2013,7 +2013,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
               </table>
             </div>
             {/* The products add up to the Consumables items on the cards */}
-            <p className="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+            <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
               {(() => {
                 const products = stockByUnit.reduce((n, u) => n + u.items, 0);
                 return `${products.toLocaleString()} distinct ${products === 1 ? 'product' : 'products'} across ${stockByUnit.length} ${stockByUnit.length === 1 ? 'unit' : 'units'}`;
@@ -2095,7 +2095,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                             {loc.siteName}
                           </button>
                           {loc.isCentralStore && (
-                            <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-px text-[9px] font-semibold text-emerald-800">
+                            <span className="shrink-0 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-px text-xs font-semibold text-emerald-800">
                               Central
                             </span>
                           )}
@@ -2109,7 +2109,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                       </td>
                       <td className="px-3.5 py-2 min-w-[150px]">
                         <SegmentBar segments={segments} height="h-2" />
-                        <div className="mt-1 flex flex-wrap gap-x-2 text-[10px] text-slate-500">
+                        <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-slate-500">
                           {avail > 0 && <span className="text-emerald-700 font-medium">{avail} ready</span>}
                           {issued > 0 && <span>{issued} issued</span>}
                           {pending > 0 && <span className="text-amber-700">{pending} pending</span>}
@@ -2123,7 +2123,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                       <td className="px-3.5 py-2 whitespace-nowrap">
                         <div className="flex flex-wrap gap-1">
                           {topCats.map((cat: any) => (
-                            <span key={cat.category} className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[9px] text-slate-600">
+                            <span key={cat.category} className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs text-slate-600">
                               {CATEGORY_STYLE[cat.category]?.en || cat.category} ({cat.count})
                             </span>
                           ))}
@@ -2158,16 +2158,16 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-sm font-semibold text-slate-900">{loc.siteName}</span>
                         {loc.isCentralStore && (
-                          <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-px text-[10px] font-semibold text-slate-600">
+                          <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-1.5 py-px text-xs font-semibold text-slate-600">
                             Central
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">{loc.building} — {loc.roomNumber}</p>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{loc.building} — {loc.roomNumber}</p>
                     </div>
                     <div className="shrink-0 text-right leading-tight">
                       <span className="block text-xl font-semibold text-slate-900">{total.toLocaleString()}</span>
-                      <span className="text-[10px] text-slate-500">{total === 1 ? 'item' : 'items'}</span>
+                      <span className="text-xs text-slate-500">{total === 1 ? 'item' : 'items'}</span>
                     </div>
                   </div>
 
@@ -2180,7 +2180,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
 
                   <div className="mt-3 space-y-2">
                     <SegmentBar segments={segments} />
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
                       {total === 0 ? (
                         <span className="text-slate-400">Empty</span>
                       ) : (
@@ -2198,10 +2198,10 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
 
                   {topCats.length > 0 && (
                     <div className="mt-3 border-t border-slate-100 pt-3">
-                      <p className="mb-1.5 text-[10px] font-medium text-slate-400">Top categories</p>
+                      <p className="mb-1.5 text-xs font-medium text-slate-400">Top categories</p>
                       <div className="flex flex-wrap gap-1">
                         {topCats.map((cat: any) => (
-                          <span key={cat.category} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] text-slate-700">
+                          <span key={cat.category} className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700">
                             {CATEGORY_STYLE[cat.category]?.en || cat.category} ({cat.count})
                           </span>
                         ))}

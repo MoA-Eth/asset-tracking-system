@@ -152,7 +152,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
       {inputElement}
       <p
         data-testid="quantity-available-hint"
-        className={`mt-0.5 text-right text-[10px] leading-tight transition-colors ${
+        className={`mt-0.5 text-right text-xs leading-tight transition-colors ${
           overAvailable || isZeroStock
             ? 'text-rose-700 font-semibold'
             : isFocused
@@ -238,7 +238,7 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({ value, onChange, onBlur,
         }}
         className={`${inputClass(accent, { mono: true, align: 'right', invalid })} ${suffix ? 'pr-12' : ''} ${inputClassName}`}
       />
-      {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] font-semibold text-slate-400">{suffix}</span>}
+      {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-slate-400">{suffix}</span>}
     </div>
   );
 };
@@ -298,7 +298,7 @@ export const FormSection: React.FC<FormSectionProps> = ({
 
   const header = (
     <div className="flex items-center gap-3">
-      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${ACCENT[accent].step}`}>
+      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${ACCENT[accent].step}`}>
         {step}
       </span>
       <div className="min-w-0 flex-1 text-left">
@@ -370,14 +370,14 @@ export const Field: React.FC<FieldProps> = ({ label, required, optional, hint, s
     </label>
     {children}
     {error && (
-      <p role="alert" className="mt-1.5 flex items-start gap-1 text-[11px] font-medium text-rose-700">
+      <p role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
         <AlertCircle className="mt-px h-3 w-3 shrink-0" />
         {error}
       </p>
     )}
     {hint && <p className="mt-1.5 text-xs text-ink-muted">{hint}</p>}
     {!error && warning && (
-      <p role="status" className="mt-1.5 flex items-start gap-1 text-[11px] font-medium text-amber-800">
+      <p role="status" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-amber-800">
         <AlertCircle className="mt-px h-3 w-3 shrink-0 text-amber-600" />
         {warning}
       </p>
@@ -398,7 +398,7 @@ export const ReadOnlyValue: React.FC<{
   className = '',
 }) => (
   <div
-    className={`flex h-10 w-full items-center rounded-[3px] border border-slate-200 bg-white px-3 text-[13px] text-slate-700 ${
+    className={`flex h-10 w-full items-center rounded-[3px] border border-slate-200 bg-white px-3 text-sm text-slate-700 ${
       mono ? 'font-mono' : ''
     } ${align === 'right' ? 'justify-end' : ''} ${className}`}
   >
@@ -408,7 +408,7 @@ export const ReadOnlyValue: React.FC<{
 
 /** Highlighted computed total, e.g. quantity × unit price. */
 export const TotalValue: React.FC<{ accent: FormAccent; children: React.ReactNode }> = ({ accent, children }) => (
-  <div className={`flex h-10 w-full items-center justify-end rounded-[3px] border px-3 font-mono text-[13px] font-semibold ${ACCENT[accent].total}`}>
+  <div className={`flex h-10 w-full items-center justify-end rounded-[3px] border px-3 font-mono text-sm font-semibold ${ACCENT[accent].total}`}>
     {children}
   </div>
 );
@@ -418,8 +418,8 @@ export const SummaryGrid: React.FC<{ items: { label: string; value: React.ReactN
   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-4">
     {items.map((it) => (
       <div key={it.label} className="min-w-0">
-        <dt className="text-[11px] font-medium text-slate-500">{it.label}</dt>
-        <dd className={`truncate text-[13px] font-medium text-slate-900 ${it.mono ? 'font-mono' : ''}`}>{it.value || '—'}</dd>
+        <dt className="text-xs font-medium text-slate-500">{it.label}</dt>
+        <dd className={`truncate text-sm font-medium text-slate-900 ${it.mono ? 'font-mono' : ''}`}>{it.value || '—'}</dd>
       </div>
     ))}
   </dl>
@@ -494,10 +494,10 @@ export const FileDropField: React.FC<FileDropFieldProps> = ({ label, accent, req
           {fileName ? <Paperclip className={`h-4 w-4 ${ACCENT[accent].icon}`} /> : <Upload className="h-4 w-4 text-slate-500" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[13px] ${fileName ? 'font-medium text-slate-900' : missing ? 'text-amber-800' : 'text-slate-500'}`}>
+          <span className={`block truncate text-sm ${fileName ? 'font-medium text-slate-900' : missing ? 'text-amber-800' : 'text-slate-500'}`}>
             {fileName || (missing ? 'A scanned copy is required' : emptyText ?? 'Click to attach a scanned copy')}
           </span>
-          <span className="block text-[11px] text-slate-400">{hint || 'PDF, PNG, JPEG or WEBP · up to 10 MB'}</span>
+          <span className="block text-xs text-slate-400">{hint || 'PDF, PNG, JPEG or WEBP · up to 10 MB'}</span>
         </span>
         <span className="shrink-0 rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors group-hover:border-slate-400 group-hover:bg-slate-50">
           {fileName ? 'Change' : 'Browse'}
@@ -621,7 +621,7 @@ export const FormFooter: React.FC<FormFooterProps> = ({
       <button
         type="button"
         onClick={onReset}
-        className="flex items-center gap-1.5 rounded-[3px] px-3 py-2 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+        className="flex items-center gap-1.5 rounded-[3px] px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
       >
         <RotateCcw className="h-3.5 w-3.5" />
         Reset
@@ -631,12 +631,12 @@ export const FormFooter: React.FC<FormFooterProps> = ({
     )}
     <div className="flex flex-wrap items-center justify-end gap-2">
       {!note && !submitDisabled && !submitting && (
-        <span className="hidden text-[11px] text-slate-400 sm:inline">
+        <span className="hidden text-xs text-slate-400 sm:inline">
           {onSaveDraft ? 'Ctrl + S to save draft · Ctrl + Enter to submit' : 'Ctrl + Enter to submit'}
         </span>
       )}
       {note && (
-        <p id="form-footer-note" className="text-[11px] text-slate-500">
+        <p id="form-footer-note" className="text-xs text-slate-500">
           {note}
           {shown.length > 0 && (
             <span className="block font-medium text-slate-600">
@@ -662,7 +662,7 @@ export const FormFooter: React.FC<FormFooterProps> = ({
       <button
         type="button"
         onClick={onCancel}
-        className="flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
+        className="flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
       >
         <X className="h-3.5 w-3.5" />
         Cancel
@@ -672,7 +672,7 @@ export const FormFooter: React.FC<FormFooterProps> = ({
           type="button"
           onClick={onSaveDraft}
           disabled={submitting || saveDraftDisabled}
-          className="flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 shadow-2xs"
+          className="flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 shadow-2xs"
         >
           <FileText className="h-3.5 w-3.5 text-slate-500" />
           {saveDraftLabel || 'Save as Draft'}
@@ -682,7 +682,7 @@ export const FormFooter: React.FC<FormFooterProps> = ({
         type="submit"
         disabled={submitting || submitDisabled}
         aria-describedby={note ? 'form-footer-note' : undefined}
-        className={`flex items-center gap-2 rounded-[3px] px-5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.12)] transition-colors disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none focus:outline-none focus-visible:ring-2 cursor-pointer ${ACCENT[accent].button}`}
+        className={`flex items-center gap-2 rounded-[3px] px-5 py-2 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.12)] transition-colors disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none focus:outline-none focus-visible:ring-2 cursor-pointer ${ACCENT[accent].button}`}
       >
         {submitting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
         {submitLabel}

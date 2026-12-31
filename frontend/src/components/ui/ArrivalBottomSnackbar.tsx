@@ -84,11 +84,11 @@ export const ArrivalBottomSnackbar: React.FC<ArrivalBottomSnackbarProps> = ({
             title="Click to view in Approvals queue"
           >
             <div className="flex items-center gap-2">
-              <h4 className="text-xs sm:text-[13px] font-semibold text-slate-900 tracking-tight truncate">
+              <h4 className="text-xs sm:text-sm font-semibold text-slate-900 tracking-tight truncate">
                 {title}
               </h4>
               {count > 1 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
                   {count} vouchers
                 </span>
               )}

@@ -68,7 +68,7 @@ export class ErrorBoundary extends Component<Props, State> {
             {/* Error Message Box */}
             <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs space-y-2">
               <p className="font-semibold text-red-100">The application encountered a temporary display issue.</p>
-              <p className="text-[11px] font-mono opacity-90 break-words">{errorMsg}</p>
+              <p className="text-xs font-mono opacity-90 break-words">{errorMsg}</p>
             </div>
 
             {/* Action Buttons */}

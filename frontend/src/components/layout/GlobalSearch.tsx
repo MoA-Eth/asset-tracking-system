@@ -208,21 +208,21 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
         onKeyDown={onKeyDown}
         placeholder="Search items, codes, PO, serials…"
         title="Search items by name, code, PO number, serial or slip number"
-        className="h-9 w-full rounded-[3px] border border-slate-200 bg-slate-50 pl-9 pr-16 text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-focus-ring focus:bg-white focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-9 w-full rounded-[3px] border border-slate-200 bg-slate-50 pl-9 pr-16 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-focus-ring focus:bg-white focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] [&::-webkit-search-cancel-button]:hidden"
       />
-      <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-slate-400">
+      <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-xs font-semibold text-slate-400">
         Ctrl K
       </kbd>
 
       {open && (
         <div
           id="global-search-results"
-          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-md border border-slate-200 bg-white py-1.5 text-[13px] shadow-[0_18px_40px_-12px_rgba(15,23,42,0.3)] animate-fadeIn"
+          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-md border border-slate-200 bg-white py-1.5 text-sm shadow-[0_18px_40px_-12px_rgba(15,23,42,0.3)] animate-fadeIn"
         >
           <ul role="listbox" aria-label="Search results">
             {canSearchItems && term.length >= 2 && (
               <>
-                <li role="presentation" className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10px] font-bold text-slate-500">
+                <li role="presentation" className="flex items-center gap-2 px-3 pb-1 pt-2 text-xs font-bold text-slate-500">
                   Items
                   {searching && <RefreshCw className="h-3 w-3 animate-spin text-emerald-700" />}
                   {!searching && items.length > MAX_ITEMS && <span className="font-normal normal-case tracking-normal text-slate-400">first {MAX_ITEMS} of {items.length}; type more to narrow</span>}
@@ -238,7 +238,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-slate-900">{slipNames(hit.items.map((it) => it.name))}</span>
-                        <span className="block truncate text-[11px] text-slate-500">
+                        <span className="block truncate text-xs text-slate-500">
                           Model 19 <span className="font-mono">{hit.items[0].ifmisSlipNumber}</span> ·{' '}
                           {voucherSize(hit.items.map((it) => ({ units: it.balance?.total ?? it.quantity, uom: it.uom })))}
                           {hit.items[0].poNumber ? ` · PO ${hit.items[0].poNumber}` : ''}
@@ -254,7 +254,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-medium text-slate-900">{hit.item.name}</span>
-                        <span className="block truncate text-[11px] text-slate-500">
+                        <span className="block truncate text-xs text-slate-500">
                           <span className="font-mono">{hit.item.itemCode}</span>
                           {hit.item.ifmisItemCode && hit.item.ifmisItemCode !== hit.item.itemCode ? ` · IFMIS ${hit.item.ifmisItemCode}` : ''}
                           {hit.item.ifmisTagNumber ? ` · Tag ${hit.item.ifmisTagNumber}` : ''}
@@ -272,7 +272,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
 
             {pageHits.length > 0 && (
               <>
-                <li role="presentation" className="px-3 pb-1 pt-2 text-[10px] font-bold text-slate-500">
+                <li role="presentation" className="px-3 pb-1 pt-2 text-xs font-bold text-slate-500">
                   {term ? 'Pages' : 'Go to'}
                 </li>
                 {pageHits.map((hit, i) => {
@@ -297,7 +297,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ onNavigate }) => {
               </li>
             )}
           </ul>
-          <p className="mt-1 border-t border-slate-100 px-3 pt-2 text-[11px] text-slate-400">↑ ↓ to move · Enter to open · Esc to close</p>
+          <p className="mt-1 border-t border-slate-100 px-3 pt-2 text-xs text-slate-400">↑ ↓ to move · Enter to open · Esc to close</p>
         </div>
       )}
 

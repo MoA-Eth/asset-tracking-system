@@ -137,7 +137,7 @@ export const OrganizationsPage: React.FC = () => {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, short name or contact…"
                   aria-label="Search organizations"
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
+                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
                 />
               </div>
 
@@ -179,7 +179,7 @@ export const OrganizationsPage: React.FC = () => {
             {/* Active filter chips */}
             {statusFilter !== 'ACTIVE' && (
               <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[11px] font-medium text-slate-500">Active filters:</span>
+                <span className="text-xs font-medium text-slate-500">Active filters:</span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                   <span>Status: {statusFilter === 'INACTIVE' ? 'Deactivated' : 'All'}</span>
                   <button
@@ -194,7 +194,7 @@ export const OrganizationsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStatusFilter('ACTIVE')}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
+                  className="text-xs font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
                 >
                   Clear all
                 </button>
@@ -211,7 +211,7 @@ export const OrganizationsPage: React.FC = () => {
 
           {loading ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-sm">
                 <thead>
                   <tr className={table.headRow}>
                     <th className="px-4 py-1.5"><Skeleton className="h-3 w-28" /></th>
@@ -232,7 +232,7 @@ export const OrganizationsPage: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-sm">
                 <thead>
                   <tr className={table.headRow}>
                     <th className="px-4 py-1.5">Organization</th>
@@ -246,7 +246,7 @@ export const OrganizationsPage: React.FC = () => {
                     <tr key={o.id} className={table.row}>
                       <td className="px-4 py-2.5">
                         <span className="block font-medium text-slate-900">{o.name}</span>
-                        {o.shortName && <span className="block text-[11px] text-slate-500">{o.shortName}</span>}
+                        {o.shortName && <span className="block text-xs text-slate-500">{o.shortName}</span>}
                       </td>
                       <td className="px-4 py-2.5 text-slate-700">{o.contactPerson || '—'}</td>
                       <td className="px-4 py-2.5"><ActivePill active={o.isActive} /></td>

@@ -133,7 +133,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
                   <span
                     key={f.key}
                     title={f.label}
-                    className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] text-slate-600"
+                    className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs text-slate-600"
                   >
                     {f.heading}
                   </span>
@@ -160,7 +160,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
               <span className="text-sm font-semibold text-slate-900">
                 {busy === 'checking' ? `Checking ${fileName}…` : 'Choose an Excel (.xlsx) or CSV file'}
               </span>
-              <span className="text-[11px] text-slate-500">The first sheet is read. Up to 5,000 employees per file.</span>
+              <span className="text-xs text-slate-500">The first sheet is read. Up to 5,000 employees per file.</span>
               <input
                 ref={inputRef}
                 id="employee-import-file"
@@ -212,7 +212,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
                       aria-pressed={filter === a}
                       onClick={() => setFilter(a)}
                       disabled={count === 0 && a !== 'ALL'}
-                      className={`rounded-[3px] border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer disabled:cursor-default disabled:opacity-40 ${
+                      className={`rounded-[3px] border px-2.5 py-1 text-xs font-semibold transition cursor-pointer disabled:cursor-default disabled:opacity-40 ${
                         filter === a ? 'border-moa-green bg-moa-green text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
@@ -234,7 +234,7 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
             )}
 
             <div className="max-h-[22rem] overflow-auto rounded-md border border-slate-200">
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-sm">
                 <thead className="sticky top-0 z-[1]">
                   <tr className={table.headRow}>
                     <th className="px-3 py-2 w-14 text-right">Row</th>
@@ -253,9 +253,9 @@ export const EmployeeImportModal: React.FC<{ isOpen: boolean; onClose: () => voi
                       <td className="px-3 py-2 text-slate-600">{r.department || '—'}</td>
                       <td className="px-3 py-2">
                         <span className={`${pill} ${ACTION_STYLE[r.action].tone}`}>{ACTION_STYLE[r.action].label}</span>
-                        {r.message && <span className="ml-2 text-[11px] text-red-700">{r.message}</span>}
-                        {r.changes && <span className="ml-2 text-[11px] text-slate-500">{r.changes.join(', ')}</span>}
-                        {r.inactive && <span className="ml-2 text-[11px] text-slate-400">(deactivated)</span>}
+                        {r.message && <span className="ml-2 text-xs text-red-700">{r.message}</span>}
+                        {r.changes && <span className="ml-2 text-xs text-slate-500">{r.changes.join(', ')}</span>}
+                        {r.inactive && <span className="ml-2 text-xs text-slate-400">(deactivated)</span>}
                       </td>
                     </tr>
                   ))}

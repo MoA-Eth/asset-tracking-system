@@ -424,7 +424,7 @@ export const EmployeesPage: React.FC = () => {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, employee ID, unit or job title…"
                   aria-label="Search employees"
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
+                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
                 />
               </div>
 
@@ -501,7 +501,7 @@ export const EmployeesPage: React.FC = () => {
             {/* Active filter chips */}
             {activeFilterCount > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[11px] font-medium text-slate-500">Active filters:</span>
+                <span className="text-xs font-medium text-slate-500">Active filters:</span>
                 {statusFilter !== 'ACTIVE' && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                     <span>Status: {statusFilter === 'INACTIVE' ? 'Deactivated' : 'All'}</span>
@@ -531,7 +531,7 @@ export const EmployeesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
+                  className="text-xs font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
                 >
                   Clear all
                 </button>
@@ -546,7 +546,7 @@ export const EmployeesPage: React.FC = () => {
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
+            <table className="w-full text-left text-sm">
               <thead>
                 <tr className={table.headRow}>
                   <SortableHeader
@@ -645,19 +645,19 @@ export const EmployeesPage: React.FC = () => {
                       <tr key={e.id} className={`${table.row} ${e.isActive ? '' : 'text-slate-400'}`}>
                         <td className="px-4 py-2.5">
                           <p className={`font-semibold ${e.isActive ? 'text-slate-900' : 'text-slate-500'}`}>{e.fullNameEn}</p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {[e.fullNameAm, e.jobTitle].filter(Boolean).join(' · ')}
                           </p>
                         </td>
                         <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-slate-700">{e.payrollId}</td>
                         <td className="px-3 py-2.5 text-slate-700">
                           <p className="max-w-[260px] truncate" title={dept?.nameEn}>{dept?.nameEn ?? '—'}</p>
-                          {e.unit && <p className="max-w-[260px] truncate text-[11px] text-slate-500" title={e.unit}>{e.unit}</p>}
+                          {e.unit && <p className="max-w-[260px] truncate text-xs text-slate-500" title={e.unit}>{e.unit}</p>}
                         </td>
                         {canManage && (
                           <td className="px-3 py-2.5 text-slate-600">
                             <p className="truncate max-w-[200px]" title={e.email ?? undefined}>{e.email || '—'}</p>
-                            {e.phone && <p className="tabular-nums text-[11px] text-slate-500">{e.phone}</p>}
+                            {e.phone && <p className="tabular-nums text-xs text-slate-500">{e.phone}</p>}
                           </td>
                         )}
                         <td className="px-3 py-2.5 whitespace-nowrap">
@@ -667,7 +667,7 @@ export const EmployeesPage: React.FC = () => {
                               {ROLE_LABELS[e.role]}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-400">No sign-in</span>
+                            <span className="text-xs text-slate-400">No sign-in</span>
                           )}
                         </td>
                         {canManage && (

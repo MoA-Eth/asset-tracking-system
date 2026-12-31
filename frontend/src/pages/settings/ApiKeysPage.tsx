@@ -18,7 +18,7 @@ const StatusPill: React.FC<{ status: ApiKey['status'] }> = ({ status }) => {
     REVOKED: 'bg-rose-50 text-rose-800 border-rose-200',
     EXPIRED: 'bg-slate-100 text-slate-700 border-slate-200',
   }[status];
-  return <span className={`inline-flex rounded-[3px] border px-2 py-0.5 text-[11px] font-semibold ${look}`}>{status === 'ACTIVE' ? 'Active' : status === 'REVOKED' ? 'Revoked' : 'Expired'}</span>;
+  return <span className={`inline-flex rounded-[3px] border px-2 py-0.5 text-xs font-semibold ${look}`}>{status === 'ACTIVE' ? 'Active' : status === 'REVOKED' ? 'Revoked' : 'Expired'}</span>;
 };
 
 /** The server addresses a key may be used from, as the person types them */
@@ -39,7 +39,7 @@ const AllowedFrom: React.FC<{ ips: string[] }> = ({ ips }) =>
   ips.length === 0 ? (
     <span className="text-amber-800" title="This key works from any address. Add the service's server address to hold it there.">Any address</span>
   ) : (
-    <span className="font-mono text-[12px] text-slate-700">{ips.join(', ')}</span>
+    <span className="font-mono text-xs text-slate-700">{ips.join(', ')}</span>
   );
 
 /** Changes the addresses of an existing key (e.g. the service moved to another server) */
@@ -107,7 +107,7 @@ const NewKeyForm: React.FC<{ onCancel: () => void; onCreated: (key: string, apiK
           <input id="key-expiry" type="date" value={expiresOn} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setExpiresOn(e.target.value)} className={inputClass('emerald')} />
         </Field>
         <Field label="Can read" htmlFor="key-scope">
-          <p id="key-scope" className="py-1.5 text-[13px] text-slate-700">The key figures only (<span className="font-mono">GET /api/v1/assets-dashboard</span>)</p>
+          <p id="key-scope" className="py-1.5 text-sm text-slate-700">The key figures only (<span className="font-mono">GET /api/v1/assets-dashboard</span>)</p>
         </Field>
         <AddressesField id="key-ips" value={ips} onChange={setIps} />
       </FieldGrid>
@@ -143,7 +143,7 @@ const ShowKeyOnce: React.FC<{ apiKey: ApiKey; secret: string; onDone: () => void
           {copied ? <Check className="h-4 w-4 text-emerald-700" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <p className="text-[11px] text-slate-600">
+      <p className="text-xs text-slate-600">
         Their server sends it with each call: <span className="font-mono">GET /api/v1/assets-dashboard</span> with the header <span className="font-mono">X-API-Key</span>. The API documentation (<span className="font-mono">/api/docs</span>) describes the figures.
       </p>
       <div className="flex justify-end">
@@ -235,7 +235,7 @@ export const ApiKeysPage: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]" aria-label="API keys">
+              <table className="w-full text-left text-sm" aria-label="API keys">
                 <thead>
                   <tr className={table.headRow}>
                     <th className="px-4 py-1.5">Service</th>
@@ -252,7 +252,7 @@ export const ApiKeysPage: React.FC = () => {
                     <tr key={k.id} className={table.row}>
                       <td className="px-4 py-2.5">
                         <span className="block font-medium text-slate-900">{k.name}</span>
-                        <span className="block font-mono text-[11px] text-slate-500">{k.hint}</span>
+                        <span className="block font-mono text-xs text-slate-500">{k.hint}</span>
                       </td>
                       <td className="px-4 py-2.5"><StatusPill status={k.status} /></td>
                       <td className="px-4 py-2.5"><AllowedFrom ips={k.allowedIps} /></td>
@@ -260,7 +260,7 @@ export const ApiKeysPage: React.FC = () => {
                       <td className="px-4 py-2.5 text-slate-700 whitespace-nowrap">{day(k.expiresAt)}</td>
                       <td className="px-4 py-2.5 text-slate-700">
                         <span className="block whitespace-nowrap">{when(k.createdAt)}</span>
-                        <span className="block text-[11px] text-slate-500">by {k.createdByName}</span>
+                        <span className="block text-xs text-slate-500">by {k.createdByName}</span>
                       </td>
                       <td className="px-4 py-2.5 text-right">
                         <RowActionsMenu

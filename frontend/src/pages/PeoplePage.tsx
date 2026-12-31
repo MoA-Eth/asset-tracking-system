@@ -264,13 +264,13 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
               <h1 className="flex flex-wrap items-center gap-2 text-lg font-bold text-ink">
                 {person.fullNameEn}
                 {person.isActive === false && (
-                  <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">No longer active</span>
+                  <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">No longer active</span>
                 )}
               </h1>
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-sm text-ink-muted">
                 {[person.jobTitle, person.payrollId, deptName.get(person.departmentId)].filter(Boolean).join(' · ')}
               </p>
-              <p className="mt-0.5 text-[13px] text-ink-muted">
+              <p className="mt-0.5 text-sm text-ink-muted">
                 Holds <strong className="text-ink">{personHoldings.items.length} {personHoldings.items.length === 1 ? 'record' : 'records'}</strong>
                 {' '}({personHoldings.units} {personHoldings.units === 1 ? 'unit' : 'units'}) worth <strong className="text-ink">{formatETBTotal(personHoldings.value)}</strong>
               </p>
@@ -319,7 +319,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         {form ? (
           <section aria-label={form.kind === 'issue' ? `Issue to ${person.fullNameEn}` : form.kind === 'return' ? `Return from ${person.fullNameEn}` : `Transfer from ${person.fullNameEn}`} className="rounded-[10px] border border-line-soft bg-white">
             <header className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-3.5">
-              <h2 className="text-[15px] font-bold text-ink">
+              <h2 className="text-lg font-bold text-ink">
                 {form.kind === 'issue' ? `Issue to ${person.fullNameEn}` : form.kind === 'return' ? `Return to store from ${person.fullNameEn}` : `Transfer from ${person.fullNameEn}`}
                 <span className="ml-2 text-xs font-semibold text-ink-muted">{form.kind === 'issue' ? 'Model 22' : 'Model 21'}</span>
               </h2>
@@ -366,17 +366,17 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
         ) : (
           <div className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start">
           <section className="rounded-[10px] border border-line-soft bg-white overflow-hidden">
-            <h2 className="border-b border-line-soft px-4 py-3 text-[15px] font-bold text-ink">
+            <h2 className="border-b border-line-soft px-4 py-3 text-lg font-bold text-ink">
               What {first} holds now
               {(pick === 'transfer' || pick === 'return') && personHoldings.items.length > 0 && (
                 <span className="ml-2 text-xs font-medium text-ink-muted">Tick the items to {pick === 'transfer' ? 'transfer' : 'return'}</span>
               )}
             </h2>
             {personHoldings.items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[13px] text-ink-muted">{first} holds no assets.</p>
+              <p className="px-4 py-8 text-center text-sm text-ink-muted">{first} holds no assets.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-[13px]">
+                <table className="w-full text-sm">
                   <thead>
                     <tr className={table.headRow}>
                       {canTransfer && (
@@ -442,14 +442,14 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
           </section>
 
           <section aria-label={`History of ${person.fullNameEn}`} className="rounded-[10px] border border-line-soft bg-white">
-            <h2 className="border-b border-line-soft px-4 py-3 text-[15px] font-bold text-ink">History</h2>
+            <h2 className="border-b border-line-soft px-4 py-3 text-lg font-bold text-ink">History</h2>
             {history.length === 0 ? (
-              <p className="px-4 py-8 text-center text-[13px] text-ink-muted">No approved issues, transfers or returns yet.</p>
+              <p className="px-4 py-8 text-center text-sm text-ink-muted">No approved issues, transfers or returns yet.</p>
             ) : (
               <ol className="divide-y divide-line-soft px-4">
                 {history.map((e) => (
-                  <li key={e.key} className="flex gap-3 py-2.5 text-[13px]">
-                    <span className="w-16 shrink-0 pt-px text-[11px] font-bold text-ink-muted">{e.form}</span>
+                  <li key={e.key} className="flex gap-3 py-2.5 text-sm">
+                    <span className="w-16 shrink-0 pt-px text-xs font-bold text-ink-muted">{e.form}</span>
                     <span className="min-w-0">
                       <button type="button" onClick={() => openItem(e.itemId)} className="text-left text-ink hover:text-moa-green hover:underline cursor-pointer">
                         {e.text}
@@ -508,7 +508,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
             <Users className="h-5 w-5 text-moa-green" />
             Who holds what
           </h1>
-          <p className="text-[13px] text-ink-muted">Items and value held by each person, including people who left without returning items.</p>
+          <p className="text-sm text-ink-muted">Items and value held by each person, including people who left without returning items.</p>
         </header>
       )}
 
@@ -525,7 +525,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
           <select
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            className="h-10 min-w-[200px] rounded-[3px] border border-field bg-white px-3 text-[13px] font-normal text-ink hover:border-field-hover focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
+            className="h-10 min-w-[200px] rounded-[3px] border border-field bg-white px-3 text-sm font-normal text-ink hover:border-field-hover focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
           >
             <option value="ALL">All directorates</option>
             {departments.map((d) => (
@@ -540,7 +540,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
               type="button"
               aria-pressed={show === o.id}
               onClick={() => setShow(o.id)}
-              className={`px-3.5 text-[13px] font-semibold transition-colors cursor-pointer ${show === o.id ? 'bg-moa-green text-white' : 'bg-white text-ink hover:bg-slate-50'}`}
+              className={`px-3.5 text-sm font-semibold transition-colors cursor-pointer ${show === o.id ? 'bg-moa-green text-white' : 'bg-white text-ink hover:bg-slate-50'}`}
             >
               {o.label}
             </button>
@@ -549,7 +549,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
       </div>
 
       <div className="overflow-x-auto rounded-[10px] border border-line-soft bg-white">
-        <table className="w-full min-w-[720px] text-[13px]">
+        <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className={table.headRow}>
               <th className="px-4 py-2 font-normal">Person</th>

@@ -967,7 +967,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
 
       </Part>
 
-      <Part title={rows.length > 1 ? `Items (${rows.length})` : 'Items'} aside={<span className="text-[11px] text-slate-500">One store per Model 22 · Unit price is from the item's Model 19, VAT and charges included.</span>}>
+      <Part title={rows.length > 1 ? `Items (${rows.length})` : 'Items'} aside={<span className="text-xs text-slate-500">One store per Model 22 · Unit price is from the item's Model 19, VAT and charges included.</span>}>
         <div className="overflow-hidden rounded-md border border-slate-200">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-xs">
@@ -998,12 +998,12 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                         {isEdit ? (
                           <p className="pt-2 text-slate-800">
                             <span className="font-mono font-semibold">{editApproval?.itemCode}</span> — {editApproval?.itemName}
-                            <span className="block text-[10px] text-slate-500">The item can't be changed. To issue a different item, ask an approver to reject this request.</span>
+                            <span className="block text-xs text-slate-500">The item can't be changed. To issue a different item, ask an approver to reject this request.</span>
                           </p>
                         ) : forOneItem && item ? (
                           <p className="pt-2 text-slate-800">
                             <span className="font-mono font-semibold">{item.itemCode}</span> — {item.name}
-                            <span className="block text-[10px] text-slate-500">Issued from this item's menu. To issue a different item, use its own menu.</span>
+                            <span className="block text-xs text-slate-500">Issued from this item's menu. To issue a different item, use its own menu.</span>
                           </p>
                         ) : (
                           <>
@@ -1018,7 +1018,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                               groups={optionsFor(row)}
                             />
                             {row.slip && (
-                              <p className={`mt-0.5 text-[10px] ${item ? 'text-slate-500' : 'text-rose-700'}`}>
+                              <p className={`mt-0.5 text-xs ${item ? 'text-slate-500' : 'text-rose-700'}`}>
                                 {item ? 'On the slip: ' : 'Not in store under this code: '}
                                 <span className="font-mono">{row.slip.itemCode}</span> {row.slip.description}
                                 {row.slip.quantity ? ` · ${row.slip.quantity} ${row.slip.uom ?? ''}` : ''}
@@ -1092,7 +1092,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                   <td className="px-2 py-1.5 text-right whitespace-nowrap">
                     <span className="block font-mono text-sm font-semibold tabular-nums text-slate-900">{formatETB(grandTotal)}</span>
                     {transportationCost > 0 && (
-                      <span className="block text-[11px] text-slate-500">
+                      <span className="block text-xs text-slate-500">
                         items {money(totalAmount)} + transport {money(transportationCost)}
                       </span>
                     )}
@@ -1103,7 +1103,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
             </table>
           </div>
         </div>
-        {mixedStores && <p role="alert" className="text-[11px] font-medium text-rose-700">These items are in different stores. One Model 22 issues from one store: issue each store's items on its own.</p>}
+        {mixedStores && <p role="alert" className="text-xs font-medium text-rose-700">These items are in different stores. One Model 22 issues from one store: issue each store's items on its own.</p>}
       </Part>
 
       <Part title={isDisposal ? 'Reason and signatures' : 'Recipient and signatures'}>
@@ -1136,7 +1136,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                   createLabel={(name) => `Add "${name}" as an organization`}
                 />
                 {suggestedOrganization && (
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[11px] text-amber-800">
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-amber-800">
                     The slip names “{suggestedOrganization}”, who is not an employee.
                     <button type="button" onClick={() => addOrganization(suggestedOrganization)} className="font-semibold text-emerald-800 underline underline-offset-2 cursor-pointer">
                       Add as an organization
@@ -1341,7 +1341,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <span className="text-xs font-semibold text-slate-700">Other spare parts & accessories</span>
-                    <p className="text-[11px] text-slate-500">Confirm or add additional vehicle spare parts, tools, or items handed over.</p>
+                    <p className="text-xs text-slate-500">Confirm or add additional vehicle spare parts, tools, or items handed over.</p>
                   </div>
                   <button
                     type="button"

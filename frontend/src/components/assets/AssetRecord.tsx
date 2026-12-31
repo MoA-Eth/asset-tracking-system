@@ -82,10 +82,10 @@ export const CopyButton: React.FC<{ text: string; label?: string; className?: st
       onClick={copy}
       title={copied ? 'Copied to clipboard!' : `${label} (${text})`}
       aria-label={copied ? 'Copied' : label}
-      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-slate-500 hover:bg-slate-200/80 hover:text-slate-800 transition cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-200/80 hover:text-slate-800 transition cursor-pointer ${className}`}
     >
       {copied ? <Check className="h-3 w-3 text-emerald-600 shrink-0" /> : <Copy className="h-3 w-3 shrink-0" />}
-      {copied && <span className="text-[10px] font-bold text-emerald-700">Copied</span>}
+      {copied && <span className="text-xs font-bold text-emerald-700">Copied</span>}
     </button>
   );
 };
@@ -280,8 +280,8 @@ const IfmisTagField: React.FC<{ itemId?: string; tag?: string; onSave?: (tag: st
             <button type="button" onClick={save} disabled={saving || !!tagConflict || checkingTag} className={btn.row}>{saving ? 'Saving…' : 'Save'}</button>
             <button type="button" onClick={() => setDraft(null)} disabled={saving} className={btn.row}>Cancel</button>
           </div>
-          {checkingTag && <p className="text-[10px] text-slate-500">Checking tag availability…</p>}
-          {tagConflict && <p role="alert" className="text-[11px] font-semibold text-rose-600">{tagConflict}</p>}
+          {checkingTag && <p className="text-xs text-slate-500">Checking tag availability…</p>}
+          {tagConflict && <p role="alert" className="text-xs font-semibold text-rose-600">{tagConflict}</p>}
         </div>
       )}
     </FormKitField>
@@ -347,7 +347,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
           {editing && formActions?.map((a) => <HeaderActionButton key={a.label} action={a} />)}
           {/* Moving to another asset is for reading; a form being filled stays put */}
           {!editing && position && (
-            <div className="flex items-center gap-1 text-[11px] text-slate-500">
+            <div className="flex items-center gap-1 text-xs text-slate-500">
               <button
                 type="button"
                 onClick={onPrevious}
@@ -440,11 +440,11 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               {/* Quick Action Badges */}
               <AssetStatus row={{ ...row, rejected: undefined }} partly={partly} />
               {isCount ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 text-purple-900 border border-purple-300" title="Physical Inventory Count Record (Baseline Inventory)">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-900 border border-purple-300" title="Physical Inventory Count Record (Baseline Inventory)">
                   Physical Count
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300" title={`Procurement Intake via Model 19 Delivery Voucher${item.ifmisSlipNumber ? ` #${item.ifmisSlipNumber}` : ''}`}>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300" title={`Procurement Intake via Model 19 Delivery Voucher${item.ifmisSlipNumber ? ` #${item.ifmisSlipNumber}` : ''}`}>
                   Model 19 {item.ifmisSlipNumber ? `#${item.ifmisSlipNumber}` : 'Voucher'}
                 </span>
               )}
@@ -455,13 +455,13 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               )}
               {/* While a form is open it shows these itself, so the header keeps only the name, code and status */}
               {!editing && item.category && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
                   <Tag className="w-2.5 h-2.5 text-emerald-600" />
                   {categoryLabel(item)}
                 </span>
               )}
               {!editing && row.where && row.state !== 'DISPOSED' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-800 border border-blue-200" title={`Location / Custody: ${row.where}`}>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-800 border border-blue-200" title={`Location / Custody: ${row.where}`}>
                   <MapPin className="w-2.5 h-2.5 text-blue-600" />
                   <span className="max-w-[160px] truncate">{row.where}</span>
                 </span>
@@ -494,7 +494,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
         {/* Why each locked step is locked (several issues on one record can each be locked) */}
         {!editing &&
           [...new Set(steps.filter((a) => a.disabled && a.reason).map((a) => a.reason!))].map((reason) => (
-            <p key={reason} className="text-[11px] text-slate-500">{reason}</p>
+            <p key={reason} className="text-xs text-slate-500">{reason}</p>
           ))}
       </header>
 
@@ -511,7 +511,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               return (
                 <FormNotice icon={Clock} tone="info">
                   <span className="font-bold">{open.length} {noun} requests are waiting on this record</span>
-                  <ul className="mt-1 space-y-0.5 text-[12px] text-slate-700">
+                  <ul className="mt-1 space-y-0.5 text-xs text-slate-700">
                     {open.map((r) => (
                       <li key={r.id}>
                         <span className="font-semibold">{requestLabel(r.transactionType, r.requestDetails).model} {r.ifmisSlipNumber}</span>
@@ -521,7 +521,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     Nothing leaves the store until each is approved; the first approved takes its units. Each can be corrected with its own Edit until the Team Leader endorses it.
                   </p>
                 </FormNotice>
@@ -536,8 +536,8 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                   <span className="font-bold">
                     {capital(noun)} rejected{r.returnedBy ? ` by ${r.returnedBy.fullNameEn} (${stage})` : ''}{r.returnedAtGc ? ` · ${shortDate(r.returnedAtGc)}` : ''}
                   </span>
-                  {r.returnRemarks && <p className="mt-0.5 text-[12px] text-amber-900">Reason: {r.returnRemarks}</p>}
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  {r.returnRemarks && <p className="mt-0.5 text-xs text-amber-900">Reason: {r.returnRemarks}</p>}
+                  <p className="mt-0.5 text-xs text-slate-500">
                     Correct it with Edit and save: it goes back to the Team Leader (Resubmit, if nothing needs changing). If it shouldn't go ahead, cancel the request.
                   </p>
                 </FormNotice>
@@ -553,7 +553,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                       ? `${capital(reqNoun)} request waiting for the Team Leader`
                       : `${capital(reqNoun)} request endorsed · waiting for the Department Head`}
                   </span>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {isStage1
                       ? `Until the Team Leader endorses it, the request (recipient, quantity, voucher) can be corrected with Edit. The item's own details stay as received. The Team Leader can also correct it with Edit.`
                       : 'The Team Leader has endorsed it: now only the Department Head can correct it with Edit, or reject it.'}
@@ -570,7 +570,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                       ? 'Receipt waiting for the Team Leader'
                       : 'Receipt endorsed · waiting for the Department Head'}
                   </span>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {isStage1
                       ? 'Until the Team Leader endorses it, the receipt can be corrected with Edit, by its requester or the Team Leader.'
                       : 'The Team Leader has endorsed it: now only the Department Head can correct it with Edit, or reject it.'}
@@ -582,7 +582,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               return (
                 <FormNotice icon={Lock} tone="warn">
                   <span className="font-bold">Rejected record · Archived</span>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {row.rejected?.status === 'CANCELLED'
                       ? 'Its receipt was cancelled and is kept for audit history. Use Duplicate as new receipt to receive it again.'
                       : 'This record was rejected and is kept for audit history. Rejected batches and records cannot be edited: use Duplicate as new receipt to receive it again.'}
@@ -595,7 +595,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               return (
                 <FormNotice icon={Lock} tone="info">
                   <span className="font-bold">Disposed · Archived</span>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {d
                       ? `Disposed of${d.reviewedAtGc ? ` on ${shortDate(d.reviewedAtGc)}` : ''}${d.requestDetails?.reason ? `: ${d.requestDetails.reason}` : ''}${d.requestDetails?.recipientName ? ` (to ${d.requestDetails.recipientName})` : ''}. Kept for the record.`
                       : 'This asset was disposed of and is kept for the record.'}
@@ -823,9 +823,9 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                         {isVat || addlCharges > 0 ? (
                           <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
                             <span>{formatETB(item.unitCostETB)}</span>
-                            <span className="font-sans text-[11px] text-slate-500">before {isVat ? 'VAT' : 'charges'} ·</span>
+                            <span className="font-sans text-xs text-slate-500">before {isVat ? 'VAT' : 'charges'} ·</span>
                             <span>{formatETB(Math.round(costOf(item) * 100) / 100)}</span>
-                            <span className="font-sans text-[11px] text-slate-500">with {isVat ? 'VAT' : 'charges'}</span>
+                            <span className="font-sans text-xs text-slate-500">with {isVat ? 'VAT' : 'charges'}</span>
                           </span>
                         ) : (
                           formatETB(item.unitCostETB)
@@ -838,7 +838,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                         <ReadOnlyValue mono>
                           <span className="inline-flex items-center gap-1.5">
                             <span>{formatETB(vatAmount)}</span>
-                            <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                            <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                               15% applied
                             </span>
                           </span>
@@ -948,8 +948,8 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                   ].map(([label, value, detail]) => (
                     <div key={label} className="rounded-lg bg-slate-50 px-2 py-2" title={label === requestedBox.label ? 'Part of In store until the last approver approves' : undefined}>
                       <p className="font-mono text-lg font-bold text-slate-900">{value}</p>
-                      <p className="text-[10px] font-semibold text-slate-500">{label}</p>
-                      {detail && <p className="text-[10px] text-slate-500">{detail}</p>}
+                      <p className="text-xs font-semibold text-slate-500">{label}</p>
+                      {detail && <p className="text-xs text-slate-500">{detail}</p>}
                     </div>
                   ))}
                 </div>
@@ -963,7 +963,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                 {item.currentCustodian?.payrollId && <Row label="Payroll ID" mono>{item.currentCustodian.payrollId}</Row>}
                 {item.heldByContact && <Row label="Contact person">{item.heldByContact}</Row>}
                 {item.heldByOrganization && (
-                  <p className="pt-1 text-[11px] text-slate-500">
+                  <p className="pt-1 text-xs text-slate-500">
                     Issued to an outside organization. Return and transfer aren't available for it yet.
                   </p>
                 )}
@@ -971,7 +971,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                   <div>
                     <Row label="Directorate">{departmentLabel(item.assignedDepartment)}</Row>
                     {isUnassignedDepartment(item.assignedDepartment) && (
-                      <p className="mt-1 flex items-start gap-1 text-[11px] font-medium text-amber-800">
+                      <p className="mt-1 flex items-start gap-1 text-xs font-medium text-amber-800">
                         <AlertCircle className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />
                         Directorate is unassigned. Go to Settings → Employees to assign their directorate.
                       </p>
@@ -1012,7 +1012,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               )}
               {units.length > 0 && (
                 <div>
-                  <p className="mb-1 text-[10px] font-bold text-slate-500">Units & split records from this batch</p>
+                  <p className="mb-1 text-xs font-bold text-slate-500">Units & split records from this batch</p>
                   <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 text-xs">
                     {units.map((u) => (
                       <li key={u.item.id}>
@@ -1088,7 +1088,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                       <button
                         type="button"
                         onClick={() => onPrintRequest(r)}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
                       >
                         <Printer className="h-3 w-3" /> Print {kind?.model ?? 'voucher'}
                       </button>
@@ -1112,20 +1112,20 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
               <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-slate-500">
+                    <span className="text-xs font-bold text-slate-500">
                       Intake Origin
                     </span>
                     {isCount ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-300 bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-900">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-300 bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-900">
                         Physical Count
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900">
                         Model 19 Delivery Voucher
                       </span>
                     )}
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-xs text-slate-500">
                     {item.ifmisSlipDateGc || item.createdAtGc ? shortDate(item.ifmisSlipDateGc || item.createdAtGc) : '—'}
                     {item.ifmisSlipDateEc || item.createdAtEc ? ` (${item.ifmisSlipDateEc || item.createdAtEc} E.C.)` : ''}
                   </span>
@@ -1133,7 +1133,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-slate-700">
                   <div>
-                    <span className="text-slate-500 block text-[11px]">
+                    <span className="text-slate-500 block text-xs">
                       {isCount ? 'Count Reference / Sheet No.' : 'Model 19 Slip No.'}:
                     </span>
                     <span className="font-mono font-bold text-slate-900">
@@ -1143,34 +1143,34 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
 
                   {!isCount && item.poNumber && (
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Purchase Order (PO):</span>
+                      <span className="text-slate-500 block text-xs">Purchase Order (PO):</span>
                       <span className="font-mono font-bold text-slate-900">{item.poNumber}</span>
                     </div>
                   )}
 
                   {!isCount && item.source && (
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Supplier / Vendor:</span>
+                      <span className="text-slate-500 block text-xs">Supplier / Vendor:</span>
                       <span className="font-medium text-slate-900">{item.source}</span>
                     </div>
                   )}
 
                   {!isCount && item.buyer && (
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Buyer / Purchasing Unit:</span>
+                      <span className="text-slate-500 block text-xs">Buyer / Purchasing Unit:</span>
                       <span className="font-medium text-slate-900">{item.buyer}</span>
                     </div>
                   )}
 
                   {item.storeLocation && (
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Receiving Store:</span>
+                      <span className="text-slate-500 block text-xs">Receiving Store:</span>
                       <span className="font-medium text-slate-900">{storeLocationLabel(item.storeLocation)}</span>
                     </div>
                   )}
 
                   <div>
-                    <span className="text-slate-500 block text-[11px]">Registered / Encoded by:</span>
+                    <span className="text-slate-500 block text-xs">Registered / Encoded by:</span>
                     <span className="font-medium text-slate-900">
                       {item.registeredBy?.fullNameEn || item.receivedBy || 'Storekeeper'}
                     </span>
@@ -1179,11 +1179,11 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
 
                 {item.ifmisSlipAttachmentUrl && (
                   <div className="pt-1 flex items-center justify-between border-t border-slate-200/60">
-                    <span className="text-[11px] text-slate-500">Scanned voucher document</span>
+                    <span className="text-xs text-slate-500">Scanned voucher document</span>
                     <button
                       type="button"
                       onClick={() => setSlipUrl(item.ifmisSlipAttachmentUrl!)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
                     >
                       <Paperclip className="h-3 w-3" /> View attached slip
                     </button>
@@ -1193,7 +1193,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
 
               {/* Chronological Movements & Chain of Custody */}
               <div className="space-y-2">
-                <p className="text-[10px] font-bold text-slate-500">
+                <p className="text-xs font-bold text-slate-500">
                   Movement Milestones & Chain of Custody
                 </p>
                 {(!item.history || item.history.length === 0) ? (
@@ -1209,11 +1209,11 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                           <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-slate-400" />
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
                             <span className="font-bold text-slate-900">{desc.label}</span>
-                            <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border ${desc.badgeClass}`}>
+                            <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold border ${desc.badgeClass}`}>
                               {h.action}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {shortDate(h.dateGc)} {h.dateEc ? `(${h.dateEc} E.C.)` : ''} · by <span className="font-medium text-slate-700">{h.performedBy}</span> {h.performedByRole ? `(${h.performedByRole})` : ''}
                             {h.approvedBy ? ` · Approved by ${h.approvedBy}` : ''}
                           </p>
@@ -1225,7 +1225,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                             </p>
                           )}
                           {h.ifmisSlipNumber && (
-                            <p className="text-[11px] font-mono text-slate-600">
+                            <p className="text-xs font-mono text-slate-600">
                               Voucher / Slip: {h.ifmisSlipNumber}
                             </p>
                           )}

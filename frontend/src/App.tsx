@@ -276,7 +276,7 @@ const AuthenticatedPortal: React.FC = () => {
         />
 
         {/* Page Content - Strictly Gated to Authorized Role */}
-        <main ref={mainRef} className="flex-1 overflow-y-auto p-3 sm:p-3.5 lg:px-3.5 lg:pt-3 lg:pb-3 w-full pb-20 sm:pb-24 lg:pb-3 pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+        <main ref={mainRef} className="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6 w-full pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-24 lg:pb-6">
           <ErrorBoundary fallbackTitle="Page Content Notice">
             <Suspense fallback={<PageLoadingFallback />}>
             {!activeTab && <p className="text-sm text-slate-600">No pages are available for this account. Contact your System Administrator.</p>}

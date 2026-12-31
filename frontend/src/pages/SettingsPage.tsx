@@ -235,7 +235,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
                   aria-label="Search staff"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
+                  className="w-full pl-9 pr-3 py-1.5 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors"
                 />
             </div>
 
@@ -294,7 +294,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
           {/* Active filter chips */}
           {activeFilterCount > 0 && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-              <span className="text-[11px] font-medium text-slate-500">Active filters:</span>
+              <span className="text-xs font-medium text-slate-500">Active filters:</span>
               {roleFilter !== 'ALL' && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
                   <span>Role: {ROLE_LABELS[roleFilter] || roleFilter}</span>
@@ -324,7 +324,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
+                className="text-xs font-semibold text-slate-500 hover:text-emerald-700 underline cursor-pointer ml-1"
               >
                 Clear all
               </button>
@@ -333,7 +333,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
         </div>
         {/* Email and directorate fold under the name on narrow screens, so the role and actions stay in view */}
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
+            <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className={table.headRow}>
                   <SortableHeader
@@ -398,14 +398,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
                             <p className="font-bold text-slate-900">
                               {emp.fullNameEn}
                               {emp.mustChangePassword && (
-                                <span className="ml-2 inline-block rounded-full border border-amber-200 bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800" title="They haven't chosen their own password yet">
+                                <span className="ml-2 inline-block rounded-full border border-amber-200 bg-amber-100 px-1.5 py-px text-xs font-semibold text-amber-800" title="They haven't chosen their own password yet">
                                   Temporary password
                                 </span>
                               )}
                             </p>
-                            {emp.fullNameAm && <p className="text-[10px] text-slate-500">{emp.fullNameAm}</p>}
-                            <p className="md:hidden max-w-[220px] truncate text-[11px] text-slate-500" title={emp.email ?? undefined}>{emp.email}</p>
-                            <p className="lg:hidden max-w-[220px] truncate text-[11px] text-slate-500" title={deptName}>{deptName}</p>
+                            {emp.fullNameAm && <p className="text-xs text-slate-500">{emp.fullNameAm}</p>}
+                            <p className="md:hidden max-w-[220px] truncate text-xs text-slate-500" title={emp.email ?? undefined}>{emp.email}</p>
+                            <p className="lg:hidden max-w-[220px] truncate text-xs text-slate-500" title={deptName}>{deptName}</p>
                           </div>
                         </div>
                       </td>
