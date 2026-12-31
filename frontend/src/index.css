@@ -337,9 +337,9 @@ input:-webkit-autofill:active {
 .auth-input:-webkit-autofill:hover, 
 .auth-input:-webkit-autofill:focus, 
 .auth-input:-webkit-autofill:active {
-  -webkit-text-fill-color: #172c4d !important;
-  -webkit-box-shadow: 0 0 0px 1000px #f9fbfd inset !important;
-  box-shadow: 0 0 0px 1000px #f9fbfd inset !important;
+  -webkit-text-fill-color: #19212b !important;
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+  box-shadow: 0 0 0px 1000px #ffffff inset !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -354,27 +354,31 @@ input:-webkit-autofill:active {
   align-items: center;
   justify-content: center;
   gap: 24px;
-  padding: 24px;
-  background-color: #f8fbfd;
-  background-image: radial-gradient(#dbe7ef 1px, transparent 1px);
-  background-size: 18px 18px;
+  padding: 32px 24px;
+  background-color: #f2f4f7;
+  /* Ministry colour stripe along the top, as on the sign-in page */
+  background-image: linear-gradient(to right, #f2c230 0 33.33%, #2e8b3a 33.33% 66.66%, #1f5fa8 66.66%);
+  background-size: 100% 6px;
+  background-repeat: no-repeat;
   overflow-y: auto;
 }
 
 .auth-card {
   width: 100%;
   max-width: 600px;
-  border: 1px solid #e0e8ef;
-  border-radius: 24px;
+  border: 1px solid #e3e7ec;
+  border-radius: 16px;
   background: #ffffff;
-  padding: 28px 38px 30px;
-  box-shadow: 0 18px 45px rgb(15 48 64 / 12%);
+  padding: 28px 32px 30px;
+  box-shadow: 0 1px 3px rgb(25 33 43 / 8%);
 }
 
 .auth-card-login {
-  max-width: 480px;
-  border-radius: 20px;
-  padding: 26px 30px 28px;
+  max-width: 448px;
+  border: 0;
+  border-radius: 16px;
+  padding: 28px 32px 30px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 18%);
 }
 
 .auth-card-login .auth-page-title {
@@ -410,8 +414,8 @@ input:-webkit-autofill:active {
 
 .auth-card-flow {
   max-width: 480px;
-  border-radius: 20px;
-  padding: 26px 30px 28px;
+  border-radius: 16px;
+  padding: 28px 32px 30px;
 }
 
 .auth-card-flow .auth-flow-title {
@@ -460,7 +464,7 @@ input:-webkit-autofill:active {
 .auth-label {
   display: block;
   margin-bottom: 9px;
-  color: #132e53;
+  color: #19212b;
   font-size: 15px;
   font-weight: 600;
 }
@@ -475,7 +479,7 @@ input:-webkit-autofill:active {
   left: 16px;
   width: 21px;
   height: 21px;
-  color: #8da3c4;
+  color: #6b7785;
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -483,11 +487,11 @@ input:-webkit-autofill:active {
 .auth-input {
   width: 100%;
   min-height: 52px;
-  border: 1px solid #d8e2ee;
-  border-radius: 15px;
-  background: #f9fbfd;
+  border: 1px solid #8796a5;
+  border-radius: 4px;
+  background: #ffffff;
   padding: 14px 16px;
-  color: #172c4d;
+  color: #19212b;
   font-size: 16px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
@@ -502,41 +506,43 @@ input:-webkit-autofill:active {
 }
 
 .auth-input::placeholder {
-  color: #8795aa;
+  color: #6b7785;
+}
+
+.auth-input:hover {
+  border-color: #0f2744;
 }
 
 .auth-input:focus {
-  border-color: #00843d;
+  border-color: #1f5fa8;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgb(10 60 47 / 14%);
+  box-shadow: 0 0 0 1px #1f5fa8;
 }
 
 .auth-primary-button {
   width: 100%;
   min-height: 52px;
   border: none;
-  border-radius: 16px;
+  border-radius: 4px;
   background: #00843d;
   color: #ffffff;
   font-size: 17px;
-  font-weight: 700;
-  box-shadow: 0 8px 16px rgb(0 104 55 / 18%);
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .auth-primary-button:hover:not(:disabled) {
   background: #0b6b3a;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgb(0 104 55 / 24%);
 }
 
-.auth-primary-button:active:not(:disabled) {
-  transform: translateY(0);
+.auth-primary-button:focus-visible {
+  outline: 2px solid #1f5fa8;
+  outline-offset: 2px;
 }
 
 .auth-primary-button:disabled {
@@ -554,7 +560,7 @@ input:-webkit-autofill:active {
 }
 
 .auth-footer {
-  color: #8ba0c1;
+  color: #4a5562;
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
