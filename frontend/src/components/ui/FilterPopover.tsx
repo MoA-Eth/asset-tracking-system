@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ListFilter, ChevronDown, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
+import { ListFilter, X } from 'lucide-react';
+import { SelectField } from './SelectField';
 
 export interface FilterPopoverProps {
   label?: string;
@@ -21,10 +23,9 @@ export interface FilterPopoverProps {
 }
 
 /**
- * Clean, accessible filter popover card designed for MoA-ATS enterprise tables.
- * Matches official MoA design system with ListFilter icon and clean card layout.
- * Displays as an ergonomic bottom-sheet on mobile viewports (<640px)
- * and an anchored dropdown popover on tablet/desktop (>=640px).
+ * The filter button and its pop-up, built on React Aria's DialogTrigger and Popover as the tip reporting
+ * system's are: focus moves into the pop-up and back to the button, Escape or a click outside closes it.
+ * A bottom sheet on phones (<640px), a card under the button from tablets up.
  */
 export const FilterPopover: React.FC<FilterPopoverProps> = ({
   label = 'Filter',
@@ -43,74 +44,96 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
   triggerId = 'filter-popover-button',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(target) &&
-        !buttonRef.current?.contains(target)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
 
   const hasActive = activeCount > 0;
   const clear = onClear ?? onReset;
   const clearShown = !!clear && (showClear ?? hasActive);
   const showText = !iconOnly && !!label;
   const accessibleLabel = ariaLabel || label || title || 'Filter assets';
+  const lit = hasActive || isOpen;
 
   return (
-    <div className={`relative inline-flex items-center gap-1.5 text-left ${className}`} ref={popoverRef}>
-      {/* Outer Trigger Button - restored to original [ <ListFilter> Filter ] design */}
-      <button
-        ref={buttonRef}
-        type="button"
-        id={triggerId}
-        aria-haspopup="true"
-        aria-expanded={isOpen}
-        aria-label={`${accessibleLabel}${hasActive ? ` (${activeCount} active)` : ''}`}
-        title={accessibleLabel}
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-center gap-1.5 ${
-          showText ? 'px-2.5 sm:px-3.5 h-9 text-xs' : 'px-2.5 h-9'
-        } rounded-[3px] border font-semibold transition-colors cursor-pointer select-none ${
-          hasActive || isOpen
-            ? 'border-moa-green bg-emerald-50/80 text-emerald-950'
-            : 'border-line bg-white text-slate-800 hover:border-moa-green hover:text-moa-green'
-        }`}
-      >
-        <ListFilter className={`w-3.5 h-3.5 shrink-0 transition-colors ${hasActive || isOpen ? 'text-emerald-800' : 'text-slate-700'}`} />
-        {showText && <span className="hidden sm:inline">{label}</span>}
-        {hasActive && (
-          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-moa-green px-1 text-xs font-bold text-white leading-none">
-            {activeCount}
+    <div className={`relative inline-flex items-center gap-1.5 text-left ${className}`}>
+      <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+        <Button
+          id={triggerId}
+          aria-label={`${accessibleLabel}${hasActive ? ` (${activeCount} active)` : ''}`}
+          className={`inline-flex items-center justify-center gap-1.5 ${
+            showText ? 'px-2.5 sm:px-3.5 h-9 text-xs' : 'px-2.5 h-9'
+          } rounded-[3px] border font-semibold transition-colors cursor-pointer select-none outline-none data-[focus-visible]:shadow-[0_0_0_2px_var(--color-focus-ring)] ${
+            lit
+              ? 'border-moa-green bg-emerald-50/80 text-emerald-950'
+              : 'border-line bg-white text-slate-800 data-[hovered]:border-moa-green data-[hovered]:text-moa-green'
+          }`}
+        >
+          <span title={accessibleLabel} className="inline-flex items-center gap-1.5">
+            <ListFilter className={`w-3.5 h-3.5 shrink-0 transition-colors ${lit ? 'text-emerald-800' : 'text-slate-700'}`} />
+            {showText && <span className="hidden sm:inline">{label}</span>}
+            {hasActive && (
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-moa-green px-1 text-xs font-bold text-white leading-none">
+                {activeCount}
+              </span>
+            )}
           </span>
-        )}
-      </button>
+        </Button>
 
-      {/* Clear sits beside the trigger, so filters can be removed without opening the popover */}
+        {/* On phones the pop-up becomes a bottom sheet: these override the position React Aria sets */}
+        <Popover
+          placement={align === 'right' ? 'bottom end' : 'bottom start'}
+          offset={8}
+          className="w-88 max-w-[calc(100vw-1rem)] rounded-md border border-slate-200 bg-white shadow-lg outline-none animate-fadeIn max-sm:fixed! max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:w-full! max-sm:max-w-none! max-sm:max-h-[85vh]! max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:border-b-0 max-sm:shadow-[0_-12px_32px_rgba(25,33,43,0.18)]"
+        >
+          <Dialog aria-label={title} className="flex max-h-[inherit] flex-col p-4 outline-none max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            {({ close }) => (
+              <>
+                {/* Phone: drag handle and header */}
+                <div className="flex sm:hidden flex-col mb-3">
+                  <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300" />
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span className="text-sm font-bold text-slate-900">{title}</span>
+                    <Button
+                      onPress={close}
+                      className="rounded p-1 text-slate-400 outline-none data-[hovered]:bg-slate-100 data-[hovered]:text-slate-700 data-[focus-visible]:shadow-[0_0_0_2px_var(--color-focus-ring)] cursor-pointer"
+                      aria-label="Close filters"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex max-h-[58vh] sm:max-h-[62vh] flex-col gap-4 overflow-y-auto overscroll-contain pr-1">
+                  {children}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">
+                  <span className="truncate text-slate-500">{resultCountText ? `Showing ${resultCountText}` : ''}</span>
+                  <div className="flex items-center gap-2">
+                    {hasActive && onReset && (
+                      <button
+                        type="button"
+                        onClick={onReset}
+                        title="Reset all filters"
+                        className="shrink-0 font-medium text-slate-600 transition hover:text-rose-700 hover:underline cursor-pointer py-1 px-2"
+                      >
+                        {resetLabel}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="sm:hidden rounded bg-moa-green px-3.5 py-1.5 font-semibold text-white shadow-xs hover:bg-moa-green-hover cursor-pointer text-xs"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </Dialog>
+        </Popover>
+      </DialogTrigger>
+
+      {/* Clear sits beside the trigger, so filters can be removed without opening the pop-up */}
       {clearShown && (
         <button
           type="button"
@@ -123,72 +146,6 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
           <span>Clear</span>
         </button>
       )}
-
-      {/* Backdrop overlay on mobile: closes popover on tap */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/40 sm:hidden transition-opacity"
-          onClick={() => setIsOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Single Responsive Popover Card: bottom-sheet on mobile (<640px), dropdown popover on tablet/desktop (>=640px) */}
-      <div
-        className={`${
-          isOpen ? 'flex' : 'hidden'
-        } fixed inset-x-0 bottom-0 z-50 max-h-[85vh] w-full flex-col rounded-t-2xl border-t border-slate-200 bg-white p-4 shadow-[0_12px_32px_rgba(25,33,43,0.18)] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:absolute sm:inset-auto sm:bottom-auto sm:top-full sm:mt-2 sm:max-h-[75vh] sm:w-88 sm:rounded-md sm:border sm:border-slate-200 sm:p-4 sm:shadow-lg sm:pb-4 ${
-          align === 'right' ? 'sm:right-0 sm:left-auto' : 'sm:left-0 sm:right-auto'
-        } animate-fadeIn`}
-        aria-label={title}
-        role={isOpen ? 'dialog' : undefined}
-        aria-modal={isOpen ? 'true' : undefined}
-      >
-        {/* Mobile Drag Handle & Header */}
-        <div className="flex sm:hidden flex-col mb-3">
-          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300" />
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <span className="text-sm font-bold text-slate-900">{title}</span>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              aria-label="Close filters"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable controls */}
-        <div className="flex max-h-[58vh] sm:max-h-[62vh] flex-col gap-4 overflow-y-auto overscroll-contain pr-1">
-          {children}
-        </div>
-
-        {/* Footer */}
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">
-          <span className="truncate text-slate-500">{resultCountText ? `Showing ${resultCountText}` : ''}</span>
-          <div className="flex items-center gap-2">
-            {hasActive && onReset && (
-              <button
-                type="button"
-                onClick={onReset}
-                title="Reset all filters"
-                className="shrink-0 font-medium text-slate-600 transition hover:text-rose-700 hover:underline cursor-pointer py-1 px-2"
-              >
-                {resetLabel}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="sm:hidden rounded bg-moa-green px-3.5 py-1.5 font-semibold text-white shadow-xs hover:bg-moa-green-hover cursor-pointer text-xs"
-            >
-              Apply
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
@@ -215,7 +172,8 @@ export const FilterSection: React.FC<{
 );
 
 /**
- * Clean Select dropdown helper for filters with opening/closing ChevronDown icon
+ * A filter's drop-down list: SelectField, with the placeholder as its "all" choice (value 'ALL').
+ * Tests pick from it with selectField(ariaLabel or placeholder).
  */
 export const FilterSelect: React.FC<{
   id: string;
@@ -225,122 +183,20 @@ export const FilterSelect: React.FC<{
   placeholder?: string;
   ariaLabel?: string;
 }> = ({ id, value, onChange, options, placeholder, ariaLabel }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (containerRef.current && !containerRef.current.contains(target)) {
-        setIsOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
-
-  const selectedOption = options.find((opt) => opt.value === value);
-  const displayLabel = selectedOption
-    ? selectedOption.label
-    : (value && value !== 'ALL' ? value : (placeholder || 'Select option'));
-
+  const choices = placeholder
+    ? [{ value: 'ALL', label: placeholder }, ...options.filter((o) => o.value !== 'ALL')]
+    : options;
   return (
-    <div className="relative w-full text-left" ref={containerRef}>
-      {/* Real select element for automated testing and accessible forms */}
-      <select
-        id={id}
-        aria-label={ariaLabel || placeholder || 'Select option'}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-        tabIndex={-1}
-        className="sr-only"
-      >
-        {placeholder && <option value="ALL">{placeholder}</option>}
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-
-      {/* Styled dropdown button with opening/closing ChevronDown */}
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex h-9 w-full items-center justify-between gap-2 rounded-[3px] border bg-white px-3 py-1.5 text-left text-sm transition cursor-pointer select-none shadow-2xs ${
-          isOpen
-            ? 'border-emerald-700 ring-1 ring-emerald-700 text-slate-900'
-            : 'border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-50/50'
-        }`}
-      >
-        <span className={`truncate ${selectedOption ? 'font-medium text-slate-900' : 'text-slate-500'}`}>
-          {displayLabel}
-        </span>
-        <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-emerald-800' : 'text-slate-400'
-          }`}
-        />
-      </button>
-
-      {/* Dropdown menu options */}
-      {isOpen && (
-        <div className="absolute left-0 top-full z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-slate-200 bg-white p-1 shadow-lg animate-fadeIn text-sm">
-          {placeholder && (
-            <button
-              type="button"
-              onClick={() => {
-                onChange('ALL');
-                setIsOpen(false);
-              }}
-              className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left transition cursor-pointer ${
-                value === 'ALL' || !value
-                  ? 'bg-emerald-50 text-emerald-900 font-semibold'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <span>{placeholder}</span>
-              {(value === 'ALL' || !value) && <span className="h-1.5 w-1.5 rounded-full bg-emerald-700" />}
-            </button>
-          )}
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left transition cursor-pointer ${
-                  isSelected
-                    ? 'bg-emerald-50 text-emerald-900 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-emerald-700 shrink-0" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <SelectField
+      id={id}
+      compact
+      hideLabel
+      label={ariaLabel || placeholder || 'Select option'}
+      options={choices}
+      value={value || (placeholder ? 'ALL' : '')}
+      onChange={onChange}
+      placeholder={placeholder || 'Select option'}
+    />
   );
 };
 

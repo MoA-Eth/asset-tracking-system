@@ -98,6 +98,7 @@ describe('Stores page', () => {
 
     await user.click(screen.getByRole('button', { name: /^Filter stores/i }));
     await user.click(screen.getByRole('button', { name: /Deactivated/ }));
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('region', { name: 'Old Depot' })).toBeInTheDocument();
   });
 

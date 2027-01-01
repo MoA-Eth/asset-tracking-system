@@ -9,6 +9,7 @@ import { api } from '../api/client';
 import { UserRole } from '../types/asset-management';
 import { readPdfRows, readPdfPages, PdfRow } from '../utils/slip-reader';
 import { ocrRows } from '../utils/slip-ocr';
+import { selectField } from '../test/selectField';
 
 /**
  * New deliveries are entered on the Receive page, which the Inventory list's Receive button opens. The receive form's tests
@@ -1743,19 +1744,18 @@ describe('Asset record', () => {
     const filterBtn = screen.getByRole('button', { name: /Filter assets/i });
     await user.click(filterBtn);
 
-    const locSelect = screen.getByRole('combobox', { name: 'Filter by store location' });
-    const catSelect = screen.getByRole('combobox', { name: 'Filter by asset category' });
-
-    await user.selectOptions(locSelect, 'LOC-1');
+    await user.selectOptions(selectField('Filter by store location'), 'LOC-1');
     expect(screen.getByText('MOA-S1')).toBeInTheDocument();
 
-    await user.selectOptions(catSelect, 'IT_EQUIPMENT');
+    await user.selectOptions(selectField('Filter by asset category'), 'IT_EQUIPMENT');
     expect(screen.getByText('MOA-S1')).toBeInTheDocument();
 
-    const resetBtn = screen.getByRole('button', { name: /Clear filters/ });
-    await user.click(resetBtn);
-    expect(locSelect).toHaveValue('ALL');
-    expect(catSelect).toHaveValue('ALL');
+    // The pop-up shuts the page off while open: close it, clear, then look again
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: /Clear filters/ }));
+    await user.click(filterBtn);
+    expect(selectField('Filter by store location')).toHaveValue('ALL');
+    expect(selectField('Filter by asset category')).toHaveValue('ALL');
   });
 
   it('renders copy buttons and quick action badges on asset record', async () => {

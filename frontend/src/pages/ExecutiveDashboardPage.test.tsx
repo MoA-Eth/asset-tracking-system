@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { ExecutiveDashboardPage } from './ExecutiveDashboardPage';
 import { api } from '../api/client';
 import { UserRole } from '../types/asset-management';
+import { selectField } from '../test/selectField';
 
 const auth = vi.hoisted(() => ({ user: { id: 'u1', permissions: [] as string[] }, canAccessTab: (tab: string): boolean => tab === 'assets' }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
@@ -35,7 +36,8 @@ describe('Dashboard filters', () => {
     expect(api.getExecutiveDashboard).toHaveBeenLastCalledWith({ storeId: '', category: '', itemType: '', from: '', to: '' });
 
     await user.click(screen.getByRole('button', { name: /Filter the dashboard/ }));
-    await user.selectOptions(await screen.findByLabelText('All stores'), 'S-SAR');
+    await user.selectOptions(selectField('All stores'), 'S-SAR');
+    await user.keyboard('{Escape}');
 
     await vi.waitFor(() => expect(api.getExecutiveDashboard).toHaveBeenLastCalledWith({ storeId: 'S-SAR', category: '', itemType: '', from: '', to: '' }));
     expect(await screen.findByRole('button', { name: 'Remove filter Saris' })).toBeInTheDocument();
@@ -55,7 +57,8 @@ describe('Dashboard filters', () => {
     expect(await screen.findByRole('button', { name: 'Remove filter Saris' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Filter the dashboard/ }));
-    await user.selectOptions(await screen.findByLabelText('All stores'), 'ALL');
+    await user.selectOptions(selectField('All stores'), 'ALL');
+    await user.keyboard('{Escape}');
     await vi.waitFor(() => expect(api.getExecutiveDashboard).toHaveBeenLastCalledWith(expect.objectContaining({ storeId: '' })));
     expect(screen.queryByRole('button', { name: /Remove filter/ })).toBeNull();
   });
@@ -65,7 +68,8 @@ describe('Dashboard filters', () => {
     renderPage();
     await screen.findByRole('button', { name: /Filter the dashboard/ });
     await user.click(screen.getByRole('button', { name: /Filter the dashboard/ }));
-    await user.selectOptions(await screen.findByLabelText('All time'), 'this-quarter');
+    await user.selectOptions(selectField('All time'), 'this-quarter');
+    await user.keyboard('{Escape}');
 
     const quarter = periodRange('this-quarter', getTodayGcAndEc().gc);
     await vi.waitFor(() => expect(api.getExecutiveDashboard).toHaveBeenLastCalledWith(expect.objectContaining({ from: quarter.from, to: quarter.to })));
@@ -78,13 +82,14 @@ describe('Dashboard filters', () => {
     renderPage();
     await screen.findByRole('button', { name: /Filter the dashboard/ });
     await user.click(screen.getByRole('button', { name: /Filter the dashboard/ }));
-    await user.selectOptions(await screen.findByLabelText('All time'), 'custom');
+    await user.selectOptions(selectField('All time'), 'custom');
     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-07-08' } });
+    // Its E.C. date shows under it
+    expect(screen.getByText('2018-11-01 E.C.')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
 
     await vi.waitFor(() => expect(api.getExecutiveDashboard).toHaveBeenLastCalledWith(expect.objectContaining({ from: '2026-07-08', to: '' })));
     expect(await screen.findByRole('button', { name: 'Remove filter 2026-07-08 – …' })).toBeInTheDocument();
-    // Its E.C. date shows under it
-    expect(screen.getByText('2018-11-01 E.C.')).toBeInTheDocument();
   });
 
   it('filters by category and item type together', async () => {
@@ -92,8 +97,9 @@ describe('Dashboard filters', () => {
     renderPage();
     await screen.findByRole('button', { name: /Filter the dashboard/ });
     await user.click(screen.getByRole('button', { name: /Filter the dashboard/ }));
-    await user.selectOptions(await screen.findByLabelText('All categories'), 'FUEL_LUBRICANTS');
-    await user.selectOptions(screen.getByLabelText('Fixed assets and consumables'), 'CONSUMABLE');
+    await user.selectOptions(selectField('All categories'), 'FUEL_LUBRICANTS');
+    await user.selectOptions(selectField('Fixed assets and consumables'), 'CONSUMABLE');
+    await user.keyboard('{Escape}');
     await vi.waitFor(() => expect(api.getExecutiveDashboard).toHaveBeenLastCalledWith({ storeId: '', category: 'FUEL_LUBRICANTS', itemType: 'CONSUMABLE', from: '', to: '' }));
     const chips = screen.getAllByRole.bind(screen)('button', { name: /Remove filter/ }).map((b) => b.getAttribute('aria-label'));
     expect(chips).toEqual(['Remove filter Fuel & Lubricants', 'Remove filter Consumables']);

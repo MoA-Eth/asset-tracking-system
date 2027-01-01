@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { SettingsPage } from './SettingsPage';
 import { api } from '../api/client';
 import { UserRole } from '../types/asset-management';
+import { selectField } from '../test/selectField';
 
 const auth = vi.hoisted(() => ({ user: { permissions: ['roles.assign'] }, refreshSession: vi.fn() }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
@@ -26,7 +27,7 @@ describe('Role assignments in Users', () => {
     expect(await screen.findByText('Example Manager')).toBeInTheDocument();
     expect(screen.queryByText('Example Encoder')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Filter users/i }));
-    await user.selectOptions(screen.getByLabelText('Filter users by role'), 'ALL');
+    await user.selectOptions(selectField('Filter users by role'), 'ALL');
     expect(screen.getByText('Example Encoder')).toBeInTheDocument();
   });
   it('shows each user\'s Employee ID, sortable like the other columns', async () => {
