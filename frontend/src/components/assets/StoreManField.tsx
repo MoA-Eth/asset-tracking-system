@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { Field, ReadOnlyValue, inputClass } from '../ui/FormKit';
+import { Field, ReadOnlyValue } from '../ui/FormKit';
+import { SelectField } from '../ui/SelectField';
 import { StoreKeeper } from '../../types/asset-management';
 
 interface StoreManFieldProps {
@@ -78,14 +79,18 @@ export const StoreManField: React.FC<StoreManFieldProps> = ({
 
   return (
     <Field label={label} required={required} optional={!required} htmlFor={id} hint={current && !value ? `Currently ${current}. Choose another to change it.` : hint}>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass('emerald')} disabled={!ready}>
-        <option value="">{ready ? (current ? `Keep ${current}` : 'Choose a store man…') : 'Loading…'}</option>
-        {keepers.map((k) => (
-          <option key={k.employeeId} value={k.employeeId}>
-            {k.fullNameEn} ({k.payrollId})
-          </option>
-        ))}
-      </select>
+      <SelectField
+        id={id}
+        label={label}
+        hideLabel
+        options={[
+          { value: '', label: ready ? (current ? `Keep ${current}` : 'Choose a store man…') : 'Loading…' },
+          ...keepers.map((k) => ({ value: k.employeeId, label: `${k.fullNameEn} (${k.payrollId})` })),
+        ]}
+        value={value}
+        onChange={onChange}
+        isDisabled={!ready}
+      />
     </Field>
   );
 };

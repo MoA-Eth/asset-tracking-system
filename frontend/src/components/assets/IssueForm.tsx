@@ -14,6 +14,7 @@ import { formatETB, formatGcToEc } from '../../utils/eth-date';
 import { costOf } from '../../utils/item-cost';
 import { departmentLabel, isUnassignedDepartment } from '../../utils/department';
 import { SearchableSelect } from '../ui/SearchableSelect';
+import { SelectField } from '../ui/SelectField';
 import { useSystemSettings } from '../../utils/system-settings';
 import { validateSlipFile, SLIP_PDF_ACCEPT_ATTR, SLIP_ACCEPT_ATTR, getSlipDisplayName, SCAN_HINT } from '../../utils/slip-upload';
 import { readPdfPages, rowsToText, isModel19, isModel21, isModel22, isDisposalForm, parseModel22, Model22SlipFields, withoutAmounts, PdfRow } from '../../utils/slip-reader';
@@ -955,12 +956,14 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
 
           {!isEdit && !isDisposal && (
             <Field label="Transaction type" optional htmlFor="stock-out-transaction-type">
-              <select id="stock-out-transaction-type" value={transactionType} onChange={(e) => setTransactionType(e.target.value)} className={input()}>
-                <option value="" disabled>Select…</option>
-                {typeOptions.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
+              <SelectField
+                id="stock-out-transaction-type"
+                label="Transaction type"
+                hideLabel
+                options={typeOptions.map((t) => ({ value: t, label: t }))}
+                value={transactionType}
+                onChange={setTransactionType}
+              />
             </Field>
           )}
         </FieldGrid>
@@ -1168,12 +1171,14 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
                       : undefined
                   }
                 >
-                  <select id="stock-out-directorate" value={destinationDepartmentId} onChange={(e) => setDestinationDepartmentId(e.target.value)} className={input()}>
-                    <option value="" disabled>Select…</option>
-                    {departments.map((dept) => (
-                      <option key={dept.id} value={dept.id}>{departmentLabel(dept)}</option>
-                    ))}
-                  </select>
+                  <SelectField
+                    id="stock-out-directorate"
+                    label="Destination directorate"
+                    hideLabel
+                    options={departments.map((dept) => ({ value: dept.id, label: departmentLabel(dept) }))}
+                    value={destinationDepartmentId}
+                    onChange={setDestinationDepartmentId}
+                  />
                 </Field>
               )}
             </>

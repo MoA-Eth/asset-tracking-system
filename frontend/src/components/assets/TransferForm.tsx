@@ -21,6 +21,7 @@ import { formatETB, formatGcToEc } from '../../utils/eth-date';
 import { valueOf } from '../../utils/item-cost';
 import { departmentLabel, isUnassignedDepartment } from '../../utils/department';
 import { SearchableSelect } from '../ui/SearchableSelect';
+import { SelectField } from '../ui/SelectField';
 import { storeLocationLabel } from '../../utils/location';
 import { recallForm, rememberForm } from '../../utils/form-memory';
 import { useSlipRegister, usedMessage, isSameAsset } from '../../hooks/useSlipRegister';
@@ -1476,19 +1477,17 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
                 htmlFor="transfer-return-to-store"
                 hint={isReturn ? undefined : 'Leave empty to transfer to an employee. Choose a store to take the asset back to it.'}
               >
-                <select
+                <SelectField
                   id="transfer-return-to-store"
+                  label="Return to store"
+                  hideLabel
+                  options={[
+                    ...(isReturnEdit ? [] : [{ value: '', label: '— Transfer to an employee —' }]),
+                    ...keepers.locations.map((l) => ({ value: l.id, label: l.label })),
+                  ]}
                   value={returnToId}
-                  onChange={(e) => setReturnToId(e.target.value)}
-                  className={input()}
-                >
-                  {!isReturnEdit && <option value="">— Transfer to an employee —</option>}
-                  {keepers.locations.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setReturnToId}
+                />
               </Field>
             )}
 

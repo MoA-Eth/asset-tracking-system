@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown, { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { BookOpen, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { SelectField } from '../components/ui/SelectField';
 import { DOC_GUIDES, groupGuides, searchGuides } from '../docs/guides';
 
 const STORED_GUIDE = 'moa_doc_guide';
@@ -86,16 +87,14 @@ export const DocsPage: React.FC = () => {
         </div>
 
         {/* On a phone: a menu instead of a long list above the guide */}
-        <select
-          aria-label="Choose a guide"
+        <SelectField
+          label="Choose a guide"
+          hideLabel
+          options={matches.map((g) => ({ value: g.id, label: g.title }))}
           value={guide.id}
-          onChange={(e) => open(e.target.value)}
-          className="mt-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 md:hidden"
-        >
-          {matches.map((g) => (
-            <option key={g.id} value={g.id}>{g.title}</option>
-          ))}
-        </select>
+          onChange={open}
+          className="mt-2 md:hidden"
+        />
 
         <div className="mt-3 hidden space-y-4 md:block">
           {groups.length === 0 && <p className="px-1 text-xs text-slate-500">No guide matches “{query}”.</p>}

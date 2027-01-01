@@ -130,6 +130,7 @@ const mockEmployees = [
 ] as any;
 
 import { beforeEach } from 'vitest';
+import { selectField } from '../test/selectField';
 
 beforeEach(() => {
   if (!window.URL.createObjectURL) {
@@ -288,17 +289,17 @@ describe('Model 19 Autofill in ReceiptForm (StockInForm)', () => {
     expect(screen.getByLabelText(/Model 19 No/i)).toHaveValue('0000070');
     expect(screen.getByLabelText(/PO number/i)).toHaveValue('104');
     expect(screen.getByLabelText(/Received date/i)).toHaveValue('2026-09-30');
-    expect(screen.getByLabelText(/Transaction type/i)).toHaveValue('PO Receipt');
+    expect(selectField('Transaction type')).toHaveValue('PO Receipt');
     expect(screen.getByLabelText(/Source/i)).toHaveValue('F.G.G.IMPORT');
     expect(screen.getByLabelText(/Buyer/i)).toHaveValue('Acha, Tizeta Belay');
-    expect(screen.getByLabelText(/Program \/ project/i)).toHaveValue('MoA Emergency Locust response Program');
+    expect(selectField('Program / project')).toHaveValue('MoA Emergency Locust response Program');
 
     // Line 1 item particulars
     expect(screen.getByLabelText(/Item description/i)).toHaveValue('Posta');
     expect(screen.getByLabelText(/IFMIS item code/i)).toHaveValue('101101101.0339');
     expect(screen.getByLabelText('Item type')).toHaveTextContent('Consumable'); // 1... is Consumable
     expect(screen.getByLabelText(/^Quantity/i)).toHaveValue('2');
-    expect(screen.getByLabelText(/Unit of measure/i)).toHaveValue('EA');
+    expect(selectField('Unit of measure')).toHaveValue('EA');
     expect(screen.getByLabelText(/Unit price \(ETB\)/i)).toHaveValue('18');
 
     // No extra item rows added since it is a single item
@@ -381,7 +382,7 @@ describe('Model 19 Autofill in ReceiptForm (StockInForm)', () => {
     expect(screen.getByLabelText(/IFMIS item code/i)).toHaveValue('101101101.0339');
     expect(screen.getByLabelText('Item type')).toHaveTextContent('Consumable');
     expect(screen.getByLabelText(/^Quantity/i)).toHaveValue('2');
-    expect(screen.getByLabelText(/Unit of measure/i)).toHaveValue('EA');
+    expect(selectField('Unit of measure')).toHaveValue('EA');
     expect(screen.getByLabelText(/Unit price \(ETB\)/i)).toHaveValue('18');
 
     // Single item has no extra rows

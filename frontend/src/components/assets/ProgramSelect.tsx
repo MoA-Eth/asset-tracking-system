@@ -4,6 +4,7 @@ import { PROGRAMS as FALLBACK_PROGRAMS } from './receipt-options';
 import { Modal } from '../ui/Modal';
 import { Field, FieldGrid, FormError, FormFooter, inputClass } from '../ui/FormKit';
 import { useToast } from '../../context/ToastContext';
+import { SelectField } from '../ui/SelectField';
 
 const ADD_NEW = '__ADD_NEW__';
 
@@ -19,8 +20,11 @@ export const ProgramSelect: React.FC<{
   id?: string;
   value: string;
   onChange: (value: string) => void;
-  className: string;
-}> = ({ id, value, onChange, className }) => {
+  /** Kept for callers; the list has the form fields' own look */
+  className?: string;
+  /** The field's name, for screen readers (its visible label sits in the form's Field) */
+  label?: string;
+}> = ({ id, value, onChange, label = 'Program / project' }) => {
   const toast = useToast();
   const [programs, setPrograms] = useState<string[]>(FALLBACK_PROGRAMS);
   const [modalOpen, setModalOpen] = useState(false);
@@ -88,31 +92,25 @@ export const ProgramSelect: React.FC<{
 
   return (
     <>
-      <select
+      <SelectField
         id={id}
+        label={label}
+        hideLabel
+        options={[
+          { value: '', label: 'None' },
+          ...(value.trim() && !known ? [{ value, label: `${value} (unregistered)` }] : []),
+          ...programs.map((p) => ({ value: p, label: p })),
+          { value: ADD_NEW, label: '+ Add new program / project…' },
+        ]}
         value={known ? programs.find((p) => same(p, value)) : value}
-        onChange={(e) => {
-          if (e.target.value === ADD_NEW) {
+        onChange={(v) => {
+          if (v === ADD_NEW) {
             openAddModal();
           } else {
-            onChange(e.target.value);
+            onChange(v);
           }
         }}
-        className={`${className} cursor-pointer w-full`}
-      >
-        <option value="">None</option>
-        {value.trim() && !known && (
-          <option value={value}>
-            {value} (unregistered)
-          </option>
-        )}
-        {programs.map((p) => (
-          <option key={p} value={p}>
-            {p}
-          </option>
-        ))}
-        <option value={ADD_NEW}>+ Add new program / project…</option>
-      </select>
+      />
 
       <Modal
         isOpen={modalOpen}

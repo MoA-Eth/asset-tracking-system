@@ -47,7 +47,8 @@ describe('Role assignments in Users', () => {
     const user = userEvent.setup();
     vi.mocked(api.updateEmployeeRole).mockResolvedValueOnce({ ...encoder, role: UserRole.TEAM_LEADER } as any);
     render(<SettingsPage currentRole={UserRole.SYSTEM_ADMIN} />);
-    const field = await screen.findByLabelText('Role for Example Encoder');
+    await screen.findByText('Example Encoder');
+    const field = selectField('Role for Example Encoder');
     await user.selectOptions(field, UserRole.TEAM_LEADER);
     await waitFor(() => expect(auth.refreshSession).toHaveBeenCalled());
     expect(field).toHaveValue(UserRole.TEAM_LEADER);

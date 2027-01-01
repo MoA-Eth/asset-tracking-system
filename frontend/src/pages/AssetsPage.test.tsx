@@ -752,7 +752,7 @@ describe('Assets page', () => {
     expect(within(record).queryByLabelText(/Condition on return/)).toBeNull();
 
     // Choosing a store turns it into a transfer to that store
-    await user.selectOptions(within(record).getByLabelText(/Return to store/), 'LOC-1');
+    await user.selectOptions(selectField('Return to store', record), 'LOC-1');
     expect(within(record).queryByText('To employee')).toBeNull();
     // Condition is not asked on a return
     expect(within(record).queryByLabelText(/Condition/)).toBeNull();
@@ -813,10 +813,10 @@ describe('Assets page', () => {
     expect(within(panel).getByLabelText(/Item description/i)).toHaveValue('Desk');
     // So does where it came from and who handed it over
     expect(within(panel).getByLabelText(/PO number/i)).toHaveValue('PO-2026-014');
-    expect(within(panel).getByLabelText(/Program/i)).toHaveValue('Office renewal');
+    expect(selectField('Program / project', panel)).toHaveValue('Office renewal');
     expect(within(panel).getByLabelText(/Delivered by/i)).toHaveValue('Abay driver');
     expect(within(panel).getByLabelText(/VAT applicable/i)).toBeChecked();
-    expect(within(panel).getByLabelText(/Category/i)).not.toHaveValue('');
+    expect(selectField('Category', panel)).not.toHaveValue('');
     expect(within(panel).getByLabelText('Item type')).toHaveTextContent('Fixed asset');
     // What differs every time starts empty
     expect(within(panel).getByLabelText(/Model 19 No/i)).toHaveValue('');
@@ -1219,7 +1219,7 @@ describe('Asset record', () => {
     await user.click(within(record).getByRole('button', { name: 'Add item' }));
     await user.type(within(record).getByLabelText('Item 2 item code'), '108101101.0007');
     await user.type(within(record).getByLabelText('Item 2 description'), 'Printer toner');
-    await user.selectOptions(within(record).getByLabelText('Item 2 category'), 'OFFICE_SUPPLIES');
+    await user.selectOptions(selectField('Item 2 category', record), 'OFFICE_SUPPLIES');
     await user.type(within(record).getByLabelText('Item 2 unit price'), '4500');
     expect(submitOf(record, 'stock-in-form')).toHaveTextContent('Save changes and add 1 item');
     await user.click(submitOf(record, 'stock-in-form'));
@@ -1372,7 +1372,7 @@ describe('Asset record', () => {
     // The first line fills the form; the second is row 2
     const others = await within(panel).findByRole('region', { name: 'Items (2)' });
     expect(within(others).getByLabelText('Item 2 description')).toHaveValue('Streptomycine');
-    expect(within(others).getByLabelText('Item 2 category')).toHaveValue('AGRI_MACHINERY');
+    expect(selectField('Item 2 category', others)).toHaveValue('AGRI_MACHINERY');
     expect(within(others).getByLabelText('Item 2 quantity')).toHaveValue('50');
     const submit = within(panel).getByRole('button', { name: 'Submit 2 items for approval' });
 
@@ -1381,7 +1381,7 @@ describe('Asset record', () => {
     expect(within(others).getByLabelText('Item 2 item type')).toHaveTextContent('Consumable');
     // All fields are optional: submit is enabled
     expect(submit).toBeEnabled();
-    await user.selectOptions(within(panel).getByLabelText(/Receiving store/i), 'S1');
+    await user.selectOptions(selectField('Receiving store', panel), 'S1');
     // A fixed asset line (its code starts with 3) is one item: its quantity becomes 1 and is greyed out
     const code2 = within(others).getByLabelText('Item 2 item code');
     await user.clear(code2);
@@ -1462,11 +1462,11 @@ describe('Asset record', () => {
 
     expect(await within(panel).findByText(/This slip lists 2 items, one row each/)).toBeInTheDocument();
     expect(within(panel).getByLabelText(/Model 19 No/i)).toHaveValue('0000044');
-    expect(within(panel).getByLabelText(/Transaction type/i)).toHaveValue('PO Receipt');
+    expect(selectField('Transaction type', panel)).toHaveValue('PO Receipt');
     expect(within(panel).getByLabelText(/Source/i)).toHaveValue('TEST TRADING ONE MEMBER P.L.C');
     expect(within(panel).getByLabelText(/Item description/i)).toHaveValue('Sulfa Drug In Vial');
-    expect(within(panel).getByLabelText(/^Category/i)).toHaveValue('LAB_EQUIPMENT');
-    expect(within(panel).getByLabelText(/Unit of measure/i)).toHaveValue('PKT');
+    expect(selectField('Category', panel)).toHaveValue('LAB_EQUIPMENT');
+    expect(selectField('Unit of measure', panel)).toHaveValue('PKT');
     expect(within(panel).getByLabelText(/^Quantity/i)).toHaveValue('100');
     // The IFMIS code says what it is: 1… a consumable. A code starting with 3 would be a fixed asset
     const code = within(panel).getByLabelText(/IFMIS item code/i);
@@ -1915,14 +1915,14 @@ describe('Asset record', () => {
     // Clearing PO number: item fields like Unit price remain displayed without requiring PO Number
     await user.clear(po);
     expect(within(panel).getByLabelText(/Unit price/i)).toBeInTheDocument();
-    await user.selectOptions(within(panel).getByLabelText(/Transaction type/i), 'Donation / Grant Receipt');
+    await user.selectOptions(selectField('Transaction type', panel), 'Donation / Grant Receipt');
     for (const label of [/Source/i, /Buyer/i]) expect(within(panel).queryByLabelText(label)).toBeNull();
-    await user.selectOptions(within(panel).getByLabelText(/Transaction type/i), 'Donation / Grant Receipt');
+    await user.selectOptions(selectField('Transaction type', panel), 'Donation / Grant Receipt');
 
     await user.type(within(panel).getByLabelText(/Model 19 No/i), '0000777');
-    await user.selectOptions(within(panel).getByLabelText(/Receiving store/i), 'S1');
+    await user.selectOptions(selectField('Receiving store', panel), 'S1');
     await user.type(within(panel).getByLabelText(/Item description/i), 'Donated tablet');
-    await user.selectOptions(within(panel).getByLabelText(/^Category/i), 'IT_EQUIPMENT');
+    await user.selectOptions(selectField('Category', panel), 'IT_EQUIPMENT');
     // A code starting with 3: a fixed asset
     await user.type(within(panel).getByLabelText(/IFMIS item code/i), '305101101.0001');
     // A fixed asset: one item, quantity 1
@@ -1963,19 +1963,19 @@ describe('Asset record', () => {
 
     // Fill form
     await user.type(within(panel).getByLabelText(/Model 19 No/i), '0000999');
-    await user.selectOptions(within(panel).getByLabelText(/Transaction type/i), 'Direct Delivery');
+    await user.selectOptions(selectField('Transaction type', panel), 'Direct Delivery');
     // A purchase: it has a PO number
     await user.type(within(panel).getByLabelText(/PO number/i), '186');
     await user.type(within(panel).getByLabelText(/Source/i), 'Tech Supplies Ltd');
 
     // Receiving store
-    await user.selectOptions(within(panel).getByLabelText(/Receiving store/i), 'S1');
+    await user.selectOptions(selectField('Receiving store', panel), 'S1');
     // The store's only store man receives the goods
     expect(await within(panel).findByText('Abebe Store Man')).toBeInTheDocument();
 
     // Item details
     await user.type(within(panel).getByLabelText(/Item description/i), 'Precision Workstation');
-    await user.selectOptions(within(panel).getByLabelText(/Category/i), 'IT_EQUIPMENT');
+    await user.selectOptions(selectField('Category', panel), 'IT_EQUIPMENT');
     // The IFMIS item code is optional in unfulfilled onboarding
     expect(submitBtn).toBeEnabled();
     await user.type(within(panel).getByLabelText(/IFMIS item code/i), '108101101.0021');
@@ -1988,7 +1988,7 @@ describe('Asset record', () => {
     await user.type(unitPrice, '75000');
 
     // The unit of measure
-    const uom = within(panel).getByLabelText(/Unit of measure/i);
+    const uom = selectField('Unit of measure', panel);
     expect(submitBtn).toBeEnabled();
     await user.selectOptions(uom, 'KG');
 
@@ -2175,7 +2175,7 @@ describe('Receiving form: replacing or racing slips', () => {
     expect(within(panel).getByLabelText(/PO number/i)).toHaveValue('555');
     expect(within(panel).getByLabelText('Item 2 description')).toHaveValue('Stapler');
     // The slip names no program: the duplicated one stays
-    expect(within(panel).getByLabelText(/Program/i)).toHaveValue('Office renewal');
+    expect(selectField('Program / project', panel)).toHaveValue('Office renewal');
   });
 
   it('uses the slip chosen last when an earlier one finishes reading later', async () => {
@@ -2232,7 +2232,7 @@ describe('Receiving form: store and signatures from the Model 19', () => {
     await user.upload(panel.querySelector('input[type="file"]') as HTMLInputElement, new File(['%PDF'], 'model19.pdf', { type: 'application/pdf' }));
 
     expect(await within(panel).findByText(/Filled in from the slip:.*delivered by, receiving store, received by/)).toBeInTheDocument();
-    expect(within(panel).getByLabelText(/Receiving store/i)).toHaveValue('S1');
+    expect(selectField('Receiving store', panel)).toHaveValue('S1');
     expect(within(panel).getByPlaceholderText(/Same as the buyer/)).toHaveValue('Kebede, Tolosa Ayana');
   });
 });
@@ -2256,7 +2256,7 @@ describe('Receiving form: the encoder’s own store', () => {
     await screen.findByText('MOA-S1');
     await openReceivePage();
     const panel = screen.getByRole('region', { name: 'Receive items' });
-    await vi.waitFor(() => expect(within(panel).getByLabelText(/Receiving store/i)).toHaveValue('S2'));
+    await vi.waitFor(() => expect(selectField('Receiving store', panel)).toHaveValue('S2'));
   });
 });
 
@@ -2290,7 +2290,7 @@ describe('Receiving form: item type from the IFMIS code, for PDFs and older reco
     expect(within(panel).getByLabelText('Item type')).toHaveTextContent('Fixed asset');
     // No tag is asked: only the store is left to choose
     expect(within(panel).queryByLabelText(/Tag number/i)).toBeNull();
-    await user.selectOptions(within(panel).getByLabelText(/Receiving store/i), 'S1');
+    await user.selectOptions(selectField('Receiving store', panel), 'S1');
 
     const submit = within(panel).getByRole('button', { name: /Submit for approval/i });
     await vi.waitFor(() => expect(submit).toBeEnabled());
@@ -2473,7 +2473,7 @@ describe('Receiving form: provision from the PO number on the Model 19', () => {
   it('is a donation when the slip has no PO number', async () => {
     const panel = await readSlip([]);
     expect(within(panel).getByLabelText(/PO number/i)).toHaveValue('');
-    expect(within(panel).getByLabelText(/Transaction type/i)).toHaveValue('Donation / Grant Receipt');
+    expect(selectField('Transaction type', panel)).toHaveValue('Donation / Grant Receipt');
     // A donation has no supplier or buyer fields, but displays unit price like a normal receipt
     expect(within(panel).queryByLabelText(/Source/i)).toBeNull();
     expect(within(panel).getByLabelText(/Unit price/i)).toBeInTheDocument();
@@ -2482,7 +2482,7 @@ describe('Receiving form: provision from the PO number on the Model 19', () => {
   it('displays pricing columns without requiring a PO number for non-donation transaction types', async () => {
     const panel = await readSlip([r(193, [677, 'Transaction Type :'], [812, 'Petty Cash Purchase Receipt'])]);
     expect(within(panel).getByLabelText(/Unit price/i)).toBeInTheDocument();
-    expect(within(panel).getByLabelText(/Transaction type/i)).toHaveValue('Petty Cash Purchase Receipt');
+    expect(selectField('Transaction type', panel)).toHaveValue('Petty Cash Purchase Receipt');
   });
 });
 

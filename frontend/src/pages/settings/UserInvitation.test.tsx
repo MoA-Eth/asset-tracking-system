@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { SettingsPage } from '../SettingsPage';
 import { api } from '../../api/client';
 import { UserRole } from '../../types/asset-management';
+import { selectField } from '../../test/selectField';
 
 const auth = vi.hoisted(() => ({ user: { id: 'admin', permissions: ['roles.assign'] }, refreshSession: vi.fn() }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
@@ -55,7 +56,7 @@ describe('User Invitation in SettingsPage', () => {
     await user.click(within(dialog).getByRole('option', { name: /Getahun Bahiru/ }));
 
     // Select role
-    await user.selectOptions(within(dialog).getByLabelText(/^Role/), UserRole.DATA_ENCODER);
+    await user.selectOptions(selectField('Role', dialog), UserRole.DATA_ENCODER);
 
     // Verify email field is pre-filled from employee record
     const emailInput = within(dialog).getByLabelText(/Email address/) as HTMLInputElement;

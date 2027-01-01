@@ -6,6 +6,7 @@ import { StockOutForm, buildModel22Voucher } from './IssueForm';
 import { api } from '../../api/client';
 import { loadSystemSettings } from '../../utils/system-settings';
 import { readPdfPages } from '../../utils/slip-reader';
+import { optionLabels, querySelectField, selectField } from '../../test/selectField';
 
 // The PDF is read in the browser; here its rows are given, and the real reader parses them
 vi.mock('../../utils/slip-reader', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../utils/slip-reader')>()), readPdfPages: vi.fn() }));
@@ -74,14 +75,14 @@ describe('Issue items (Model 22): one picker for an employee or an organization'
 
     // An employee: their directorate is asked (and filled in); no contact person
     await user.click(screen.getByRole('option', { name: /Abebe Kebede/ }));
-    expect(screen.getByLabelText(/Destination directorate/)).toHaveValue('DEP-1');
+    expect(selectField('Destination directorate')).toHaveValue('DEP-1');
     expect(screen.queryByLabelText(/Contact person/)).toBeNull();
 
     // An organization, found by its short name: its usual contact person is offered; no directorate
     await pick(user, 'Oromia BoA');
     await user.click(screen.getByRole('option', { name: /Oromia Bureau of Agriculture/ }));
     expect(screen.getByLabelText(/Contact person/)).toHaveValue('Mantegbosh Mirku');
-    expect(screen.queryByLabelText(/Destination directorate/)).toBeNull();
+    expect(querySelectField('Destination directorate')).toBeNull();
   });
 
   it('sends the organization from the list, with its contact person, and no employee or directorate', async () => {
@@ -137,7 +138,7 @@ describe('Issue items (Model 22): remembered values and used numbers', () => {
   it('starts from the transaction type used last time, and leaves the voucher number to be typed from the slip', () => {
     window.localStorage.setItem('moa_form_encoder_issue', JSON.stringify({ model22No: 'M22-009', transactionType: 'Direct Store Issue' }));
     renderIssue();
-    expect(screen.getByLabelText(/Transaction type/)).toHaveValue('Direct Store Issue');
+    expect(selectField('Transaction type')).toHaveValue('Direct Store Issue');
     expect(screen.getByPlaceholderText('e.g. 0004653/A Inventory')).toHaveValue('');
     expect(screen.queryByRole('button', { name: /Use M22/ })).toBeNull();
   });
@@ -145,7 +146,7 @@ describe('Issue items (Model 22): remembered values and used numbers', () => {
   it('never starts a new issue as a disposal, even if the last one was', () => {
     window.localStorage.setItem('moa_form_encoder_issue', JSON.stringify({ transactionType: 'Disposal' }));
     renderIssue();
-    expect(screen.getByLabelText(/Transaction type/)).toHaveValue('Move Order Issue');
+    expect(selectField('Transaction type')).toHaveValue('Move Order Issue');
   });
 
   it('warns, without blocking, when the number is already used by another request', async () => {
@@ -176,9 +177,9 @@ describe('Issue items (Model 22): disposal', () => {
     render(<StockOutForm availableItems={[item()]} departments={[department]} employees={[employee]} initialItemId="item-1" onCancel={vi.fn()} onSuccess={onSuccess} />);
 
     // An issue to begin with; the box makes it a disposal, and unticking it goes back to the issue's type
-    expect(screen.getByLabelText(/Transaction type/)).toHaveValue('Move Order Issue');
+    expect(selectField('Transaction type')).toHaveValue('Move Order Issue');
     await user.click(screen.getByRole('checkbox', { name: 'Mark as disposal' }));
-    expect(screen.queryByLabelText(/Transaction type/)).toBeNull();
+    expect(querySelectField('Transaction type')).toBeNull();
     expect(screen.queryByText('Received by')).toBeNull();
     expect(screen.queryByText('Destination directorate')).toBeNull();
     expect(screen.getByRole('region', { name: 'Reason and signatures' })).toBeInTheDocument();
@@ -200,10 +201,10 @@ describe('Issue items (Model 22): disposal', () => {
   it('goes back to the issue it was when the box is unticked', async () => {
     const user = userEvent.setup();
     render(<StockOutForm availableItems={[item()]} departments={[department]} employees={[employee]} initialItemId="item-1" onCancel={vi.fn()} onSuccess={vi.fn()} />);
-    await user.selectOptions(screen.getByLabelText(/Transaction type/), 'Direct Store Issue');
+    await user.selectOptions(selectField('Transaction type'), 'Direct Store Issue');
     await user.click(screen.getByRole('checkbox', { name: 'Mark as disposal' }));
     await user.click(screen.getByRole('checkbox', { name: 'Mark as disposal' }));
-    expect(screen.getByLabelText(/Transaction type/)).toHaveValue('Direct Store Issue');
+    expect(selectField('Transaction type')).toHaveValue('Direct Store Issue');
     expect(screen.getByRole('combobox', { name: /Received by/ })).toBeInTheDocument();
   });
 
@@ -330,9 +331,8 @@ describe('Issue items (Model 22): the store man', () => {
   it('asks which store man when the store has several', async () => {
     vi.mocked(api.getStores).mockResolvedValue([store([keeper('1', 'Abebe Store Man'), keeper('2', 'Sara Tesfaye')])] as any);
     renderIssue();
-    const choice = await screen.findByLabelText(/Issued by \(store man\)/);
-    expect(within(choice).getByRole('option', { name: /Sara Tesfaye/ })).toBeInTheDocument();
-    expect(within(choice).getByRole('option', { name: /Abebe Store Man/ })).toBeInTheDocument();
+    const choice = await vi.waitFor(() => selectField('Issued by (store man)'));
+    expect(optionLabels(choice)).toEqual(expect.arrayContaining([expect.stringMatching(/Sara Tesfaye/), expect.stringMatching(/Abebe Store Man/)]));
     expect(screen.getByRole('button', { name: /Submit for approval/ })).toBeEnabled();
   });
 
@@ -412,7 +412,7 @@ describe('Issue items (Model 22): read from the IFMIS PDF', () => {
     await user.upload(document.querySelector('input[type="file"]') as HTMLInputElement, new File(['%PDF'], 'm22.pdf', { type: 'application/pdf' }));
     const note = await screen.findByText(/Filled in from the slip/);
     expect(screen.getByPlaceholderText('e.g. 0004653/A Inventory')).toHaveValue('0000031/A Inventory');
-    expect(screen.getByLabelText(/Transaction type/)).toHaveValue('Miscellaneous issue');
+    expect(selectField('Transaction type')).toHaveValue('Miscellaneous issue');
     // The two umbrella lines are one row; soap is not in this store
     expect(note).toHaveTextContent('lines with the same item code are combined: 2 × 111101102.0010');
     expect(note).toHaveTextContent('1 line is not in store under its item code');
@@ -620,6 +620,6 @@ describe('Issue items (Model 22): started from a person', () => {
     const department = { id: 'DEP-1', nameEn: 'Plant Protection', nameAm: '' } as any;
     render(<StockOutForm availableItems={[item()]} departments={[department]} employees={[employee]} initialRecipientId="EMP-A" onCancel={vi.fn()} onSuccess={vi.fn()} />);
     expect(screen.getByRole('combobox', { name: /Received by/ })).toHaveTextContent('Abebe Kebede');
-    expect(screen.getByLabelText(/Destination directorate/)).toHaveValue('DEP-1');
+    expect(selectField('Destination directorate')).toHaveValue('DEP-1');
   });
 });

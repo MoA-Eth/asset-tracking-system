@@ -20,6 +20,7 @@ import { RowActionsMenu } from '../../components/ui/RowActionsMenu';
 import { Pagination, usePagination } from '../../components/ui/Pagination';
 import { EmployeeImportModal } from './EmployeeImportModal';
 import { Field, FieldGrid, FormError, FormFooter, FormNotice, FormSection, inputClass } from '../../components/ui/FormKit';
+import { SelectField } from '../../components/ui/SelectField';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Department, Employee, EmployeeInput, UserRole } from '../../types/asset-management';
@@ -217,11 +218,20 @@ const EmployeeForm: React.FC<{
                     </datalist>
                   </>
                 ) : field.key === 'gender' ? (
-                  <select {...common} className={inputClass('emerald')}>
-                    <option value="">Select…</option>
-                    <option value="MALE">Male · ወንድ</option>
-                    <option value="FEMALE">Female · ሴት</option>
-                  </select>
+                  <SelectField
+                    id={id}
+                    label={field.label}
+                    hideLabel
+                    options={[
+                      { value: 'MALE', label: 'Male · ወንድ' },
+                      { value: 'FEMALE', label: 'Female · ሴት' },
+                    ]}
+                    value={form[key] ?? ''}
+                    onChange={(v) => {
+                      setError(null);
+                      setForm((f) => ({ ...f, [key]: v }));
+                    }}
+                  />
                 ) : (
                   <input
                     {...common}

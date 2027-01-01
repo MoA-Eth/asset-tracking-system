@@ -9,6 +9,7 @@ import { TransferForm } from '../components/assets/TransferForm';
 import { StockOutForm } from '../components/assets/IssueForm';
 import { DisposalForm } from '../components/assets/DisposalForm';
 import { ItemWithRelations, ItemStatus, ItemType, Employee, Location, Department } from '../types/asset-management';
+import { selectField } from '../test/selectField';
 
 const auth = vi.hoisted(() => ({ user: { id: 'enc', payrollId: 'ENC-1', permissions: ['transfers.write', 'stock-out.write', 'disposals.write'] } }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn() }));
@@ -153,7 +154,7 @@ describe('All Models OCR Autofill from Images and Scanned PDFs', () => {
       const model22Input = document.querySelector('#stock-out-model22') as HTMLInputElement;
       expect(model22Input.value).toBe('88201');
     });
-    const deptSelect = screen.getByLabelText(/Destination directorate/i) as HTMLSelectElement;
+    const deptSelect = selectField('Destination directorate');
     expect(deptSelect.value).toBe('DEP-1');
     const qtyInput = screen.getByLabelText(/Quantity to issue/i) as HTMLInputElement;
     expect(qtyInput.value).toBe('10');

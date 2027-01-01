@@ -4,18 +4,18 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { UomSelect } from './UomSelect';
 import { COMMON_UOMS } from './receipt-options';
+import { optionLabels, selectField } from '../../test/selectField';
 
 describe('UomSelect: unit of measure selection and custom entry', () => {
   it('renders a select dropdown with all standard units', () => {
     render(<UomSelect value="EA" onChange={vi.fn()} />);
 
-    const select = screen.getByLabelText('Unit of measure') as HTMLSelectElement;
-    expect(select.tagName).toBe('SELECT');
+    const select = selectField('Unit of measure');
     expect(select.value).toBe('EA');
 
     // All standard units should be present in the dropdown options
     for (const uom of COMMON_UOMS) {
-      expect(screen.getByRole('option', { name: uom })).toBeInTheDocument();
+      expect(optionLabels(select)).toContain(uom);
     }
   });
 
@@ -24,8 +24,7 @@ describe('UomSelect: unit of measure selection and custom entry', () => {
     const handleChange = vi.fn();
     render(<UomSelect value="EA" onChange={handleChange} />);
 
-    const select = screen.getByLabelText('Unit of measure');
-    await user.selectOptions(select, 'KG');
+    await user.selectOptions(selectField('Unit of measure'), 'KG');
 
     expect(handleChange).toHaveBeenCalledWith('KG');
   });
@@ -33,9 +32,9 @@ describe('UomSelect: unit of measure selection and custom entry', () => {
   it('includes non-standard unit read from slip as an option', () => {
     render(<UomSelect value="TON" onChange={vi.fn()} />);
 
-    const select = screen.getByLabelText('Unit of measure') as HTMLSelectElement;
+    const select = selectField('Unit of measure');
     expect(select.value).toBe('TON');
-    expect(screen.getByRole('option', { name: 'TON' })).toBeInTheDocument();
+    expect(optionLabels(select)).toContain('TON');
   });
 
   it('switches to custom text input when Other is selected', async () => {
@@ -46,8 +45,7 @@ describe('UomSelect: unit of measure selection and custom entry', () => {
     };
     render(<Wrapper />);
 
-    const select = screen.getByLabelText('Unit of measure');
-    await user.selectOptions(select, '__OTHER__');
+    await user.selectOptions(selectField('Unit of measure'), '__OTHER__');
 
     // Input appears
     const input = screen.getByLabelText('Unit of measure') as HTMLInputElement;
@@ -60,7 +58,6 @@ describe('UomSelect: unit of measure selection and custom entry', () => {
     const backBtn = screen.getByLabelText('Back to standard units');
     await user.click(backBtn);
 
-    const selectAgain = screen.getByLabelText('Unit of measure');
-    expect(selectAgain.tagName).toBe('SELECT');
+    expect(selectField('Unit of measure').tagName).toBe('SELECT');
   });
 });

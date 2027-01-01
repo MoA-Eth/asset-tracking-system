@@ -7,6 +7,7 @@ import { ChangePasswordForm } from '../../components/auth/ChangePasswordForm';
 import { makeTemporaryPassword } from './UserAccessModals';
 import { api } from '../../api/client';
 import { UserRole } from '../../types/asset-management';
+import { selectField } from '../../test/selectField';
 
 const auth = vi.hoisted(() => ({ user: { id: 'admin', permissions: ['roles.assign'] }, refreshSession: vi.fn() }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
@@ -57,7 +58,7 @@ describe('Users page: sign-in access', () => {
     expect(within(dialog).getByRole('combobox', { name: /^Employee/ })).toHaveTextContent('Select an employee…');
     await user.click(within(dialog).getByRole('option', { name: /Getahun Bahiru/ }));
     expect(within(dialog).getByRole('combobox', { name: /^Employee/ })).toHaveTextContent('Getahun Bahiru (ID-staff)');
-    await user.selectOptions(within(dialog).getByLabelText(/^Role/), UserRole.TEAM_LEADER);
+    await user.selectOptions(selectField('Role', dialog), UserRole.TEAM_LEADER);
 
     await user.type(within(dialog).getByLabelText(/Temporary password/), 'weak');
     await user.click(within(dialog).getByRole('button', { name: 'Add user' }));

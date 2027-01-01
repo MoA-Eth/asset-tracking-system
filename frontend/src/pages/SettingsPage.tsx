@@ -24,6 +24,7 @@ import { RowActionsMenu } from '../components/ui/RowActionsMenu';
 import { ConfirmDialog } from './settings/reference-ui';
 import { AddUserModal, ResetPasswordModal, ROLE_LABELS } from './settings/UserAccessModals';
 import { FilterPopover, FilterSection, FilterSelect } from '../components/ui/FilterPopover';
+import { SelectField } from '../components/ui/SelectField';
 import { SortableHeader, SortDirection } from '../components/ui/SortableHeader';
 import { UsersTableSkeleton } from '../components/ui/Skeleton';
 
@@ -418,19 +419,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
-                          <select
+                          <SelectField
+                            label={`Role for ${emp.fullNameEn}`}
+                            hideLabel
+                            options={Object.values(UserRole).map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
                             value={emp.role}
-                            disabled={updatingId !== null || !canAssign}
-                            aria-label={`Role for ${emp.fullNameEn}`}
-                            onChange={(e) => handleRoleChange(emp.id, e.target.value as UserRole)}
-                            className="px-2.5 py-1 bg-white border border-field hover:border-field-hover rounded-[3px] text-xs font-semibold text-slate-800 focus:outline-none focus:border-focus-ring disabled:opacity-50 cursor-pointer"
-                          >
-                            {Object.values(UserRole).map((r) => (
-                              <option key={r} value={r}>
-                                {ROLE_LABELS[r]}
-                              </option>
-                            ))}
-                          </select>
+                            isDisabled={updatingId !== null || !canAssign}
+                            onChange={(v) => handleRoleChange(emp.id, v as UserRole)}
+                            className="!w-auto min-w-44"
+                            triggerClassName="h-8 rounded-[3px] border border-field bg-white px-2.5 text-xs font-semibold text-slate-800 data-[hovered]:border-field-hover data-[focus-visible]:border-focus-ring data-[disabled]:opacity-50"
+                          />
                           {isUpdating && <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin text-emerald-600" />}
                         </div>
                       </td>

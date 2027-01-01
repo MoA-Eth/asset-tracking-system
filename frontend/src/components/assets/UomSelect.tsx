@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { COMMON_UOMS, COMMON_UOM_OPTIONS } from './receipt-options';
 import { cellClass } from './SlipLines';
+import { SelectField, cellTriggerClass } from '../ui/SelectField';
+
+const OTHER = '__OTHER__';
 
 export interface UomSelectProps {
   id?: string;
@@ -54,31 +57,28 @@ export const UomSelect: React.FC<UomSelectProps> = ({
   }
 
   return (
-    <select
+    <SelectField
       id={id}
-      aria-label={ariaLabel}
+      label={ariaLabel}
+      hideLabel
+      options={[
+        // A non-standard unit read from a slip is kept as a choice
+        ...(value && !isStandard ? [{ value, label: value }] : []),
+        ...COMMON_UOM_OPTIONS,
+        { value: OTHER, label: '+ Other (type custom)…' },
+      ]}
       value={isStandard ? currentUpper : (value ? value : 'EA')}
-      onChange={(e) => {
-        if (e.target.value === '__OTHER__') {
+      onChange={(v) => {
+        if (v === OTHER) {
           setCustomMode(true);
           onChange('');
         } else {
-          onChange(e.target.value);
+          onChange(v);
         }
       }}
       onBlur={onBlur}
-      className={`${cellClass({ align: 'left', invalid })} font-mono uppercase cursor-pointer text-xs`}
-    >
-      {/* If non-standard unit was extracted from slip, show it */}
-      {value && !isStandard && (
-        <option value={value}>{value}</option>
-      )}
-      {COMMON_UOM_OPTIONS.map((opt) => (
-        <option key={opt.value} value={opt.value}>
-          {opt.label}
-        </option>
-      ))}
-      <option value="__OTHER__">+ Other (type custom)…</option>
-    </select>
+      triggerClassName={`${cellTriggerClass(invalid)} font-mono uppercase !px-1.5`}
+      buttonClassName="!gap-0.5"
+    />
   );
 };

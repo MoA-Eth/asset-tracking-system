@@ -6,6 +6,7 @@ import { api } from '../../api/client';
 import { StoreManField } from './StoreManField';
 import { useStoreKeepers } from '../../hooks/useStoreKeepers';
 import { FieldGrid, Field, FormError, FormNotice, FileDropField, FormFooter, QuantityInput, inputClass, MoneyInput, useFieldErrors, submitOnCtrlEnter } from '../ui/FormKit';
+import { SelectField, cellTriggerClass } from '../ui/SelectField';
 import { AssetCategory, ProvisionType, ItemType, ItemStatus, ItemCondition, ItemWithRelations, Location, Employee, Model19Voucher, Model19LineItem, TransactionApproval, Model21Accessory } from '../../types/asset-management';
 import { CustomAccessoryItem, PRESET_ACCESSORY_NAMES } from './TransferForm';
 import { formatETB, formatGcToEc } from '../../utils/eth-date';
@@ -1783,18 +1784,16 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
       </td>
       <td className="px-2 py-2.5">
         <label htmlFor="stock-in-category" className="sr-only">Category</label>
-        <select
+        <SelectField
           id="stock-in-category"
+          label="Category"
+          hideLabel
+          options={COMMON_CATEGORIES.map((c) => ({ value: c.value, label: c.label }))}
           value={category}
-          onChange={(e) => setCategory(e.target.value as AssetCategory)}
+          onChange={(v) => setCategory(v as AssetCategory)}
           onBlur={fieldErrors.touch('category')}
-          className={cellClass({ invalid: !!fieldErrors.error('category') })}
-        >
-          <option value="" disabled>Select…</option>
-          {COMMON_CATEGORIES.map((c) => (
-            <option key={c.value} value={c.value}>{c.label}</option>
-          ))}
-        </select>
+          triggerClassName={cellTriggerClass(!!fieldErrors.error('category'))}
+        />
       </td>
       <td className="px-1.5 py-2.5">
         <label htmlFor="stock-in-uom" className="sr-only">Unit of measure</label>
@@ -2007,12 +2006,16 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
           </Field>
 
           <Field label="Transaction type" optional htmlFor="stock-in-transaction-type" error={fieldErrors.error('transactionType')}>
-            <select id="stock-in-transaction-type" value={transactionType} onChange={(e) => setTransactionType(e.target.value)} onBlur={fieldErrors.touch('transactionType')} className={input({ invalid: !!fieldErrors.error('transactionType') })}>
-              <option value="" disabled>Select…</option>
-              {TRANSACTION_TYPES.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
+            <SelectField
+              id="stock-in-transaction-type"
+              label="Transaction type"
+              hideLabel
+              options={TRANSACTION_TYPES.map((t) => ({ value: t, label: t }))}
+              value={transactionType}
+              onChange={setTransactionType}
+              onBlur={fieldErrors.touch('transactionType')}
+              isInvalid={!!fieldErrors.error('transactionType')}
+            />
           </Field>
 
           {donation ? (
@@ -2092,12 +2095,14 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
       <Part title="Store and signatures">
         <FieldGrid>
           <Field label="Receiving store" optional htmlFor="stock-in-store">
-            <select id="stock-in-store" value={storeId} onChange={(e) => chooseStore(e.target.value)} className={input()}>
-              <option value="" disabled>Select…</option>
-              {stores.map(([id, name]) => (
-                <option key={id} value={id}>{name}</option>
-              ))}
-            </select>
+            <SelectField
+              id="stock-in-store"
+              label="Receiving store"
+              hideLabel
+              options={stores.map(([id, name]) => ({ value: id, label: name }))}
+              value={storeId}
+              onChange={chooseStore}
+            />
           </Field>
 
           <StoreManField

@@ -5,6 +5,7 @@ import { inputClass, MoneyInput } from '../ui/FormKit';
 import { COMMON_CATEGORIES, ITEM_CODE_RULE, itemTypeFromIfmisCode } from './receipt-options';
 import { UomSelect } from './UomSelect';
 import { formatETB } from '../../utils/eth-date';
+import { SelectField, cellTriggerClass } from '../ui/SelectField';
 
 /** One more item line from the same Model 19, registered as its own record when the receipt is submitted */
 export interface SlipLine {
@@ -258,17 +259,15 @@ export const ReceiptItems: React.FC<{
                     </div>
                   </td>
                   <td className="px-2 py-2.5">
-                    <select
-                      aria-label={`Item ${n} category`}
+                    <SelectField
+                      label={`Item ${n} category`}
+                      hideLabel
+                      placeholder="Select category…"
+                      options={COMMON_CATEGORIES.map((c) => ({ value: c.value, label: c.label }))}
                       value={l.category}
-                      onChange={(e) => set(l.key, { category: e.target.value as AssetCategory })}
-                      className={cellClass({ invalid: !l.category })}
-                    >
-                      <option value="">Select category…</option>
-                      {COMMON_CATEGORIES.map((c) => (
-                        <option key={c.value} value={c.value}>{c.label}</option>
-                      ))}
-                    </select>
+                      onChange={(v) => set(l.key, { category: v as AssetCategory })}
+                      triggerClassName={cellTriggerClass(!l.category)}
+                    />
                   </td>
                   <td className="px-1.5 py-2.5">
                     <UomSelect

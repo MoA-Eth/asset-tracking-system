@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { ProgramSelect } from './ProgramSelect';
 import { PROGRAMS } from './receipt-options';
 import { api } from '../../api/client';
+import { optionLabels, selectField } from '../../test/selectField';
 
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock('../../context/ToastContext', () => ({ useToast: () => toast }));
@@ -24,8 +25,8 @@ describe('Program / project', () => {
   it("offers the ministry's programs", async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    const field = screen.getByLabelText('Program / project');
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+    const field = selectField('Program / project');
+    expect(optionLabels(field)).toEqual([
       'None',
       ...PROGRAMS,
       '+ Add new program / project…',
@@ -47,7 +48,7 @@ describe('Program / project', () => {
     } as any);
 
     render(<Harness />);
-    await user.selectOptions(screen.getByLabelText('Program / project'), '+ Add new program / project…');
+    await user.selectOptions(selectField('Program / project'), '+ Add new program / project…');
 
     expect(screen.getByRole('heading', { name: 'Add program / project' })).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Program \/ project name/i), 'New Donor Project');
@@ -70,14 +71,14 @@ describe('Program / project', () => {
 
   it('shows a name read from a slip or saved earlier as unregistered choice', () => {
     render(<Harness start="Office renewal" />);
-    expect(screen.getByLabelText('Program / project')).toHaveValue('Office renewal');
-    expect(screen.getByRole('option', { name: 'Office renewal (unregistered)' })).toBeInTheDocument();
+    expect(selectField('Program / project')).toHaveValue('Office renewal');
+    expect(optionLabels(selectField('Program / project'))).toContain('Office renewal (unregistered)');
   });
 
   it('lists RED&FS, and shows one saved as "(REDFS)" as that entry, not a second one', () => {
     render(<Harness start="Rural Economic Development and Food Security (REDFS)" />);
-    expect(screen.getByLabelText('Program / project')).toHaveValue('Rural Economic Development and Food Security (RED&FS)');
-    expect(screen.queryByRole('option', { name: /\(REDFS\)/ })).toBeNull();
+    expect(selectField('Program / project')).toHaveValue('Rural Economic Development and Food Security (RED&FS)');
+    expect(optionLabels(selectField('Program / project')).some((l) => l.includes('(REDFS)'))).toBe(false);
   });
 
   it('loads dynamic programs from API when available', async () => {
@@ -88,9 +89,9 @@ describe('Program / project', () => {
 
     render(<Harness />);
     await waitFor(() => {
-      const options = screen.getAllByRole('option');
-      expect(options.map((o) => o.textContent)).toContain('Custom Dynamic Project');
-      expect(options.map((o) => o.textContent)).toContain('Another Project');
+      const options = optionLabels(selectField('Program / project'));
+      expect(options).toContain('Custom Dynamic Project');
+      expect(options).toContain('Another Project');
     });
     spy.mockRestore();
   });

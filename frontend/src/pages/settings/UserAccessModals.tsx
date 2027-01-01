@@ -4,6 +4,7 @@ import { api } from '../../api/client';
 import { Modal } from '../../components/ui/Modal';
 import { SearchableSelect } from '../../components/ui/SearchableSelect';
 import { Field, FormError, FormNotice, inputClass } from '../../components/ui/FormKit';
+import { SelectField } from '../../components/ui/SelectField';
 import { PASSWORD_RULE, isAcceptablePassword } from '../../components/auth/ChangePasswordForm';
 import { useToast } from '../../context/ToastContext';
 import { Employee, UserRole } from '../../types/asset-management';
@@ -231,14 +232,15 @@ export const AddUserModal: React.FC<{
         </Field>
 
         <Field label="Role" required htmlFor="add-user-role">
-          <select id="add-user-role" required value={role} onChange={(e) => setRole(e.target.value as UserRole)} className={inputClass('emerald')}>
-            <option value="">Select…</option>
-            {Object.values(UserRole).map((r) => (
-              <option key={r} value={r}>
-                {ROLE_LABELS[r]}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            id="add-user-role"
+            label="Role"
+            hideLabel
+            isRequired
+            options={Object.values(UserRole).map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
+            value={role}
+            onChange={(v) => setRole(v as UserRole)}
+          />
         </Field>
 
         {mode === 'invite' ? (

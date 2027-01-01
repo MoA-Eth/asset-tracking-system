@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePageTitle } from '../utils/page-title';
 import { AlertCircle, ArrowLeft, ArrowRightLeft, PackageMinus, Printer, RefreshCw, Search, Undo2, X } from 'lucide-react';
+import { SelectField } from '../components/ui/SelectField';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -521,19 +522,13 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, employee ID or job title…" className={table.search} />
           </span>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
-          Directorate
-          <select
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
-            className="h-10 min-w-[200px] rounded-[3px] border border-field bg-white px-3 text-sm font-normal text-ink hover:border-field-hover focus:border-focus-ring focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)]"
-          >
-            <option value="ALL">All directorates</option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>{d.nameEn}</option>
-            ))}
-          </select>
-        </label>
+        <SelectField
+          label="Directorate"
+          options={[{ value: 'ALL', label: 'All directorates' }, ...departments.map((d) => ({ value: d.id, label: d.nameEn }))]}
+          value={department}
+          onChange={setDepartment}
+          className="!w-auto min-w-[200px]"
+        />
         <div role="group" aria-label="Show" className="flex h-10 overflow-hidden rounded-[3px] border border-line">
           {showOptions.map((o) => (
             <button

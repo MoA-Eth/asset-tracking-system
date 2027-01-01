@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { SelectField } from './SelectField';
 
 export const PAGE_SIZES = [10, 25, 50, 100];
 
@@ -97,20 +98,18 @@ export const Pagination: React.FC<PaginationProps> = ({ pager, label = 'rows', c
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {/* The controls are always shown, so every table looks the same; with one page the buttons are disabled */}
-        <label className="flex items-center gap-2">
-            <span>Rows per page</span>
-            <select
-              value={pageSize}
-              onChange={(e) => setPageSize(Number(e.target.value))}
-              className="h-8 rounded-[3px] border border-field hover:border-field-hover bg-white px-2 text-xs font-semibold text-slate-800 focus:border-focus-ring focus:outline-none cursor-pointer"
-            >
-              {PAGE_SIZES.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="flex items-center gap-2">
+            <span aria-hidden="true">Rows per page</span>
+            <SelectField
+              label="Rows per page"
+              hideLabel
+              options={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+              value={String(pageSize)}
+              onChange={(v) => setPageSize(Number(v))}
+              className="!w-auto"
+              triggerClassName="h-8 min-w-16 rounded-[3px] border border-field bg-white px-2 text-xs font-semibold text-slate-800 data-[hovered]:border-field-hover data-[focus-visible]:border-focus-ring"
+            />
+          </div>
 
         <div className="flex items-center gap-1">
             <button type="button" className={navButton} onClick={() => setPage(1)} disabled={page === 1} aria-label="First page" title="First page">

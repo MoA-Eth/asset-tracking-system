@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, FileUp, Paperclip, RefreshCw } from 'lucide-react';
+import { SelectField } from '../components/ui/SelectField';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -302,22 +303,20 @@ export const ImportPage: React.FC<ImportPageProps> = ({ onNavigate }) => {
       {pickStore && (
         <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-line-soft bg-white px-5 py-3">
           <label htmlFor="import-store" className="text-sm font-semibold text-ink">Receive Model 19s into</label>
-          <select
+          <SelectField
             id="import-store"
+            label="Receive Model 19s into"
+            hideLabel
+            placeholder="Choose the store…"
+            options={stores.map((s) => ({ value: s.id, label: s.label }))}
             value={storeId}
-            disabled={reading || sending}
-            onChange={(e) => {
-              const id = e.target.value;
+            isDisabled={reading || sending}
+            onChange={(id) => {
               setStoreId(id);
               if (files.length) void readFiles(files, stores.find((s) => s.id === id));
             }}
-            className="min-w-[240px] rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink"
-          >
-            <option value="">Choose the store…</option>
-            {stores.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
+            className="!w-auto min-w-[240px]"
+          />
           <span className="text-sm text-ink-muted">You work in more than one store: the receipts read here go into this one.</span>
         </div>
       )}

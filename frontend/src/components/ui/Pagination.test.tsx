@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Pagination, pageWindow, usePagination } from './Pagination';
+import { selectField } from '../../test/selectField';
 
 const people = Array.from({ length: 47 }, (_, i) => `Person ${String(i + 1).padStart(2, '0')}`);
 
@@ -55,7 +56,7 @@ describe('Pagination', () => {
     const user = userEvent.setup();
     render(<Demo />);
     await user.click(screen.getByRole('button', { name: 'Page 4' }));
-    await user.selectOptions(screen.getByLabelText('Rows per page'), '25');
+    await user.selectOptions(selectField('Rows per page'), '25');
     expect(shownRows()).toHaveLength(25);
     expect(screen.getByText(/Showing/).textContent).toBe('Showing 1–25 of 47 people');
     expect(screen.getAllByRole('button', { name: /^Page \d+$/ })).toHaveLength(2);
@@ -72,7 +73,7 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     expect(screen.getAllByRole('button', { name: /^Page \d+$/ })).toHaveLength(1);
-    expect(screen.getByLabelText('Rows per page')).toBeInTheDocument();
+    expect(selectField('Rows per page')).toBeInTheDocument();
   });
 
   it('shows nothing when there are no rows', () => {
