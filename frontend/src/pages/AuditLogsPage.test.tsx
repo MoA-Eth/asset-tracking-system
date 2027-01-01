@@ -72,15 +72,21 @@ describe('Audit log', () => {
     const user = userEvent.setup();
     render(<AuditLogsPage />);
     await screen.findByRole('columnheader', { name: 'Who' });
-    await user.click(screen.getByRole('button', { name: 'Approvals' }));
+    // The kinds are in the filter pop-up, which shuts the page off while open: pick one, then close it
+    const pick = async (kind: string) => {
+      await user.click(screen.getByRole('button', { name: /^Filter audit logs/ }));
+      await user.click(screen.getByRole('button', { name: kind }));
+      await user.keyboard('{Escape}');
+    };
+    await pick('Approvals');
     expect(dataRows()).toHaveLength(1);
     expect(dataRows()[0]).toHaveTextContent('Approve receipt');
-    await user.click(screen.getByRole('button', { name: 'Receiving (M19)' }));
+    await pick('Receiving (M19)');
     expect(dataRows()).toHaveLength(1);
     expect(dataRows()[0]).toHaveTextContent('Register receipt');
-    await user.click(screen.getByRole('button', { name: 'Users & settings' }));
+    await pick('Users & settings');
     expect(dataRows()[0]).toHaveTextContent('Update system settings');
-    await user.click(screen.getByRole('button', { name: 'Rejections' }));
+    await pick('Rejections');
     expect(dataRows()[0]).toHaveTextContent('Reject issue');
   });
 
