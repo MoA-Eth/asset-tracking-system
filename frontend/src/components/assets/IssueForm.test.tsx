@@ -331,8 +331,12 @@ describe('Issue items (Model 22): the store man', () => {
   it('asks which store man when the store has several', async () => {
     vi.mocked(api.getStores).mockResolvedValue([store([keeper('1', 'Abebe Store Man'), keeper('2', 'Sara Tesfaye')])] as any);
     renderIssue();
-    const choice = await vi.waitFor(() => selectField('Issued by (store man)'));
-    expect(optionLabels(choice)).toEqual(expect.arrayContaining([expect.stringMatching(/Sara Tesfaye/), expect.stringMatching(/Abebe Store Man/)]));
+    // The list says Loading… until the store men arrive
+    await vi.waitFor(() =>
+      expect(optionLabels(selectField('Issued by (store man)'))).toEqual(
+        expect.arrayContaining([expect.stringMatching(/Sara Tesfaye/), expect.stringMatching(/Abebe Store Man/)]),
+      ),
+    );
     expect(screen.getByRole('button', { name: /Submit for approval/ })).toBeEnabled();
   });
 
