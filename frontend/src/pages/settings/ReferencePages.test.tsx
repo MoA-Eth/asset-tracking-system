@@ -106,8 +106,8 @@ describe('Stores page', () => {
     const user = userEvent.setup();
     render(<StoresPage />);
     await user.click(await screen.findByRole('button', { name: 'Actions for Kality' }));
-    const deactivateStore = screen.getByRole('menuitem', { name: /Deactivate store/ }) as HTMLButtonElement;
-    expect(deactivateStore.disabled).toBe(true);
+    const deactivateStore = screen.getByRole('menuitem', { name: /Deactivate store/ });
+    expect(deactivateStore).toHaveAttribute('aria-disabled', 'true');
     expect(deactivateStore.textContent).toContain('Holds 4 item records in store');
     await user.keyboard('{Escape}');
 
@@ -116,8 +116,8 @@ describe('Stores page', () => {
     await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: 'Actions for Saris Main store' }));
-    const del = screen.getByRole('menuitem', { name: /Delete/ }) as HTMLButtonElement;
-    expect(del.disabled).toBe(true);
+    const del = screen.getByRole('menuitem', { name: /Delete/ });
+    expect(del).toHaveAttribute('aria-disabled', 'true');
     expect(del.textContent).toContain('A store keeps at least one location');
   });
 

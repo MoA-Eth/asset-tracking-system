@@ -44,8 +44,8 @@ describe('Employees page', () => {
     const user = userEvent.setup();
     render(<EmployeesPage />);
     await user.click(await screen.findByRole('button', { name: 'Actions for Abebe Kebede' }));
-    const item = screen.getByRole('menuitem', { name: /Deactivate/ }) as HTMLButtonElement;
-    expect(item.disabled).toBe(true);
+    const item = screen.getByRole('menuitem', { name: /Deactivate/ });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
     expect(item.textContent).toContain('Holds 2 items');
   });
 
