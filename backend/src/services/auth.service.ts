@@ -9,6 +9,7 @@ import {
 import { prisma } from '../lib/prisma';
 import { createSessionToken, passwordStamp, readSessionToken, hashPassword, verifyPassword } from '../security/credentials';
 import { getRoleAccess } from '../security/role-policy';
+import { passwordSignIn } from '../security/keycloak';
 import { assertSignInAllowed, recordSignInFailure, recordSignInSuccess } from '../security/login-throttle';
 
 export class AuthService {
@@ -26,6 +27,11 @@ export class AuthService {
   /** `address` is the client's network address, used to limit repeated failed attempts */
   public async login(req: LoginRequest, address = 'unknown'): Promise<AuthResponse> {
     let matched: any = null;
+
+    // Once everyone signs in through Keycloak, PASSWORD_SIGN_IN=off turns password sign-in here off
+    if (!passwordSignIn()) {
+      throw new UnauthorizedError('Sign in with your MoA account.');
+    }
 
     if ((req as any).personaRole || typeof req.password !== 'string' || !req.password || req.password.length > 1024) {
       throw new UnauthorizedError('Email or payroll ID and password are required.');
@@ -105,7 +111,7 @@ export class AuthService {
     }
   }
 
-  private toAuthUser(emp: any): AuthUser {
+  public toAuthUser(emp: any): AuthUser {
     return {
       id: emp.id,
       payrollId: emp.payrollId,

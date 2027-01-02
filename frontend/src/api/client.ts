@@ -79,7 +79,7 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
 
     if (!response.ok) {
       if (token === localStorage.getItem('moa_token')) {
-        if (response.status === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/reset-password') window.dispatchEvent(new Event('moa_session_expired'));
+        if (response.status === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/reset-password' && endpoint !== '/auth/sso/exchange') window.dispatchEvent(new Event('moa_session_expired'));
         if (response.status === 403) window.dispatchEvent(new Event('moa_access_changed'));
       }
       let errorMsg = `ATS server returned HTTP ${response.status}.`;
@@ -141,6 +141,16 @@ export const api = {
   getMe: () => {
     return request<AuthUser>('/auth/me');
   },
+
+  /** Which ways of signing in the server offers: through Keycloak (the MoA account), with a password, or both */
+  getSignInOptions: () => request<{ sso: boolean; password: boolean }>('/auth/options'),
+
+  /** Swaps the one-time ticket Keycloak's sign-in brings back for a session */
+  ssoExchange: (ticket: string) =>
+    request<AuthResponse & { logoutUrl: string | null }>('/auth/sso/exchange', {
+      method: 'POST',
+      body: JSON.stringify({ ticket }),
+    }),
 
   /** Public self-service password reset or change from login screen */
   resetOrChangePassword: (data: {
