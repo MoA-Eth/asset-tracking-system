@@ -280,7 +280,7 @@ export function parseModel21Particulars(rows: PdfRow[]): Model21Particulars {
 export const sameEmployeeId = (a?: string, b?: string): boolean =>
   !!a && !!b && a.replace(/^0+/, '').toLowerCase() === b.replace(/^0+/, '').toLowerCase();
 
-// ─── Model 19 (Print Model19 Report) ─────────────────────────────────────────
+// Model 19 (Print Model19 Report)
 
 /** One item line of an IFMIS Model 19 */
 export interface Model19SlipLine {
@@ -516,7 +516,7 @@ function parseItemLines(rows: PdfRow[]): Model19SlipLine[] {
   return lines;
 }
 
-// ─── Fixed Asset Disposal Form (Model 22/B) ──────────────────────────────────
+// Fixed Asset Disposal Form (Model 22/B)
 
 /** One asset on an IFMIS disposal form */
 export interface DisposalSlipLine {

@@ -36,6 +36,8 @@ export type Permission = typeof PERMISSION_GROUPS[number]['permissions'][number]
 
 const referenceTabs = ['settings-employees', 'settings-stores', 'settings-organizations', 'settings-programs', 'settings-system'];
 const readPermissions: Permission[] = ['inventory.read', 'references.read'];
+// Roles that read the reference lists (for forms and filters) but don't open the Settings pages
+const SETTINGS_HIDDEN_FOR: UserRole[] = [UserRole.MANAGER, UserRole.TEAM_LEADER, UserRole.DEPARTMENT_HEAD];
 
 // Authoritative policy for API guards, the role directory, and session navigation.
 export const ROLE_POLICY: Record<UserRole, {
@@ -67,13 +69,15 @@ export const ROLE_POLICY: Record<UserRole, {
     name: 'Team Leader', description: 'Reviews technical details before final authorization.',
     approvalResponsibility: 'Stage 1 — endorse or reject',
     permissions: [...readPermissions, 'approvals.read', 'approvals.endorse', 'reports.read', 'audit.read'],
-    allowedTabs: ['home', 'approvals', 'assets', 'reports', 'audit', ...referenceTabs], landingTab: 'home',
+    // No Settings menu: the reference lists are still read by the forms and filters
+    allowedTabs: ['home', 'approvals', 'assets', 'reports', 'audit'], landingTab: 'home',
   },
   DEPARTMENT_HEAD: {
     name: 'Department Head', description: 'Authorizes endorsed requests and oversees directorate assets.',
     approvalResponsibility: 'Stage 2 — authorize or reject',
     permissions: [...readPermissions, 'approvals.read', 'approvals.authorize', 'approvals.void', 'reports.read', 'audit.read'],
-    allowedTabs: ['home', 'approvals', 'assets', 'reports', 'audit', ...referenceTabs], landingTab: 'home',
+    // No Settings menu: the reference lists are still read by the forms and filters
+    allowedTabs: ['home', 'approvals', 'assets', 'reports', 'audit'], landingTab: 'home',
   },
   CHIEF_DIRECTOR: {
     name: 'Chief Director', description: 'Authorizes high-value asset transactions exceeding 10,000,000 ETB and oversees ministry asset portfolio.',
@@ -188,7 +192,7 @@ export function hasPermission(role: unknown, permission: Permission): boolean {
 export function computeAllowedTabs(role: UserRole, permissions: Permission[]): { allowedTabs: string[]; landingTab: string } {
   if (role === UserRole.SUPER_ADMIN) {
     return {
-      allowedTabs: ['import', 'dashboard', 'receive', 'dispose', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
+      allowedTabs: ['import', 'dashboard', 'store-operations', 'receive', 'dispose', 'assets', 'people', 'approvals', 'reports', 'audit', ...referenceTabs, 'settings-users', 'settings-roles', 'settings-api-keys'],
       landingTab: 'dashboard',
     };
   }
@@ -208,7 +212,9 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
     // Choosing the person an issue, transfer or return is for: the register's records, from the person's side (not in the menu)
     tabs.add('people');
   }
-  // The store's operations start from the menu's New operation. Receiving a Model 19 has its own screen
+  // Store operations: one page listing the operations this account may record by hand, each opening where it starts
+  if (REQUEST_PERMISSIONS.some((p) => permissions.includes(p))) tabs.add('store-operations');
+  // Receiving a Model 19 has its own screen
   if (permissions.includes('stock-in.write')) tabs.add('receive');
   // So does choosing what to dispose of
   if (permissions.includes('disposals.write')) tabs.add('dispose');
@@ -230,7 +236,11 @@ export function computeAllowedTabs(role: UserRole, permissions: Permission[]): {
   }
   if (permissions.includes('roles.read')) tabs.add('settings-roles');
   if (permissions.includes('references.read')) {
-    if (role !== UserRole.MANAGER) {
+    // Managers, Team Leaders and Department Heads don't get the Settings menu: approvers work from Approvals and
+    // the register. The reference lists still load for their forms and filters. Granted the right to manage them,
+    // they get the pages back
+    const manages = permissions.includes('references.manage') || permissions.includes('employees.manage');
+    if (!SETTINGS_HIDDEN_FOR.includes(role) || manages) {
       referenceTabs.forEach((t) => tabs.add(t));
     }
     // System-wide rules are not the Data Encoder's concern; the forms still read them

@@ -45,58 +45,46 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
-      const errorMsg = this.state.error?.message || 'An unexpected application error occurred.';
+      const errorMsg = this.state.error?.message || 'Unknown error.';
 
       return (
-        <div className="min-h-screen w-full bg-[#071911] text-white flex items-center justify-center p-4 selection:bg-emerald-600 selection:text-white">
-          <div className="max-w-lg w-full bg-[#092218] border border-emerald-900/80 rounded-2xl p-6 sm:p-8 shadow-[0_12px_32px_rgba(25,33,43,0.18)] space-y-6 animate-fadeIn">
-            {/* Brand Logo & Icon */}
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#0F4A2B] border border-amber-400/50 flex items-center justify-center p-2 shadow-lg shrink-0">
-                <AlertTriangle className="w-6 h-6 text-amber-400" />
-              </div>
+        <div className="min-h-screen w-full bg-[#f2f4f7] flex items-center justify-center p-4">
+          <div className="max-w-lg w-full space-y-5 rounded-[10px] border border-slate-200 bg-white p-6 shadow-[0_1px_3px_rgba(25,33,43,0.08)] sm:p-8">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
               <div>
-                <h1 className="text-lg font-bold text-white tracking-tight">
-                  MoA<span className="text-[#FCDD09]">-ATS</span>
-                </h1>
-                <p className="text-xs text-emerald-200/80">
-                  {this.props.fallbackTitle || 'Application Notice'}
-                </p>
+                <h1 className="text-lg font-bold text-slate-900">{this.props.fallbackTitle || 'Something went wrong'}</h1>
+                <p className="mt-1 text-sm text-slate-600">This page couldn't be shown. Reloading usually fixes it.</p>
               </div>
             </div>
 
-            {/* Error Message Box */}
-            <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs space-y-2">
-              <p className="font-semibold text-red-100">The application encountered a temporary display issue.</p>
-              <p className="text-xs font-mono opacity-90 break-words">{errorMsg}</p>
-            </div>
+            <p className="rounded-md border border-red-200 bg-red-50 p-3 font-mono text-xs text-red-800 break-words">{errorMsg}</p>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-moa-green hover:bg-moa-green-hover text-white font-bold text-xs rounded-[3px] shadow transition cursor-pointer"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-[3px] bg-moa-green px-4 py-2.5 text-sm font-semibold text-white hover:bg-moa-green-hover cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 Reload page
               </button>
 
               <button
                 type="button"
                 onClick={this.handleResetTab}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-xs rounded-[3px] border border-white/20 transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-[3px] border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
-                <Home className="w-3.5 h-3.5 text-amber-400" />
+                <Home className="h-4 w-4" aria-hidden="true" />
                 Open default page
               </button>
 
               <button
                 type="button"
                 onClick={this.handleFullReset}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-slate-400 hover:text-slate-200 text-xs transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
                 Sign in again
               </button>
             </div>

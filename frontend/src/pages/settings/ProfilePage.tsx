@@ -90,7 +90,7 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 animate-fadeIn pb-12">
-      {/* ── Executive Profile Hero Card ── */}
+      {/* Executive Profile Hero Card */}
       <section className="rounded-md bg-white border border-slate-200 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)] overflow-hidden">
         {/* Banner with MoA accents */}
         <div className="relative bg-emerald-800 px-6 py-6 text-white">
@@ -281,7 +281,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ── Card 2: Security & Change Password ── */}
+      {/* Card 2: Security & Change Password */}
       <section className="rounded-md bg-white border border-slate-200 p-5 sm:p-6 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
         <div className="flex items-start gap-3 pb-4 mb-4 border-b border-slate-100">
           <div className="size-9 rounded-[3px] bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -304,7 +304,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ── Card 3: Active Session ── */}
+      {/* Card 3: Active Session */}
       <section className="rounded-md bg-white border border-slate-200 p-4 sm:p-5 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">

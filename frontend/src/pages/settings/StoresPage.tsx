@@ -27,7 +27,7 @@ type Confirm =
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const ACTION_LABEL = { deactivate: 'Deactivate', reactivate: 'Reactivate', delete: 'Delete' } as const;
 
-// ─── Add / edit a store ─────────────────────────────────────────────────────
+// Add / edit a store
 
 const StoreForm: React.FC<{ editing: Store | null; onCancel: () => void; onSaved: () => void }> = ({ editing, onCancel, onSaved }) => {
   const toast = useToast();
@@ -73,7 +73,7 @@ const StoreForm: React.FC<{ editing: Store | null; onCancel: () => void; onSaved
   );
 };
 
-// ─── Add / rename a location inside a store ─────────────────────────────────
+// Add / rename a location inside a store
 
 const LocationForm: React.FC<{ store: Store; editing: Location | null; onCancel: () => void; onSaved: () => void }> = ({
   store,
@@ -112,7 +112,7 @@ const LocationForm: React.FC<{ store: Store; editing: Location | null; onCancel:
   );
 };
 
-// ─── Page ───────────────────────────────────────────────────────────────────
+// Page
 
 /** Stores and the locations inside them */
 /**
@@ -303,7 +303,7 @@ export const StoresPage: React.FC = () => {
       {/* Stores that still need a store man, for whoever can assign one */}
       <StoreManReminder stores={stores ?? undefined} />
 
-      {/* ── Toolbar Card: Search + Filter on left, Action button on right ── */}
+      {/* Toolbar Card: Search + Filter on left, Action button on right */}
       <div className="rounded-md bg-white p-3 sm:px-4 sm:py-3 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 w-full sm:max-w-md">
@@ -397,7 +397,7 @@ export const StoresPage: React.FC = () => {
       </div>
 
       {error ? (
-        <div role="alert" className="mx-auto max-w-md space-y-3 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+        <div role="alert" className="mx-auto max-w-md space-y-3 rounded-[10px] border border-red-200 bg-red-50 p-8 text-center">
           <AlertCircle className="mx-auto h-8 w-8 text-red-600" />
           <p className="text-xs text-red-700">{error}</p>
           <button type="button" onClick={load} className={btn.row}>

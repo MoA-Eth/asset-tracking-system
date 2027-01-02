@@ -12,7 +12,7 @@ import { ActivePill, ConfirmDialog, StatusFilter, matchesStatus } from './refere
 import { FilterPopover, FilterSection, FilterPill } from '../../components/ui/FilterPopover';
 import { Skeleton } from '../../components/ui/Skeleton';
 
-// ─── Add / edit a program or project ───────────────────────────────────────
+// Add / edit a program or project
 
 const ProgramForm: React.FC<{
   editing: Program | null;
@@ -110,7 +110,7 @@ const ProgramForm: React.FC<{
   );
 };
 
-// ─── The list ───────────────────────────────────────────────────────────────
+// The list
 
 /**
  * Ministry programs and projects goods are received for (e.g. PSNP, FSRP, AGP).

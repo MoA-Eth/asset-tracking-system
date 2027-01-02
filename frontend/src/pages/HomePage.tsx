@@ -53,14 +53,13 @@ const supplies = (records: ItemWithRelations[]) => new Set(records.filter(isCons
 const Card: React.FC<{ label: string; value: React.ReactNode; note?: React.ReactNode; tone?: 'neutral' | 'warning' | 'purple'; onClick?: () => void; action?: string }> = ({
   label, value, note, tone = 'neutral', onClick, action,
 }) => (
-  <div className={`group relative overflow-hidden flex flex-col rounded-2xl border bg-white p-5 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.12),0_4px_8px_-2px_rgba(15,23,42,0.04)] transition-all duration-300 motion-safe:hover:-translate-y-0.5 ${tone === 'warning' ? 'border-amber-200/90 bg-amber-50/50 hover:border-amber-300' : tone === 'purple' ? 'border-purple-200/90 bg-purple-50/40 hover:border-purple-300' : 'border-slate-200/85 hover:border-slate-300'}`}>
-    <span className={`absolute inset-x-0 top-0 h-1 ${tone === 'warning' ? 'bg-amber-400' : tone === 'purple' ? 'bg-purple-500' : 'bg-emerald-500'}`} aria-hidden />
+  <div className={`group relative overflow-hidden flex flex-col rounded-[10px] border bg-white p-5 shadow-[0_1px_3px_rgba(25,33,43,0.08)] transition-colors ${tone === 'warning' ? 'border-amber-200/90 bg-amber-50/50 hover:border-amber-300' : tone === 'purple' ? 'border-purple-200/90 bg-purple-50/40 hover:border-purple-300' : 'border-slate-200/85 hover:border-slate-300'}`}>
     <p className="text-xs font-bold text-slate-500 min-h-[2.25rem] flex items-center leading-snug">{label}</p>
     <div className={`mt-3 text-3xl font-bold tracking-tight tabular-nums ${tone === 'warning' ? 'text-amber-800' : tone === 'purple' ? 'text-purple-900' : 'text-slate-900'}`}>{value}</div>
     {note && <div className="mt-1 text-xs text-slate-500 font-normal leading-relaxed">{note}</div>}
     {onClick && action && (
       <button type="button" onClick={onClick} className={`mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-xs font-semibold ${tone === 'purple' ? 'text-purple-700 hover:text-purple-900' : 'text-emerald-700 hover:text-emerald-900'} hover:underline cursor-pointer transition-colors`}>
-        {action} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        {action} <ArrowRight className="h-3.5 w-3.5 transition-transform" />
       </button>
     )}
   </div>
@@ -69,7 +68,7 @@ const Card: React.FC<{ label: string; value: React.ReactNode; note?: React.React
 const ListPanel: React.FC<{ title: string; action?: { label: string; onClick: () => void }; empty: string; children?: React.ReactNode; count: number }> = ({
   title, action, empty, children, count,
 }) => (
-  <section className="rounded-2xl border border-slate-200/85 bg-white p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)]">
+  <section className="rounded-[10px] border border-slate-200/85 bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,33,43,0.08)]">
     <div className="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
       <div className="flex items-center gap-2">
         <h2 className="text-lg font-bold tracking-tight text-slate-900">{title}</h2>

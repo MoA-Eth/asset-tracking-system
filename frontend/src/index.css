@@ -188,7 +188,7 @@ table,
   width: 100%;
 }
 
-/* Official MoA Card & Panel Aesthetics (Light Institutional Theme) */
+/* Cards and panels */
 .moa-panel {
   background: #ffffff;
   border: 1px solid #e2e8ee;
@@ -397,7 +397,7 @@ table,
   }
 }
 
-/* Form fields autofill: clean white appearance with dark text for all institutional forms */
+/* Form fields autofill: clean white appearance with dark text for all forms */
 input:-webkit-autofill,
 input:-webkit-autofill:hover, 
 input:-webkit-autofill:focus, 
@@ -407,7 +407,7 @@ input:-webkit-autofill:active {
   box-shadow: 0 0 0px 1000px #ffffff inset !important;
 }
 
-/* Authentication portal autofill styling */
+/* Sign-in fields when the browser fills them in */
 .auth-input:-webkit-autofill,
 .auth-input:-webkit-autofill:hover, 
 .auth-input:-webkit-autofill:focus, 
@@ -418,9 +418,7 @@ input:-webkit-autofill:active {
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   AUTHENTICATION PAGES DESIGN SYSTEM (PARITY WITH PROCUREMENT SYSTEM)
-   ══════════════════════════════════════════════════════════════════════ */
+/* Sign-in and password pages */
 .auth-shell {
   min-height: 100vh;
   width: 100%;
@@ -658,9 +656,7 @@ input:-webkit-autofill:active {
   text-align: center;
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   LINKEDIN-STYLE SKELETON SHIMMER SYSTEM
-   ══════════════════════════════════════════════════════════════════════ */
+/* Loading placeholders: a soft shimmer */
 @keyframes shimmer {
   0% {
     transform: translateX(-100%);

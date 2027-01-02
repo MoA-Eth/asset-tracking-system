@@ -24,7 +24,7 @@ import { cellClass, money } from './SlipLines';
 import { categoryLabel } from './asset-state';
 import { approvalNoteOf } from '../../utils/approval-note';
 
-// ─── Issue items (Model 22) ──────────────────────────────────────────────────
+// Issue items (Model 22)
 
 export interface StockOutFormProps {
   availableItems: ItemWithRelations[];
@@ -117,7 +117,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   const forOneItem = !isEdit && !!initialItemId && !(initialItemIds && initialItemIds.length > 0);
   const editNotes = splitPurposeAndRemark(editApproval?.purposeOrRemarks ?? '');
 
-  // ── Voucher
+  // Voucher
   const [model22No, setModel22No] = useState<string>(editApproval?.ifmisSlipNumber ?? '');
   const today = new Date().toISOString().split('T')[0];
   const [issuedDateGc, setIssuedDateGc] = useState<string>(
@@ -138,7 +138,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   const [slipType, setSlipType] = useState<string | null>(null);
   const typeOptions = slipType && !TRANSACTION_TYPES.includes(slipType) ? [...TRANSACTION_TYPES, slipType] : TRANSACTION_TYPES;
 
-  // ── Items: one row per line of the Model 22. A correction is its one item, which can't change.
+  // Items: one row per line of the Model 22. A correction is its one item, which can't change.
   const startItem = availableItems.find((i) => i.id === initialItemId);
   const startItems = (initialItemIds ?? []).map((id) => availableItems.find((i) => i.id === id)).filter(Boolean) as ItemWithRelations[];
   const [rows, setRows] = useState<IssueRow[]>(() =>
@@ -177,7 +177,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   };
   const [transportationCost, setTransportationCost] = useState<number>(Number(editApproval?.requestDetails?.transportationCost) || 0);
 
-  // ── Vehicle details: for vehicles and machinery, when the item gives some, or when asked for
+  // Vehicle details: for vehicles and machinery, when the item gives some, or when asked for
   const [chassisNumber, setChassisNumber] = useState(() => (editApproval?.requestDetails as any)?.chassisNumber ?? editItem?.chassisNumber ?? startItem?.chassisNumber ?? '');
   const [plateNo, setPlateNo] = useState(() => (editApproval?.requestDetails as any)?.plateNo ?? editItem?.plateNo ?? startItem?.plateNo ?? '');
   const [engineNo, setEngineNo] = useState(() => (editApproval?.requestDetails as any)?.engineNo ?? editItem?.engineNo ?? startItem?.engineNo ?? '');
@@ -227,7 +227,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   ].filter((a) => a.quantity > 0);
   const tireList = tireSerials.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
 
-  // ── Recipient
+  // Recipient
   // Issued from a person: they receive it, for their own directorate, unless the form is changed
   const startRecipient = !editApproval && initialRecipientId ? employees.find((e) => e.id === initialRecipientId) : undefined;
   const [destinationDepartmentId, setDestinationDepartmentId] = useState<string>(editApproval?.targetDepartmentId ?? startRecipient?.departmentId ?? '');
@@ -301,7 +301,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     }
   };
 
-  // ── Who issues it: a store man of the store the items are in (one Model 22 issues from one store)
+  // Who issues it: a store man of the store the items are in (one Model 22 issues from one store)
   const keepers = useStoreKeepers();
   const [issuedById, setIssuedById] = useState('');
   const chosenItems = rows.map(itemOf).filter(Boolean) as ItemWithRelations[];
@@ -312,7 +312,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
   const issuerId = issuedById || (storeMen.length === 1 ? storeMen[0].employeeId : '');
   const issuerName = storeMen.find((k) => k.employeeId === issuerId)?.fullNameEn;
 
-  // ── Files: the IFMIS Model 22 PDF is read to fill in the form; the signed copy is kept as the request's copy
+  // Files: the IFMIS Model 22 PDF is read to fill in the form; the signed copy is kept as the request's copy
   const [ifmisFile, setIfmisFile] = useState<File | null>(null);
   const [signedFileName, setSignedFileName] = useState<string>(
     editApproval?.ifmisSlipAttachmentUrl ? getSlipDisplayName(editApproval.ifmisSlipAttachmentUrl) : ''
@@ -443,13 +443,13 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     setConfirming(null);
   };
 
-  // ── Reading a Model 22 PDF
+  // Reading a Model 22 PDF
   const latestSlip = useRef<File | null>(null);
   const takeSigned = (file: File) => {
     const error = validateSlipFile(file);
     if (error) {
       setFormError(error);
-      toast.warning('Invalid Slip File', error);
+      toast.warning('Invalid slip file', error);
       return;
     }
     setFormError(null);
@@ -626,7 +626,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
     const error = validateSlipFile(file);
     if (error) {
       setFormError(error);
-      toast.warning('Invalid Slip File', error);
+      toast.warning('Invalid slip file', error);
       return;
     }
     setFormError(null);
@@ -1256,7 +1256,7 @@ export const StockOutForm: React.FC<StockOutFormProps> = ({
       {/* The slip itself, open under the form, to check what was filled in against it */}
       {/* Optional: vehicle details and remarks, folded until wanted */}
       <More summary="vehicle details, defects and remarks" filled={Boolean(showVehicle || hasVehicleLike || defectRemark.trim() || chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)}>
-        {/* ── Vehicle and machinery details: chassis, plate, engine, accessories & spare parts ── */}
+        {/* Vehicle and machinery details: chassis, plate, engine, accessories & spare parts */}
         {!(showVehicle || hasVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
           <button
             type="button"

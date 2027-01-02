@@ -211,6 +211,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           icon: ClipboardList,
           iconColor: 'text-emerald-700',
         };
+      case 'store-operations':
+        return {
+          title: 'Store operations',
+          am: '',
+          subtitle: 'Type in a voucher yourself: choose what you are recording',
+          icon: ClipboardList,
+          iconColor: 'text-emerald-700',
+        };
       case 'receive':
         return {
           title: 'Receive goods',

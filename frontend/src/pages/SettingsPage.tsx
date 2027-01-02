@@ -103,7 +103,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
       console.error('Failed to load settings data:', err);
       const msg = err.message || 'Failed to load user permissions registry.';
       setError(msg);
-      toast.error('Settings Sync Error', msg);
+      toast.error('Could not load settings', msg);
     } finally {
       setLoading(false);
     }
@@ -198,7 +198,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
 
   if (error) {
     return (
-      <div className="p-8 rounded-2xl bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
+      <div className="p-8 rounded-[10px] bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
         <AlertCircle className="w-8 h-8 text-red-600 mx-auto" />
         <h3 className="text-sm font-bold text-red-900">Settings Load Failure</h3>
         <p className="text-xs text-red-700">{error}</p>
@@ -223,7 +223,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ initialRoleFilter = 
         </div>
       )}
 
-      {/* ── User Permissions Table ── */}
+      {/* User Permissions Table */}
       <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
         {/* Table Card Header: Search + Filter on left, Action buttons on right */}
         <div className="border-b border-slate-200 px-3.5 py-2.5">

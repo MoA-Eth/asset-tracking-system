@@ -224,7 +224,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
       setLocations(locs);
     } catch (err: any) {
       console.error('Failed to load approvals:', err);
-      toast.error('Approvals Load Failed', err.message || 'Failed to load approvals list.');
+      toast.error('Could not load approvals', err.message || 'Failed to load approvals list.');
     } finally {
       setLoading(false);
     }
@@ -571,14 +571,14 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     setActionError(null);
     if (action === 'REJECT' && !reviewRemarks.trim()) {
       setActionError('Please provide a mandatory reason for rejection.');
-      toast.warning('Remarks Required', 'A reason or remarks must be provided when rejecting a transaction.');
+      toast.warning('Remarks needed', 'A reason or remarks must be provided when rejecting a transaction.');
       return;
     }
 
     if (!canReview) {
       const msg = 'Access Denied: You do not have permission to perform approval actions.';
       setActionError(msg);
-      toast.error('Permission Denied', msg);
+      toast.error('Not allowed', msg);
       return;
     }
 
@@ -623,7 +623,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     } catch (err: any) {
       const errMsg = err.message || 'Server error';
       setActionError(`Approval action failed: ${errMsg}`);
-      toast.error('Approval Action Failed', errMsg);
+      toast.error('Could not complete the action', errMsg);
     } finally {
       setActionLoading(false);
     }
@@ -676,7 +676,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
     } catch (err: any) {
       const msg = err.message || 'Failed to void transaction.';
       setVoidError(msg);
-      toast.error('Void Action Failed', msg);
+      toast.error('Could not void', msg);
     } finally {
       setVoidLoading(false);
     }
@@ -712,7 +712,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
   const handleExecuteBatch = async () => {
     if (!batchActionType || selectedIds.length === 0) return;
     if (batchActionType === 'REJECT' && !batchRemarks.trim()) {
-      toast.warning('Remarks Required', 'Please provide a reason or remarks for batch rejection.');
+      toast.warning('Remarks needed', 'Please provide a reason or remarks for batch rejection.');
       return;
     }
 
@@ -928,7 +928,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
   return (
     <div className="space-y-3 animate-fadeIn pb-8">
 
-      {/* ── 1. Top Header with Title & Global Search/Filter ── */}
+      {/* 1. Top Header with Title & Global Search/Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-1">
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="p-1 rounded-md bg-slate-100 text-slate-700">
@@ -966,11 +966,11 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
               resultCountText={`${sortedApprovals.length} ${sortedApprovals.length === 1 ? 'request' : 'requests'}`}
             >
               {/* Statutory Forms */}
-              <FilterSection label="Statutory Form" htmlFor="filter-statutory-form">
+              <FilterSection label="Voucher type" htmlFor="filter-statutory-form">
                 <FilterSelect
                   id="filter-statutory-form"
-                  ariaLabel="Filter by statutory form"
-                  placeholder="All Statutory Forms"
+                  ariaLabel="Filter by voucher type"
+                  placeholder="All voucher types"
                   value={typeFilter}
                   onChange={(val) => setTypeFilter(val as any)}
                   options={[
@@ -1041,8 +1041,8 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
               <button
                 type="button"
                 onClick={() => setTypeFilter('ALL')}
-                title="Remove statutory form filter"
-                aria-label="Remove statutory form filter"
+                title="Remove voucher type filter"
+                aria-label="Remove voucher type filter"
                 className="hover:text-emerald-950 cursor-pointer"
               >
                 <X className="w-3 h-3" />
@@ -1066,7 +1066,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         </div>
       )}
 
-      {/* ── 2. Unified Container (Tab Strip + Table + Footer) ── */}
+      {/* 2. Unified Container (Tab Strip + Table + Footer) */}
       <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)] border border-slate-200">
         
         {approveAll.ids.length > 1 && (
@@ -1534,7 +1534,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         </div>
       </div>
 
-      {/* ── 5. Sticky Floating Batch Action Bar ── */}
+      {/* 5. Sticky Floating Batch Action Bar */}
       {selectedIds.length > 0 && canReview && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 text-slate-800 px-4 py-2.5 rounded-lg shadow-[0_12px_32px_rgba(25,33,43,0.18)] border border-slate-300 ring-1 ring-slate-900/5 flex items-center gap-4 animate-slideUp">
           <div className="flex items-center gap-2">
@@ -1609,9 +1609,9 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         </div>
       )}
 
-      <Pagination pager={pager} label="requests" className="rounded-2xl border border-slate-200" />
+      <Pagination pager={pager} label="requests" className="rounded-[10px] border border-slate-200" />
 
-      {/* ── 6. Single Item Review & Inspection Modal ── */}
+      {/* 6. Single Item Review & Inspection Modal */}
       {viewingApproval && (
         <ApprovalVoucherModal
           key={viewingApproval.id}
@@ -2136,7 +2136,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ onNavigate, onRefr
         <SlipViewerModal url={viewingSlipUrl} onClose={() => setViewingSlipUrl(null)} />
       )}
 
-      {/* ── 7. Multi-Item Batch Confirmation Modal ── */}
+      {/* 7. Multi-Item Batch Confirmation Modal */}
       {isBatchModalOpen && batchActionType && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-md w-full max-w-md p-5 space-y-4 shadow-[0_12px_32px_rgba(25,33,43,0.18)] text-slate-900">

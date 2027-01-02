@@ -102,7 +102,7 @@ export const ItemTypeTag: React.FC<{
         onClick={onToggle}
         aria-label={label}
         title={title}
-        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition-all active:scale-95 cursor-pointer select-none ${tone}`}
+        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition-all cursor-pointer select-none ${tone}`}
       >
         {text}
       </button>

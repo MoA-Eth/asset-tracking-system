@@ -176,7 +176,7 @@ describe('importing Model 19s from Excel', () => {
     // Disposed card
     expect(screen.getByText(/Row 87: Office Table/)).toBeInTheDocument();
     expect(screen.getByText(/Matches DISPOSED Asset MOA-FUR-2026-0007 \(Disposed Oct 2026\)/)).toBeInTheDocument();
-    expect(screen.getByText(/\[Auto-Excluded - Cannot import disposed item\]/)).toBeInTheDocument();
+    expect(screen.getByText(/Left out: a disposed item can't be imported/)).toBeInTheDocument();
 
     // Available card
     expect(screen.getByText(/Row 387: Sensitive Scale/)).toBeInTheDocument();
@@ -194,7 +194,7 @@ describe('importing Model 19s from Excel', () => {
     // Now in preview table mode
     expect(await screen.findByRole('table', { name: 'Model 19s in the file' })).toBeInTheDocument();
     // Banner should be visible
-    expect(screen.getByText(/2 duplicate conflicts evaluated/)).toBeInTheDocument();
+    expect(screen.getByText(/2 possible duplicates/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Review Duplicates/ })).toBeInTheDocument();
   });
 
@@ -272,7 +272,7 @@ describe('importing Model 19s from Excel', () => {
       isDraft: true,
       ifmisSlipNumber: '0000101',
     });
-    expect(await screen.findByText(/Saved in Drafts 📝/)).toBeInTheDocument();
+    expect(await screen.findByText(/Saved in Drafts/)).toBeInTheDocument();
     expect(toast.success).toHaveBeenCalledWith('Model 19 drafts saved', expect.stringContaining('1 draft is saved in Drafts'));
   });
 });

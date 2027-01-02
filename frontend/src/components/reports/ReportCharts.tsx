@@ -52,7 +52,7 @@ const topRows = (rows: BarRow[], otherColor: string): BarRow[] => {
   return [...sorted.slice(0, MAX_BARS - 1), { key: 'OTHER', label: `Other (${rest.length})`, value: rest.reduce((sum, r) => sum + r.value, 0), color: otherColor }];
 };
 
-// ─── The summary shown above the report table ───────────────────────────────
+// The summary shown above the report table
 
 interface ReportChartsProps {
   /** The rows of the report as filtered on screen */
@@ -117,7 +117,7 @@ export const ReportCharts: React.FC<ReportChartsProps> = ({ items, splitsByRoot,
   const units = (value: number) => `${value.toLocaleString()} ${value === 1 ? 'unit' : 'units'}`;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/60">
+    <div className="rounded-[10px] border border-slate-200 bg-slate-50/60">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

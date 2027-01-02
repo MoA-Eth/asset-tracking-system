@@ -1,9 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 
-// ══════════════════════════════════════════════════════════════════════
 // 1. BASE SKELETON PRIMITIVES (LinkedIn-Style)
-// ══════════════════════════════════════════════════════════════════════
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
@@ -73,7 +71,7 @@ export const SkeletonBadge: React.FC<{
 );
 
 /**
- * Button placeholder matching institutional button heights.
+ * Button placeholder matching the button height.
  */
 export const SkeletonButton: React.FC<{
   size?: 'sm' | 'md' | 'lg';
@@ -113,9 +111,7 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({ className, children,
   </div>
 );
 
-// ══════════════════════════════════════════════════════════════════════
 // 2. COMPOUND PAGE & SECTION SKELETONS
-// ══════════════════════════════════════════════════════════════════════
 
 /**
  * Executive Dashboard Skeleton:
@@ -232,7 +228,7 @@ export const DashboardSkeleton: React.FC = () => (
 
 /**
  * Assets Page Table Skeleton:
- * Mimics 8 columns of the institutional asset register table.
+ * Mimics 8 columns of the asset register table.
  */
 export const AssetsTableSkeleton: React.FC<{ rows?: number }> = ({
   rows = 7,

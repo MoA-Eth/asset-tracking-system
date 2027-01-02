@@ -341,7 +341,7 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
       aria-label={`Asset record ${item.itemCode}`}
       className="rounded-xl flex min-w-0 flex-1 flex-col overflow-hidden bg-white min-h-[calc(100vh-4.5rem)] lg:h-[calc(100vh-4.5rem)] lg:sticky lg:top-2 shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]"
     >
-      {/* ── Title and toolbar ── */}
+      {/* Title and toolbar */}
       <header className="shrink-0 relative space-y-2 border-b border-slate-200 px-5 py-4 bg-white z-10">
         <div className="absolute right-3 top-3 flex items-center gap-1.5">
           {editing && formActions?.map((a) => <HeaderActionButton key={a.label} action={a} />)}
@@ -1224,9 +1224,15 @@ export const AssetRecord: React.FC<AssetRecordProps> = ({
                               {h.toEntity ? <span className="text-emerald-800 font-semibold">{h.toEntity}</span> : null}
                             </p>
                           )}
-                          {h.ifmisSlipNumber && (
-                            <p className="text-xs font-mono text-slate-600">
-                              Voucher / Slip: {h.ifmisSlipNumber}
+                          {(h.ifmisSlipNumber || h.quantity != null) && (
+                            <p className="text-xs text-slate-600">
+                              {h.ifmisSlipNumber && <span className="font-mono">Voucher / Slip: {h.ifmisSlipNumber}</span>}
+                              {h.ifmisSlipNumber && h.quantity != null && ' · '}
+                              {h.quantity != null && (
+                                <span className="tabular-nums">
+                                  {h.quantity} {item.uom || 'units'} moved{h.balanceAfter != null ? `, ${h.balanceAfter} left on this record` : ''}
+                                </span>
+                              )}
                             </p>
                           )}
                           {h.notes && (

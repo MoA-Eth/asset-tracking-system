@@ -13,6 +13,7 @@ const AssetsPage = lazy(() => import('./pages/AssetsPage').then(m => ({ default:
 const PeoplePage = lazy(() => import('./pages/PeoplePage').then(m => ({ default: m.PeoplePage })));
 const DisposePage = lazy(() => import('./pages/DisposePage').then(m => ({ default: m.DisposePage })));
 const ReceivePage = lazy(() => import('./pages/ReceivePage').then(m => ({ default: m.ReceivePage })));
+const StoreOperationsPage = lazy(() => import('./pages/StoreOperationsPage').then(m => ({ default: m.StoreOperationsPage })));
 const ImportPage = lazy(() => import('./pages/ImportPage').then(m => ({ default: m.ImportPage })));
 const MyAssetsPage = lazy(() => import('./pages/MyAssetsPage').then(m => ({ default: m.MyAssetsPage })));
 const DocsPage = lazy(() => import('./pages/DocsPage').then(m => ({ default: m.DocsPage })));
@@ -54,7 +55,7 @@ const PageLoadingFallback: React.FC = () => (
 
 const AuthLoadingFallback: React.FC = () => (
   <main className="auth-shell">
-    <div className="flex flex-col items-center gap-4 text-center max-w-sm animate-pulse">
+    <div className="flex flex-col items-center gap-4 text-center max-w-sm">
       <div className="flex justify-center">
         <MoaLogo size="md" />
       </div>
@@ -63,7 +64,7 @@ const AuthLoadingFallback: React.FC = () => (
           MoA Asset Tracking System
         </h2>
         <p className="text-sm font-medium text-[#58709a] mt-1">
-          Loading portal…
+          Loading…
         </p>
       </div>
     </div>
@@ -196,7 +197,7 @@ const AuthenticatedPortal: React.FC = () => {
   if (isLoading) {
     return (
       <main className="auth-shell">
-        <div className="flex flex-col items-center gap-4 text-center max-w-sm animate-pulse">
+        <div className="flex flex-col items-center gap-4 text-center max-w-sm">
           <div className="flex justify-center">
             <MoaLogo size="md" />
           </div>
@@ -205,7 +206,7 @@ const AuthenticatedPortal: React.FC = () => {
               MoA Asset Tracking System
             </h2>
             <p className="text-sm font-medium text-[#58709a] mt-1">
-              Verifying your session credentials…
+              Checking your sign-in…
             </p>
           </div>
         </div>
@@ -227,7 +228,7 @@ const AuthenticatedPortal: React.FC = () => {
     );
   }
 
-  // Unauthenticated view: Render institutional login
+  // Not signed in: show the sign-in page
   if (!isAuthenticated) {
     return (
       <Suspense fallback={<AuthLoadingFallback />}>
@@ -277,7 +278,7 @@ const AuthenticatedPortal: React.FC = () => {
 
         {/* Page Content - Strictly Gated to Authorized Role */}
         <main ref={mainRef} className="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6 w-full pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-24 lg:pb-6">
-          <ErrorBoundary fallbackTitle="Page Content Notice">
+          <ErrorBoundary fallbackTitle="This page hit a problem">
             <Suspense fallback={<PageLoadingFallback />}>
             {!activeTab && <p className="text-sm text-slate-600">No pages are available for this account. Contact your System Administrator.</p>}
             {activeTab.startsWith('settings-') && activeTab !== 'settings-profile' && (
@@ -300,6 +301,7 @@ const AuthenticatedPortal: React.FC = () => {
             )}
             {activeTab === 'home' && <HomePage currentRole={role} onNavigate={handleTabChange} />}
             {activeTab === 'import' && <ImportPage onNavigate={handleTabChange} />}
+            {activeTab === 'store-operations' && <StoreOperationsPage onNavigate={handleTabChange} />}
             {activeTab === 'receive' && <ReceivePage onNavigate={handleTabChange} />}
             {activeTab === 'dispose' && <DisposePage onNavigate={handleTabChange} />}
             {activeTab === 'assets' && <AssetsPage currentRole={role} onNavigate={handleTabChange} />}

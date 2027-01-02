@@ -15,7 +15,7 @@ const widths = { sm: 132, md: 190, lg: 230 } as const;
  * Official Ministry of Agriculture emblem and logo lockup:
  * - Default / variant="emblem": 32-bit transparent circular emblem (sun rays, green terraces, blue waves).
  *   Used in the sidebar, app chrome, headers, and vouchers without any opaque box or unreadable text.
- * - size prop / variant="full": Complete institutional lockup with official typography
+ * - size prop / variant="full": the full logo with the Ministry name
  *   (የግብርና ሚኒስቴር / MINISTRY OF AGRICULTURE) for sign-in and auth cards.
  */
 export const MoaLogo: React.FC<MoaLogoProps> = ({

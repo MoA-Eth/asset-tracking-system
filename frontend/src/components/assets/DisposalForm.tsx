@@ -138,7 +138,7 @@ export const DisposalForm: React.FC<DisposalFormProps> = ({ item, editApproval, 
     setAttachmentFileName(file.name);
   };
 
-  // ── Reading a disposal form PDF from IFMIS ──
+  // Reading a disposal form PDF from IFMIS
   const [slipNote, setSlipNote] = useState<{ tone: 'info' | 'warn'; text: string } | null>(null);
   // The other assets the form lists: each that fits is disposed of as its own request on submit
   const [extraAssets, setExtraAssets] = useState<{ key: number; line: DisposalSlipLine; asset?: ItemWithRelations; problem?: string }[]>([]);

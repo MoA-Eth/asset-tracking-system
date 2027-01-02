@@ -232,7 +232,7 @@ export const RolesPage: React.FC<RolesPageProps> = ({ onViewUsers }) => {
       {loading ? (
         <RolesSkeleton />
       ) : error ? (
-        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 space-y-3">
+        <div role="alert" className="rounded-[10px] border border-red-200 bg-red-50 p-6 space-y-3">
           <p className="font-semibold text-red-900 flex items-center gap-2">
             <AlertCircle className="w-5 h-5" />
             Unable to load roles

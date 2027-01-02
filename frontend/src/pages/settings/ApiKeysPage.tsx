@@ -73,7 +73,7 @@ const AddressesForm: React.FC<{ apiKey: ApiKey; onCancel: () => void; onSaved: (
   );
 };
 
-// ─── New key: name it, then copy it once ────────────────────────────────────
+// New key: name it, then copy it once
 
 const NewKeyForm: React.FC<{ onCancel: () => void; onCreated: (key: string, apiKey: ApiKey) => void }> = ({ onCancel, onCreated }) => {
   const [name, setName] = useState('');
@@ -153,7 +153,7 @@ const ShowKeyOnce: React.FC<{ apiKey: ApiKey; secret: string; onDone: () => void
   );
 };
 
-// ─── The list ───────────────────────────────────────────────────────────────
+// The list
 
 /**
  * Keys other systems' servers use to read this app's key figures (e.g. the Ministry KPI dashboard). One key per

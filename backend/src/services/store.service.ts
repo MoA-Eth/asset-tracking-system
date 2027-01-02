@@ -157,6 +157,8 @@ function mapItem(raw: any): ItemWithRelations {
       approvedBy: h.approvedBy ?? undefined,
       ifmisSlipNumber: h.ifmisSlipNumber ?? undefined,
       notes: h.notes ?? undefined,
+      quantity: h.quantity ?? undefined,
+      balanceAfter: h.balanceAfter ?? undefined,
     })),
   };
 }
@@ -713,6 +715,15 @@ function readItemMeta(notes: string | null | undefined): Record<string, any> {
 }
 
 /** Units held by one item record */
+/** How an approved movement of a whole record opens its history note: "Issued 4 EA." */
+const MOVED_VERB: Record<string, string> = {
+  STOCK_IN_APPROVED: 'Received',
+  STOCK_OUT_APPROVED: 'Issued',
+  TRANSFER_APPROVED: 'Transferred',
+  RETURN_APPROVED: 'Returned',
+  DISPOSAL_APPROVED: 'Disposed of',
+};
+
 function quantityOf(item: { notes?: string | null }): number {
   const quantity = Number(readItemMeta(item.notes).quantity);
   return Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
@@ -3909,7 +3920,9 @@ export class StoreService {
                   performedBy: actorName,
                   performedByRole: actor.role as any,
                   ifmisSlipNumber: approval.ifmisSlipNumber,
-                  notes: `Model 19 receipt voided by ${actor.fullNameEn}: ${reason}`,
+                  notes: `Model 19 receipt voided by ${actor.fullNameEn}: ${reason}. ${quantityOf(item)} ${uomOf(item)} taken off the register.`,
+                  quantity: quantityOf(item),
+                  balanceAfter: 0,
                 },
               },
             },
@@ -3955,6 +3968,8 @@ export class StoreService {
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
                     notes: `Model 22 issue voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} returned to store batch (total now ${restoredQty}). Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: restoredQty,
                   },
                 },
               },
@@ -3977,6 +3992,8 @@ export class StoreService {
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
                     notes: `Issued units voided and returned to ${item.itemCode} by ${actor.fullNameEn}: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: 0,
                   },
                 },
               },
@@ -4016,7 +4033,9 @@ export class StoreService {
                     performedBy: actorName,
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
-                    notes: `Model 22 issue voided by ${actor.fullNameEn}. Asset returned to store. Reason: ${reason}`,
+                    notes: `Model 22 issue voided by ${actor.fullNameEn}. ${quantityOf(item)} ${uomOf(item)} returned to store. Reason: ${reason}`,
+                    quantity: quantityOf(item),
+                    balanceAfter: quantityOf(item),
                   },
                 },
               },
@@ -4058,6 +4077,8 @@ export class StoreService {
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
                     notes: `Model 21 transfer voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} returned to original record. Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: restoredQty,
                   },
                 },
               },
@@ -4067,6 +4088,21 @@ export class StoreService {
               data: {
                 status: 'REJECTED' as any,
                 notes: notesWithQuantity(splitItem.notes, 0, splitItem.unitCostETB),
+                history: {
+                  create: {
+                    dateGc: today.gc,
+                    dateEc: today.ec,
+                    action: 'TRANSFER_VOIDED',
+                    fromEntity: splitCode,
+                    toEntity: `Voided: units back on ${item.itemCode}`,
+                    performedBy: actorName,
+                    performedByRole: actor.role as any,
+                    ifmisSlipNumber: approval.ifmisSlipNumber,
+                    notes: `Voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} put back on ${item.itemCode}. Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: 0,
+                  },
+                },
               },
             });
           } else {
@@ -4102,7 +4138,9 @@ export class StoreService {
                     performedBy: actorName,
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
-                    notes: `Model 21 transfer voided by ${actor.fullNameEn}. Custody restored to previous holder. Reason: ${reason}`,
+                    notes: `Model 21 transfer voided by ${actor.fullNameEn}. ${quantityOf(item)} ${uomOf(item)} back with the previous holder. Reason: ${reason}`,
+                    quantity: quantityOf(item),
+                    balanceAfter: quantityOf(item),
                   },
                 },
               },
@@ -4146,6 +4184,8 @@ export class StoreService {
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
                     notes: `Model 21 return voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} returned to custodian (total now ${restoredQty}). Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: restoredQty,
                   },
                 },
               },
@@ -4155,6 +4195,21 @@ export class StoreService {
               data: {
                 status: 'REJECTED' as any,
                 notes: notesWithQuantity(splitItem.notes, 0, splitItem.unitCostETB),
+                history: {
+                  create: {
+                    dateGc: today.gc,
+                    dateEc: today.ec,
+                    action: 'RETURN_VOIDED',
+                    fromEntity: splitCode,
+                    toEntity: `Voided: units back on ${item.itemCode}`,
+                    performedBy: actorName,
+                    performedByRole: actor.role as any,
+                    ifmisSlipNumber: approval.ifmisSlipNumber,
+                    notes: `Voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} put back on ${item.itemCode}. Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: 0,
+                  },
+                },
               },
             });
           } else {
@@ -4188,7 +4243,9 @@ export class StoreService {
                     performedBy: actorName,
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
-                    notes: `Model 21 return voided by ${actor.fullNameEn}. Custody restored to custodian. Reason: ${reason}`,
+                    notes: `Model 21 return voided by ${actor.fullNameEn}. ${quantityOf(item)} ${uomOf(item)} back with the custodian. Reason: ${reason}`,
+                    quantity: quantityOf(item),
+                    balanceAfter: quantityOf(item),
                   },
                 },
               },
@@ -4219,6 +4276,8 @@ export class StoreService {
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
                     notes: `Disposal voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} restored to store inventory. Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: restoredQty,
                   },
                 },
               },
@@ -4228,6 +4287,21 @@ export class StoreService {
               data: {
                 status: 'REJECTED' as any,
                 notes: notesWithQuantity(splitItem.notes, 0, splitItem.unitCostETB),
+                history: {
+                  create: {
+                    dateGc: today.gc,
+                    dateEc: today.ec,
+                    action: 'DISPOSAL_VOIDED',
+                    fromEntity: splitCode,
+                    toEntity: `Voided: units back on ${item.itemCode}`,
+                    performedBy: actorName,
+                    performedByRole: actor.role as any,
+                    ifmisSlipNumber: approval.ifmisSlipNumber,
+                    notes: `Voided by ${actor.fullNameEn}. ${splitQty} ${uomOf(item)} put back on ${item.itemCode}. Reason: ${reason}`,
+                    quantity: splitQty,
+                    balanceAfter: 0,
+                  },
+                },
               },
             });
           } else {
@@ -4245,7 +4319,9 @@ export class StoreService {
                     performedBy: actorName,
                     performedByRole: actor.role as any,
                     ifmisSlipNumber: approval.ifmisSlipNumber,
-                    notes: `Disposal voided by ${actor.fullNameEn}. Asset restored to store inventory. Reason: ${reason}`,
+                    notes: `Disposal voided by ${actor.fullNameEn}. ${quantityOf(item)} ${uomOf(item)} restored to store inventory. Reason: ${reason}`,
+                    quantity: quantityOf(item),
+                    balanceAfter: quantityOf(item),
                   },
                 },
               },
@@ -4856,6 +4932,22 @@ export class StoreService {
       }
     }
 
+    // The units this decision moved, and what the record holds after it: nothing moves on a rejection.
+    // A split moves its units and leaves the rest; otherwise the whole record moves (and is gone once disposed of)
+    let movedQty: number | null = null;
+    let balanceAfter: number | null = null;
+    if (isApprove) {
+      if (split) {
+        movedQty = split.quantity;
+        balanceAfter = split.remaining;
+      } else {
+        const units = quantityOf(item);
+        movedQty = units;
+        balanceAfter = newItemStatus === 'DISPOSED' ? 0 : units;
+        histNote = `${MOVED_VERB[historyAction] ?? 'Moved'} ${units} ${uomOf(item)}. ${histNote}`;
+      }
+    }
+
     if (newItemStatus === 'AVAILABLE' && approval.transactionType === 'STOCK_OUT' && (await unitsOnPendingIssues(db, item, approval.id)) > 0) {
       newItemStatus = 'PENDING_STOCK_OUT';
     }
@@ -4896,6 +4988,8 @@ export class StoreService {
             approvedBy: reviewerName,
             ifmisSlipNumber: approval.ifmisSlipNumber,
             notes: histNote,
+            quantity: movedQty,
+            balanceAfter,
           },
         },
       },
@@ -4940,6 +5034,8 @@ export class StoreService {
               approvedBy: reviewerName,
               ifmisSlipNumber: approval.ifmisSlipNumber,
               notes: split.notes,
+              quantity: split.quantity,
+              balanceAfter: split.status === 'DISPOSED' ? 0 : split.quantity,
             },
           },
         },
@@ -5832,7 +5928,29 @@ export class StoreService {
   }
 
   /**
-   * Super Admin only: permanently delete an item and its associated approvals, history, and split records.
+   * Approved records stay in the register for good: only a draft, a receipt still waiting for approval, or a
+   * rejected receipt that was never approved may be permanently deleted. Anything else is undone with a void.
+   */
+  private async assertNeverApproved(ids: string[], what: string): Promise<void> {
+    const [items, approved] = await Promise.all([
+      prisma.item.findMany({ where: { id: { in: ids } }, select: { itemCode: true, status: true, approvedById: true, parentItemId: true } }),
+      prisma.transactionApproval.findMany({ where: { itemId: { in: ids }, status: 'APPROVED' as any }, select: { itemCode: true } }),
+    ]);
+    const deletable = new Set(['DRAFT', 'PENDING_STOCK_IN', 'REJECTED']);
+    const locked = new Set<string>(approved.map((a) => a.itemCode));
+    for (const i of items) {
+      if (i.approvedById || i.parentItemId || !deletable.has(i.status)) locked.add(i.itemCode);
+    }
+    if (locked.size > 0) {
+      const codes = [...locked];
+      throw new ConflictError(
+        `${what} can't be deleted: ${codes.slice(0, 5).join(', ')}${codes.length > 5 ? ` and ${codes.length - 5} more` : ''} ${codes.length === 1 ? 'has' : 'have'} been approved, and approved records stay in the register. Void the voucher instead.`
+      );
+    }
+  }
+
+  /**
+   * Super Admin only: permanently delete an item that was never approved, with its approvals, history, and split records.
    */
   public async deleteItem(id: string, actorId: string): Promise<void> {
     const item = await prisma.item.findUnique({
@@ -5842,6 +5960,7 @@ export class StoreService {
     if (!item) {
       throw new NotFoundError('Item not found.');
     }
+    await this.assertNeverApproved([id, ...(item.splitItems?.map((s) => s.id) || [])], `Item ${item.itemCode}`);
 
     await prisma.$transaction(async (tx) => {
       const allIds = [id, ...(item.splitItems?.map((s) => s.id) || [])];
@@ -5864,7 +5983,7 @@ export class StoreService {
   }
 
   /**
-   * Super Admin only: permanently delete all items under a Model 19 / count slip number.
+   * Super Admin only: permanently delete all items under a Model 19 / count slip number, when none was ever approved.
    */
   public async deleteSlip(slipNumber: string, actorId: string): Promise<number> {
     const items = await prisma.item.findMany({
@@ -5883,6 +6002,7 @@ export class StoreService {
       }
     }
     const ids = Array.from(allIds);
+    await this.assertNeverApproved(ids, `Voucher ${slipNumber}`);
 
     await prisma.$transaction(async (tx) => {
       await tx.transactionApproval.deleteMany({ where: { itemId: { in: ids } } });

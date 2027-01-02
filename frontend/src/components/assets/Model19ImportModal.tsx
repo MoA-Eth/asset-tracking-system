@@ -246,7 +246,7 @@ export const Model19ImportModal: React.FC<{
     const s = sent.get(keyOf(r));
     if (s?.ok) {
       return s.isDraft ? (
-        <span className={`${pill} bg-slate-100 text-slate-700 border border-slate-300 font-medium`}>Saved in Drafts 📝</span>
+        <span className={`${pill} bg-slate-100 text-slate-700 border border-slate-300 font-medium`}>Saved in Drafts</span>
       ) : (
         <span className={`${pill} ${statusTone.approved}`}>Received · waiting for approval</span>
       );
@@ -415,10 +415,10 @@ export const Model19ImportModal: React.FC<{
                       {isVoucherCollision ? (
                         <div className="space-y-1.5">
                           <p className="text-xs font-semibold text-rose-900">
-                            🚫 Model 19 Voucher Already Registered
+                            This Model 19 voucher is already registered
                           </p>
                           <p className="text-xs font-semibold text-rose-700 bg-rose-100/70 rounded px-2.5 py-1 inline-block border border-rose-200">
-                            [Auto-Excluded - Duplicate Voucher Entrance Prohibited]
+                            Left out: the voucher is already in the system
                           </p>
                           <p className="text-xs text-slate-500">
                             {c.message}
@@ -427,10 +427,10 @@ export const Model19ImportModal: React.FC<{
                       ) : isDisposed ? (
                         <div className="space-y-1.5">
                           <p className="text-xs font-semibold text-rose-900">
-                            ❌ Matches DISPOSED Asset {c.existingItemCode} ({c.disposedDate ? `Disposed ${c.disposedDate}` : 'Disposed'})
+                            Matches disposed asset {c.existingItemCode} ({c.disposedDate ? `Disposed ${c.disposedDate}` : 'Disposed'})
                           </p>
                           <p className="text-xs font-semibold text-rose-700 bg-rose-100/70 rounded px-2.5 py-1 inline-block border border-rose-200">
-                            [Auto-Excluded - Cannot import disposed item]
+                            Left out: a disposed item can't be imported
                           </p>
                           <p className="text-xs text-slate-500">
                             Government asset disposal regulations strictly prohibit re-registering previously disposed items. This row will be excluded from the import batch.
@@ -540,8 +540,8 @@ export const Model19ImportModal: React.FC<{
                 <div className="flex items-center gap-2 text-amber-900">
                   <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0" />
                   <span>
-                    <b>⚠️ {conflicts.length} duplicate conflicts evaluated:</b>{' '}
-                    {disposedCount > 0 && `${disposedCount} disposed asset(s) auto-excluded, `}
+                    <b>{conflicts.length} possible duplicates:</b>{' '}
+                    {disposedCount > 0 && `${disposedCount} disposed asset(s) left out, `}
                     {conflicts.filter((c) => c.matchType === 'AVAILABLE' && (decisions.get(c.row) || 'DISCARD') === 'DISCARD').length} re-count row(s) discarded,{' '}
                     {conflicts.filter((c) => c.matchType === 'AVAILABLE' && decisions.get(c.row) === 'FORCE_NEW').length} forced as new.
                   </span>

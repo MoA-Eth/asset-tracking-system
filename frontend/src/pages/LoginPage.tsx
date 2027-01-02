@@ -81,13 +81,13 @@ export const LoginPage: React.FC = () => {
     if (!trimmedId) {
       const msg = "Enter your username or email address.";
       setErrorMsg(msg);
-      toast.warning("Credentials Required", msg);
+      toast.warning("Sign-in details needed", msg);
       return;
     }
     if (!password) {
       const msg = "Enter your password.";
       setErrorMsg(msg);
-      toast.warning("Credentials Required", msg);
+      toast.warning("Sign-in details needed", msg);
       return;
     }
     setErrorMsg(null);
@@ -105,9 +105,9 @@ export const LoginPage: React.FC = () => {
         // ignore localStorage errors
       }
 
-      toast.success("Welcome Back", "Your credentials are verified. Signing in...");
+      toast.success("Signed in", "Welcome back.");
     } catch (err: any) {
-      const msg = err.message || "Authentication failed. Please verify credentials.";
+      const msg = err.message || "Sign-in failed. Check your username and password.";
       setErrorMsg(msg);
       const status = getErrorStatus(err);
       const isCredentialProblem = status !== undefined && status < 500;
@@ -164,7 +164,7 @@ export const LoginPage: React.FC = () => {
       setPassword(newPassword);
       toast.success("Password Updated", "You can now sign in with your new password.");
     } catch (err: any) {
-      setResetError(err.message || "Failed to update password. Please check your credentials.");
+      setResetError(err.message || "Could not change the password. Check your email and current password.");
     } finally {
       setResetLoading(false);
     }
@@ -353,7 +353,7 @@ export const LoginPage: React.FC = () => {
         onClose={() => setIsTechSupportOpen(false)}
       />
 
-      {/* ─── Change / Forgot Password Modal: Unified with MoA Institutional Design System ─── */}
+      {/* Change / Forgot Password Modal */}
       {showForgotModal && (
         <div
           role="dialog"
@@ -386,7 +386,7 @@ export const LoginPage: React.FC = () => {
                   Change Password
                 </h2>
                 <p className="auth-flow-subtitle mt-1 text-slate-500">
-                  Update your account credentials to regain access
+                  Change your password to sign in again
                 </p>
               </div>
             </div>
@@ -426,7 +426,7 @@ export const LoginPage: React.FC = () => {
                 )}
 
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Enter your credentials and current password to choose a new password.
+                  Enter your email and current password, then choose a new one.
                 </p>
 
                 <div>

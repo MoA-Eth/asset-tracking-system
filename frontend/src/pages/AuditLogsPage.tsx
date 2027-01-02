@@ -219,7 +219,7 @@ export const AuditLogsPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="p-8 rounded-2xl bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
+      <div className="p-8 rounded-[10px] bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
         <AlertCircle className="w-8 h-8 text-red-600 mx-auto" />
         <h3 className="text-sm font-bold text-red-900">The audit log could not be loaded</h3>
         <p className="text-xs text-red-700">{error}</p>

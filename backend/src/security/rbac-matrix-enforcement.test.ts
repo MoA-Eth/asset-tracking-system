@@ -323,8 +323,12 @@ describe('RBAC Permission Matrix Enforcement', () => {
       expect(tabsOf(UserRole.DATA_ENCODER)).toEqual(expect.arrayContaining(['settings-employees', 'settings-stores']));
     });
 
-    it('Team Leaders can look up Employees and Stores, view only', () => {
-      expect(tabsOf(UserRole.TEAM_LEADER)).toEqual(expect.arrayContaining(['approvals', 'settings-employees', 'settings-stores']));
+    it('Team Leaders and Department Heads have no Settings pages, and can only read the reference lists', () => {
+      for (const role of [UserRole.TEAM_LEADER, UserRole.DEPARTMENT_HEAD]) {
+        expect(tabsOf(role)).toContain('approvals');
+        expect(tabsOf(role).filter((t) => t.startsWith('settings-'))).toEqual([]);
+        expect(hasPermission(role, 'references.read')).toBe(true);
+      }
       expect(hasPermission(UserRole.TEAM_LEADER, 'employees.manage')).toBe(false);
       expect(hasPermission(UserRole.TEAM_LEADER, 'references.manage')).toBe(false);
     });

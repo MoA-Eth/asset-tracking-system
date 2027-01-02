@@ -356,6 +356,11 @@ model ItemHistory {
   approvedBy      String?
   ifmisSlipNumber String?
   notes           String?
+  /// Units this entry moved (received, issued, transferred, returned, disposed of or put back by a void).
+  /// Empty on entries that moved nothing (requests, edits, rejections) and on entries written before this was kept.
+  quantity        Float?
+  /// Units the record holds after this entry; 0 once they are disposed of or the record is voided
+  balanceAfter    Float?
   createdAt       DateTime @default(now())
 
   item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)

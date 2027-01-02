@@ -232,7 +232,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     );
   }
 
-  // ─── One person ───────────────────────────────────────────────────────────
+  // One person
   if (person) {
     const first = person.fullNameEn.split(/\s+/)[0];
     const choosable = personHoldings.items.filter((i) => !pendingByItem.has(i.id));
@@ -493,7 +493,7 @@ export const PeoplePage: React.FC<PeoplePageProps> = ({ onNavigate }) => {
     );
   }
 
-  // ─── Everyone ─────────────────────────────────────────────────────────────
+  // Everyone
   const showOptions: { id: Show; label: string }[] = [
     { id: 'holders', label: 'Holding items' },
     { id: 'left', label: `Left, still holding${leftHolding ? ` (${leftHolding})` : ''}` },

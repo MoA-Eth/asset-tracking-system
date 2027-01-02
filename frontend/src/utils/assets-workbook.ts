@@ -69,7 +69,7 @@ export async function buildAssetsWorkbook(
   const data = wb.addWorksheet('Assets', { views: [{ state: 'frozen', ySplit: 1 }] });
   const issuedSheet = wb.addWorksheet('Issued', { views: [{ state: 'frozen', ySplit: 1 }] });
 
-  // ── Assets: the rows, and four working columns the Summary's formulas read ──
+  // Assets: the rows, and four working columns the Summary's formulas read
   const col = (name: string) => {
     const i = headers.indexOf(name);
     if (i < 0) throw new Error(`Export column missing: ${name}`);
@@ -105,7 +105,7 @@ export async function buildAssetsWorkbook(
   data.columns.forEach((c, i) => { c.width = i === 0 ? 6 : i === 2 ? 34 : 18; });
   data.autoFilter = { from: 'A1', to: `${O}1` };
 
-  // ── Issued: one row per issued piece, with its directorate, and a working column counting each supply once ──
+  // Issued: one row per issued piece, with its directorate, and a working column counting each supply once
   const iHead = issuedSheet.addRow([...ISSUED_HEADERS, 'Item Key', 'Consumable Counted Once In Directorate']);
   iHead.eachCell((c) => { c.font = headFont; c.fill = headFill; });
   const iLast = Math.max(issued.length + 1, 2);
@@ -122,7 +122,7 @@ export async function buildAssetsWorkbook(
   issuedSheet.columns.forEach((c, i) => { c.width = i === 1 || i === 3 ? 34 : 16; });
   issuedSheet.autoFilter = { from: 'A1', to: 'I1' };
 
-  // ── Summary: the dashboard's figures, as formulas over the Assets and Issued sheets ──
+  // Summary: the dashboard's figures, as formulas over the Assets and Issued sheets
   summary.columns = [{ width: 40 }, { width: 18 }, { width: 18 }, { width: 18 }];
   summary.getCell('A1').value = 'Asset summary';
   summary.getCell('A1').font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FF0A3F24' } };

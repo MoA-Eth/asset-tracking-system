@@ -31,7 +31,7 @@ const MAX_SLIP_PAGES = 30;
 /** A scan is read with OCR, a few seconds a page: only its first pages (a Model 19 is rarely longer) */
 const MAX_SCAN_PAGES = 3;
 
-// ─── Stock-In Form (Flat Single-Item Format) ────────────────────────────────
+// Stock-In Form (Flat Single-Item Format)
 
 export interface StockInFormProps {
   locations: Location[];
@@ -931,7 +931,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
     const error = validateSlipFile(file);
     if (error) {
       setFormError(error);
-      toast.warning('Invalid Slip File', error);
+      toast.warning('Invalid slip file', error);
       return;
     }
     setFormError(null);
@@ -973,7 +973,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
     const error = validateSlipFile(file);
     if (error) {
       setFormError(error);
-      toast.warning('Invalid Slip File', error);
+      toast.warning('Invalid slip file', error);
       return;
     }
     setFormError(null);
@@ -1122,7 +1122,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
     if (hasDuplicates) {
       const msg = duplicateMessage || 'Duplicate entrance is not permitted.';
       setFormError(msg);
-      toast.error('Duplicate entrance not permitted', msg);
+      toast.error('Already registered', msg);
       return;
     }
 
@@ -2149,7 +2149,7 @@ export const StockInForm: React.FC<StockInFormProps> = ({ locations, employees, 
 
       {/* Optional: vehicle details and remarks, folded until wanted */}
       <More summary="vehicle details, remarks" filled={Boolean(remark.trim() || showVehicle || isVehicleLike || chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)}>
-        {/* ── Vehicle and machinery details: chassis, plate, engine, accessories & spare parts ── */}
+        {/* Vehicle and machinery details: chassis, plate, engine, accessories & spare parts */}
         {!(showVehicle || isVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
           <div className="rounded-lg border border-dashed border-emerald-300 bg-emerald-50/50 p-3 flex items-center justify-between">
             <div className="flex items-center gap-2.5">

@@ -91,7 +91,7 @@ const PLACEHOLDERS: Partial<Record<EmployeeField, string>> = {
   email: 'name@moa.gov.et',
 };
 
-// ─── Add / edit form ────────────────────────────────────────────────────────
+// Add / edit form
 
 const EmployeeForm: React.FC<{
   departments: Department[];
@@ -266,7 +266,7 @@ const EmployeeForm: React.FC<{
   );
 };
 
-// ─── Page ───────────────────────────────────────────────────────────────────
+// Page
 
 export const EmployeesPage: React.FC = () => {
   const toast = useToast();
@@ -414,7 +414,7 @@ export const EmployeesPage: React.FC = () => {
     <div className="space-y-3 animate-fadeIn pb-16">
       {/* Table */}
       {error ? (
-        <div role="alert" className="mx-auto max-w-md space-y-3 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+        <div role="alert" className="mx-auto max-w-md space-y-3 rounded-[10px] border border-red-200 bg-red-50 p-8 text-center">
           <AlertCircle className="mx-auto h-8 w-8 text-red-600" />
           <p className="text-xs text-red-700">{error}</p>
           <button type="button" onClick={load} className={btn.row}>

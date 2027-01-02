@@ -103,7 +103,7 @@ export const ArrivalBottomSnackbar: React.FC<ArrivalBottomSnackbarProps> = ({
             <button
               type="button"
               onClick={onReview}
-              className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-[3px] text-xs font-medium cursor-pointer transition shadow-2xs flex items-center gap-1 active:scale-95"
+              className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded-[3px] text-xs font-medium cursor-pointer transition shadow-2xs flex items-center gap-1"
             >
               <span>{actionLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />

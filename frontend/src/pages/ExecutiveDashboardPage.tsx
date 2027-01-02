@@ -84,7 +84,7 @@ interface ExecutiveDashboardPageProps {
   setSelectedCenter?: (center: string) => void;
 }
 
-// ─── Colour roles ───────────────────────────────────────────────────────────
+// Colour roles
 // One brand accent (emerald) for icons and meters; colour otherwise only where it
 // carries meaning, always next to a text label. Hexes validated with the dataviz
 // palette checker (light surface).
@@ -150,7 +150,7 @@ function getActionTone(action: string): string {
   return 'bg-slate-100 text-slate-700 border border-slate-200';
 }
 
-// ─── Building blocks ────────────────────────────────────────────────────────
+// Building blocks
 
 /** The colour of a card or section: its icon chip and accent line */
 type Tone = 'emerald' | 'sky' | 'amber' | 'violet' | 'slate';
@@ -218,7 +218,7 @@ const Panel: React.FC<{
       : 'text-slate-500';
 
   return (
-    <section className={`rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.04)] ${className}`}>
+    <section className={`rounded-[10px] border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_3px_rgba(25,33,43,0.08)] ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           {Icon && <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} />}
@@ -298,7 +298,7 @@ const StatTile: React.FC<{
       onClick={onClick}
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className={`group relative overflow-hidden rounded-2xl flex flex-col justify-between border border-line-soft bg-white p-4 sm:p-5 transition-colors ${
+      className={`group relative overflow-hidden rounded-[10px] flex flex-col justify-between border border-line-soft bg-white p-4 sm:p-5 transition-colors ${
         onClick ? 'cursor-pointer hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring' : ''
       } ${className}`}
     >
@@ -548,12 +548,12 @@ const WorkTile: React.FC<{
       <span className="block text-xs font-bold text-slate-700 mt-1">{label}</span>
     </div>
   );
-  const cls = `flex items-center gap-3 rounded-xl border border-slate-200/80 ${leftAccent} bg-white p-4 text-left shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.03)]`;
+  const cls = `flex items-center gap-3 rounded-xl border border-slate-200/80 ${leftAccent} bg-white p-4 text-left shadow-[0_1px_3px_rgba(25,33,43,0.08)]`;
   return onClick ? (
     <button
       type="button"
       onClick={onClick}
-      className={`${cls} transition-all duration-200 hover:border-slate-300 hover:shadow-[0_8px_20px_-6px_rgba(15,23,42,0.12)] motion-safe:hover:-translate-y-0.5 cursor-pointer w-full group`}
+      className={`${cls} transition-all duration-200 hover:border-slate-300 cursor-pointer w-full group`}
     >
       {content}
     </button>
@@ -605,7 +605,7 @@ const EmptyState: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </div>
 );
 
-// ─── Page ───────────────────────────────────────────────────────────────────
+// Page
 
 /** What the dashboard is narrowed to; remembered in this browser */
 interface DashboardFilters {
@@ -718,10 +718,10 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
       setData(res);
       setError(null);
     } catch (err: any) {
-      const msg = err.message || 'Failed to load executive metrics.';
+      const msg = err.message || 'Could not load the dashboard figures.';
       if (!background || !data) {
         setError(msg);
-        toast.error('Dashboard Sync Error', msg);
+        toast.error('Could not load the dashboard', msg);
       }
     } finally {
       setLoading(false);
@@ -749,7 +749,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
 
   if (error) {
     return (
-      <div className="p-8 rounded-2xl bg-white border border-rose-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
+      <div className="p-8 rounded-[10px] bg-white border border-rose-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
         <div className="w-3 h-3 rounded-full bg-rose-600 mx-auto mb-2" />
         <h3 className="text-sm font-semibold text-slate-900">Couldn't load the dashboard</h3>
         <p className="text-xs text-slate-600">{error}</p>
@@ -760,7 +760,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
     );
   }
 
-  // ── Derived KPIs ──────────────────────────────────────────────────────────
+  // Derived KPIs
   const totalItems        = data?.totalItems          || 0;
   // Total assets: fixed assets only; consumables by their lines (older servers send neither: counted as before)
   const fixedAssets = data?.fixedAssets || { units: data?.totalItems || 0, registrations: data?.totalRecords || 0, inStoreUnits: data?.availableCount || 0, issuedUnits: data?.issuedCount || 0, valueETB: 0 };
@@ -1132,7 +1132,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         </div>
       )}
 
-      {/* ── Four cards in a row matching reference mockup ── */}
+      {/* Four cards in a row matching reference mockup */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
         <StatTile
           label="Total assets"
@@ -1307,7 +1307,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         )}
       </div>
 
-      {/* ── Row 2: Workflow counts ──────────────────────────────────────────── */}
+      {/* Row 2: Workflow counts */}
       {SHOW_NEEDS_ATTENTION && (pendingApprovals > 0 || rejectedWaiting > 0 || stale.itemCount > 0 || (SHOW_LOW_STOCK && lowStock.itemCount > 0)) && (
         <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 shadow-sm">
           <h2 className="mb-3 flex items-baseline gap-2 text-sm font-bold text-slate-800">
@@ -1357,7 +1357,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         </section>
       )}
 
-      {/* ── Low-stock consumable supplies (Compact Alert Banner) ────────── */}
+      {/* Low-stock consumable supplies (Compact Alert Banner) */}
       {SHOW_LOW_STOCK && lowStock.itemCount > 0 && (
         <div id="low-stock-consumables" className="scroll-mt-20">
           <div
@@ -1459,7 +1459,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         onOpenPerson={canAccessTab('people') ? (id) => { requestPerson(id); onNavigate('people'); } : undefined}
       />
 
-      {/* ── Middle Row: Directorate Allocation (6), Asset Categories (3), Fleet Overview (3) aligned with top 4 cards ── */}
+      {/* Middle Row: Directorate Allocation (6), Asset Categories (3), Fleet Overview (3) aligned with top 4 cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Col 1: Directorate Allocation (50% width, perfectly aligns with Top Cards 1 & 2) */}
         <Panel
@@ -1594,7 +1594,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 className="group flex w-full items-center gap-3 rounded-xl border border-sky-100 bg-sky-50/70 px-3 py-2.5 text-left transition hover:bg-sky-50 hover:border-sky-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
                 title="View vehicles on Assets page"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-2xs transition-transform group-hover:scale-105">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-2xs transition-transform">
                   <Car className="h-5 w-5" />
                 </div>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-blue-700 transition-colors">Vehicles</p>
@@ -1610,7 +1610,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 className="group flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-left transition hover:bg-emerald-50 hover:border-emerald-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 title="View motorcycles on Assets page"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-2xs transition-transform group-hover:scale-105">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-2xs transition-transform">
                   <Bike className="h-5 w-5" />
                 </div>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-emerald-700 transition-colors">Motorcycles</p>
@@ -1626,7 +1626,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
                 className="group flex w-full items-center gap-3 rounded-xl border border-amber-100 bg-amber-50/70 px-3 py-2.5 text-left transition hover:bg-amber-50 hover:border-amber-200 cursor-pointer shadow-2xs hover:shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
                 title="View agricultural machinery on Assets page"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-amber-600 shadow-2xs transition-transform group-hover:scale-105">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-amber-600 shadow-2xs transition-transform">
                   <Tractor className="h-5 w-5" />
                 </div>
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-600 group-hover:text-amber-700 transition-colors">Machinery</p>
@@ -1649,7 +1649,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         </Panel>
       </div>
 
-      {/* ── Row 3: Two Matching Summary Cards (Recent Activity, In Store > 30 Days) aligned with rows above ── */}
+      {/* Row 3: Two Matching Summary Cards (Recent Activity, In Store > 30 Days) aligned with rows above */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Panel
           className="lg:col-span-6 flex flex-col justify-between"
@@ -1725,7 +1725,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         </Panel>
       </div>
 
-      {/* ── Items in store too long (Accountability Details) ─────────────────── */}
+      {/* Items in store too long (Accountability Details) */}
       <div id="stale-in-store" className="scroll-mt-20">
         <Panel
           title={`In store over ${stale.thresholdDays} days`}
@@ -1947,7 +1947,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         </Panel>
       </div>
 
-      {/* ── Monthly Movement Chart: Fixed Assets Received & Issued (Full Width) ── */}
+      {/* Monthly Movement Chart: Fixed Assets Received & Issued (Full Width) */}
       <Panel
         title="Fixed Assets Received and Issued"
         icon={BarChart3}
@@ -1977,7 +1977,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
         />
       </Panel>
 
-      {/* ── Consumable stock by unit: quantities only add up within one unit (litres with litres, reams with reams) ── */}
+      {/* Consumable stock by unit: quantities only add up within one unit (litres with litres, reams with reams) */}
       {SHOW_STOCK_BY_UNIT && (
       <Panel title="Consumables in stock by unit" subtitle="Stock quantities grouped by measurement unit.">
         {stockByUnit.length === 0 ? (
@@ -2024,7 +2024,7 @@ export const ExecutiveDashboardPage: React.FC<ExecutiveDashboardPageProps> = ({
       </Panel>
       )}
 
-      {/* ── Row 4: Locations (Warehouse & Store Distribution) ────────────────── */}
+      {/* Row 4: Locations (Warehouse & Store Distribution) */}
       {SHOW_STORE_LOCATIONS && (
       <Panel
         title="Assets by store location"

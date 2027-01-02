@@ -248,6 +248,10 @@ export interface ItemMovementHistory {
   approvedBy?: string;
   ifmisSlipNumber?: string;
   notes?: string;
+  /** Units this entry moved; empty when nothing moved or on entries written before it was kept */
+  quantity?: number;
+  /** Units on the record after this entry */
+  balanceAfter?: number;
 }
 
 export interface Item {

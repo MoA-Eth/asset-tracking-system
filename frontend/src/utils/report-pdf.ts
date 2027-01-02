@@ -96,7 +96,7 @@ export async function buildReportPdf(input: ReportPdfInput): Promise<Blob> {
 
   drawHeader(doc, m, input.title, `${pdfSafe(input.dateEc)}  ·  ${input.dateGc} (G.C.)`);
 
-  // ── Summary box: what the report covers, four pairs to a row
+  // Summary box: what the report covers, four pairs to a row
   const cols = 4;
   const cellW = (pw - m * 2) / cols;
   const rowsOfSummary = Math.ceil(input.summary.length / cols);
@@ -118,7 +118,7 @@ export async function buildReportPdf(input: ReportPdfInput): Promise<Blob> {
     doc.text(doc.splitTextToSize(pdfSafe(value) || '-', cellW - 16)[0] ?? '-', x, y + 11);
   });
 
-  // ── The register table: headings on every page, figures right-aligned, totals at the end
+  // The register table: headings on every page, figures right-aligned, totals at the end
   const columnStyles: Record<number, { halign?: 'right'; cellWidth?: number }> = {};
   for (const i of input.numeric) columnStyles[i] = { ...columnStyles[i], halign: 'right' };
   for (const [i, w] of Object.entries(input.widths ?? {})) columnStyles[Number(i)] = { ...columnStyles[Number(i)], cellWidth: w };
@@ -150,7 +150,7 @@ export async function buildReportPdf(input: ReportPdfInput): Promise<Blob> {
     },
   });
 
-  // ── Signatures, kept together: on a new page when the last one has no room
+  // Signatures, kept together: on a new page when the last one has no room
   const tableEnd = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 120;
   let y = tableEnd + 34;
   if (y + 90 > ph - 34) {
@@ -205,7 +205,7 @@ export async function buildRecordPdf(input: RecordPdfInput): Promise<Blob> {
 
   drawHeader(doc, m, input.title, `${pdfSafe(input.dateEc)}  ·  ${input.dateGc} (G.C.)`);
 
-  // ── The item: code, name and status
+  // The item: code, name and status
   doc.setFont('courier', 'bold');
   doc.setFontSize(15);
   doc.setTextColor(...GREEN);
@@ -228,7 +228,7 @@ export async function buildRecordPdf(input: RecordPdfInput): Promise<Blob> {
   }
   let y = 106 + name.length * 13 + 8;
 
-  // ── Each section: a heading bar and label / value rows
+  // Each section: a heading bar and label / value rows
   const section = (title: string, head: string[] | null, body: string[][], columnStyles: Record<number, object>) => {
     autoTable(doc, {
       head: [[{ content: pdfSafe(title).toUpperCase(), colSpan: head ? head.length : 2 }], ...(head ? [head.map(pdfSafe)] : [])],

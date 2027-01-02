@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 export const ChartEmpty: React.FC<{ children: React.ReactNode }> = ({ children }) => <p className="py-8 text-center text-[11px] text-slate-400">{children}</p>;
 
-// ─── Donut: a few parts of a whole ──────────────────────────────────────────
+// Donut: a few parts of a whole
 
 const polar = (cx: number, cy: number, r: number, angle: number) => [cx + r * Math.sin(angle), cy - r * Math.cos(angle)];
 
@@ -130,7 +130,7 @@ export const Donut: React.FC<{
   );
 };
 
-// ─── Horizontal bars ────────────────────────────────────────────────────────
+// Horizontal bars
 
 export interface BarRow {
   key: string;
@@ -162,7 +162,7 @@ export const BarList: React.FC<{ rows: BarRow[]; format: (value: number) => stri
   );
 };
 
-// ─── Column chart ───────────────────────────────────────────────────────────
+// Column chart
 
 /** Rounded-up axis maximum with 4 even steps */
 const niceAxis = (max: number) => {
@@ -253,7 +253,7 @@ export const ColumnChart: React.FC<{
   );
 };
 
-// ─── Two series side by side, by period ─────────────────────────────────────
+// Two series side by side, by period
 
 export interface PairRow {
   key: string;

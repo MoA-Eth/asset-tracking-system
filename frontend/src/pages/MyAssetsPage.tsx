@@ -93,7 +93,7 @@ export const MyAssetsPage: React.FC = () => {
       {assets === null && !error && <MyAssetsSkeleton />}
 
       {assets !== null && count === 0 && !error && (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-[10px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <PackageCheck className="h-8 w-8 text-slate-300" />
           <p className="text-sm font-semibold text-slate-700">Nothing is assigned to you</p>
           <p className="max-w-sm text-xs text-slate-500">

@@ -201,7 +201,7 @@ export const NotificationProvider: React.FC<{
     try {
       let finalNotifications: TransactionApproval[] = [];
 
-      // ── 1. Approver Notifications (Pending Vouchers in Queue) ────────────────
+      // 1. Approver Notifications (Pending Vouchers in Queue)
       if (isApprover) {
         const pendingData = await api.getApprovals(ApprovalStatus.PENDING);
         let rows = approvalRows(pendingData);
@@ -305,7 +305,7 @@ export const NotificationProvider: React.FC<{
         finalNotifications = approverList;
       }
 
-      // ── 2. Requester Notifications (Approval / Rejection / Void Decisions) ──
+      // 2. Requester Notifications (Approval / Rejection / Void Decisions)
       if (isRequester && user?.id) {
         const requesterData = await api.getApprovals(undefined, user.id);
         const reqRows = approvalRows(requesterData);

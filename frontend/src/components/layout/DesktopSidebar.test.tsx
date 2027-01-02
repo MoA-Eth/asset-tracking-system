@@ -83,44 +83,22 @@ describe('Side menu: remembered Settings group', () => {
 });
 
 describe('Side menu: Store operations', () => {
-  const onToggleCollapse = vi.fn();
-  const renderOn = (activeTab: string, collapsed = false) => {
-    auth.user = { ...auth.user, allowedTabs: ['home', 'receive', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
-    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={collapsed} onToggleCollapse={onToggleCollapse} />);
+  const renderOn = (activeTab: string) => {
+    auth.user = { ...auth.user, allowedTabs: ['home', 'store-operations', 'receive', 'assets', 'people', 'reports'], permissions: ['stock-in.write', 'stock-out.write'] };
+    return render(<DesktopSidebar activeTab={activeTab} setActiveTab={setActiveTab} currentRole={UserRole.DATA_ENCODER} collapsed={false} onToggleCollapse={vi.fn()} />);
   };
 
-  it('lists the operations this account may record by hand, folded until opened, like Settings', async () => {
-    localStorage.removeItem('moa_record_by_hand_open');
+  it('opens the Store operations page, with no list folded out in the menu', async () => {
     setActiveTab.mockClear();
     renderOn('assets');
-    // Closed at first, and as it was left after that
-    const group = screen.getByRole('button', { name: /^Store operations/ });
-    expect(group).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(group);
-    expect(group).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Transfer/ })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: /^IssueM22/ }));
-    expect(setActiveTab).toHaveBeenCalledWith('op-issue');
-
-    await userEvent.click(group);
-    expect(group).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('button', { name: /^IssueM22/ })).toBeNull();
-    expect(localStorage.getItem('moa_record_by_hand_open')).toBe('0');
+    await userEvent.click(screen.getByRole('button', { name: /^Store operations/ }));
+    expect(setActiveTab).toHaveBeenCalledWith('store-operations');
+    expect(screen.queryByRole('button', { name: /^ReceiveM19/ })).toBeNull();
   });
 
-  it('opens on an operation screen, with it marked as current', () => {
-    localStorage.setItem('moa_record_by_hand_open', '0');
+  it('is marked as current on an operation screen', () => {
     renderOn('receive');
-    expect(screen.getByRole('button', { name: /^Store operations/ })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: /^ReceiveM19/ })).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('opens the menu out from the collapsed rail, to show the operations', async () => {
-    onToggleCollapse.mockClear();
-    renderOn('assets', true);
-    await userEvent.click(screen.getByRole('button', { name: 'Store operations' }));
-    expect(onToggleCollapse).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /^Store operations/ })).toHaveAttribute('aria-current', 'page');
   });
 
   it('has no Store operations for an account that records nothing', () => {

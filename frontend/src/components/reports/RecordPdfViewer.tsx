@@ -128,7 +128,7 @@ export const RecordPdfViewer: React.FC<{ itemId: string; onClose: () => void }> 
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err: any) {
-      toast.error('PDF Export Failed', err.message || 'Failed to render PDF document.');
+      toast.error('PDF export failed', err.message || 'Failed to render PDF document.');
     } finally {
       setDownloading(false);
     }

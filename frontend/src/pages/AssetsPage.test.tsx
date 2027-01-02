@@ -12,7 +12,7 @@ import { ocrRows } from '../utils/slip-ocr';
 import { selectField } from '../test/selectField';
 
 /**
- * New deliveries are entered on the Receive page, which the Inventory list's Receive button opens. The receive form's tests
+ * New deliveries are entered on the Receive page, which the Inventory list's Add button opens. The receive form's tests
  * start from the list as before, then continue on that page.
  */
 async function openReceivePage() {
@@ -1016,7 +1016,7 @@ describe('Assets page', () => {
     auth.user.permissions = ['inventory.read', 'approvals.read', 'approvals.endorse'];
     render(<AssetsPage currentRole={UserRole.TEAM_LEADER} onNavigate={vi.fn()} />);
     await screen.findByText('MOA-S1');
-    expect(screen.queryByRole('button', { name: 'Receive' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
     // Nothing to do from a row: no menu. The record opens from the row and prints from there
     for (const code of ['MOA-S1', 'MOA-I1', 'MOA-P1']) expect(within(rowOf(code)).queryByRole('button', { name: `Actions for ${code}` })).toBeNull();
     await user.click(within(rowOf('MOA-S1')).getByText('MOA-S1'));
@@ -1892,7 +1892,7 @@ describe('Asset record', () => {
     render(<AssetsPage currentRole={UserRole.DATA_ENCODER} onNavigate={onNavigate} />);
     await screen.findByText('MOA-S1');
 
-    await user.click(screen.getByRole('button', { name: 'Receive' }));
+    await user.click(screen.getByRole('button', { name: 'Add' }));
     expect(onNavigate).toHaveBeenCalledWith('receive');
     // No receive form opens in the list itself
     expect(screen.queryByRole('region', { name: 'Receive items' })).not.toBeInTheDocument();

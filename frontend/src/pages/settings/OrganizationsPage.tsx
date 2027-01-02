@@ -12,7 +12,7 @@ import { ActivePill, ConfirmDialog, StatusFilter, matchesStatus } from './refere
 import { FilterPopover, FilterSection, FilterPill } from '../../components/ui/FilterPopover';
 import { Skeleton, OrganizationsTableRowsSkeleton } from '../../components/ui/Skeleton';
 
-// ─── Add / edit an organization ─────────────────────────────────────────────
+// Add / edit an organization
 
 const OrganizationForm: React.FC<{ editing: Organization | null; onCancel: () => void; onSaved: () => void }> = ({ editing, onCancel, onSaved }) => {
   const toast = useToast();
@@ -57,7 +57,7 @@ const OrganizationForm: React.FC<{ editing: Organization | null; onCancel: () =>
   );
 };
 
-// ─── The list ───────────────────────────────────────────────────────────────
+// The list
 
 /**
  * Outside organizations items are issued to (regional bureaus, projects, NGOs…). One record each, so the name is

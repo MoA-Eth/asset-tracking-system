@@ -204,7 +204,6 @@ export const AssetStatus: React.FC<{ row: AssetRow; partly?: boolean }> = ({ row
       >
         <span className="h-1.5 w-1.5 rounded-full bg-slate-400 inline-block"></span>
         <span>Draft</span>
-        <span className="text-xs">📝</span>
       </span>
     );
   }

@@ -36,7 +36,7 @@ export const ChangePasswordPage: React.FC = () => {
     try {
       // The temporary password isn't asked again: signing in with it is enough
       await api.changePassword(undefined, newPassword);
-      toast.success('Password Updated', 'Your permanent password has been set. Welcome to the portal.');
+      toast.success('Password Updated', 'Your new password is set.');
       await refreshSession();
     } catch (err: any) {
       setError(err.message || 'The password could not be changed. Please try again.');

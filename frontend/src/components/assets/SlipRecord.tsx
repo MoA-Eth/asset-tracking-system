@@ -39,7 +39,7 @@ const STATE_WORDS: Record<AssetState, string> = {
 
 /** How each state looks as a badge, in the colours used across the table */
 const STATE_BADGES: Record<AssetState, { label: string; tone: string }> = {
-  DRAFT: { label: 'Draft 📝', tone: 'bg-slate-100 text-slate-700 border border-slate-300' },
+  DRAFT: { label: 'Draft', tone: 'bg-slate-100 text-slate-700 border border-slate-300' },
   RECEIPT_PENDING: { label: 'Receipt pending', tone: statusTone.pending },
   REQUEST_PENDING: { label: 'Request pending', tone: statusTone.pending },
   IN_STORE: { label: 'In store', tone: statusTone.inStore },
@@ -353,7 +353,7 @@ export const SlipUnitCost: React.FC<SlipUnitCostProps> = ({ rows, isOpen, onView
               left: `${pos.left}px`,
               zIndex: 9999,
             }}
-            className="w-64 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-[0_12px_32px_rgba(25,33,43,0.18)] ring-1 ring-black/5 text-left animate-in fade-in zoom-in-95 duration-150"
+            className="w-64 rounded-[10px] border border-slate-200/90 bg-white p-3.5 shadow-[0_12px_32px_rgba(25,33,43,0.18)] ring-1 ring-black/5 text-left animate-in fade-in zoom-in-95 duration-150"
           >
             <div
               className={`absolute h-2.5 w-2.5 rotate-45 border-slate-200 bg-white ${

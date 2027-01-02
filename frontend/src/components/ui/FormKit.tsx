@@ -37,7 +37,7 @@ export const inputClass = (accent: FormAccent, opts: { mono?: boolean; align?: '
 export const textareaClass = (accent: FormAccent) =>
   `w-full min-h-[96px] px-3 py-2 bg-white border border-field hover:border-field-hover rounded-[3px] text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:border-focus-ring focus:shadow-[inset_0_0_0_1px_var(--color-focus-ring)] transition-colors`;
 
-// ─── Quantity input ─────────────────────────────────────────────────────────
+// Quantity input
 
 interface QuantityInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max'> {
@@ -176,7 +176,7 @@ export const QuantityInput: React.FC<QuantityInputProps> = ({
   );
 };
 
-// ─── Money input ────────────────────────────────────────────────────────────
+// Money input
 
 interface MoneyInputProps {
   value: number;
@@ -243,7 +243,7 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({ value, onChange, onBlur,
   );
 };
 
-// ─── Inline errors and keyboard ─────────────────────────────────────────────
+// Inline errors and keyboard
 
 /**
  * Shows what is wrong with a field once the user has been in it.
@@ -265,7 +265,7 @@ export const submitOnCtrlEnter = (canSubmit: boolean) => (e: React.KeyboardEvent
   }
 };
 
-// ─── Layout ─────────────────────────────────────────────────────────────────
+// Layout
 
 interface FormSectionProps {
   step: number;
@@ -425,7 +425,7 @@ export const SummaryGrid: React.FC<{ items: { label: string; value: React.ReactN
   </dl>
 );
 
-// ─── Feedback ───────────────────────────────────────────────────────────────
+// Feedback
 
 export const FormError: React.FC<{ message: string | null }> = ({ message }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -456,7 +456,7 @@ export const FormNotice: React.FC<{ icon: LucideIcon; tone?: 'info' | 'warn'; ch
   </div>
 );
 
-// ─── Attachment ─────────────────────────────────────────────────────────────
+// Attachment
 
 interface FileDropFieldProps {
   label: string;
@@ -522,7 +522,7 @@ export const FileDropField: React.FC<FileDropFieldProps> = ({ label, accent, req
   );
 };
 
-// ─── Footer ─────────────────────────────────────────────────────────────────
+// Footer
 
 interface FormFooterProps {
   accent: FormAccent;

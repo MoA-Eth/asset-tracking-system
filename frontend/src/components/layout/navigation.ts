@@ -26,6 +26,7 @@ import {
   Undo2,
   Trash2,
   FileUp,
+  ClipboardList,
 } from 'lucide-react';
 import { STORE_OPS, StoreOp, opTabId } from '../../utils/store-action';
 import { AuthUser } from '../../types/asset-management';
@@ -43,7 +44,7 @@ export interface NavItem {
   activeOn?: string[];
 }
 
-/** An operation in the menu's Store operations list: it opens the page the operation starts on, not a page of its own */
+/** An operation on the Store operations page: it opens the page the operation starts on, not a page of its own */
 export interface NavOperation {
   id: string;
   label: string;
@@ -98,6 +99,8 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Inventory',
     items: [
       { id: 'assets', label: 'Inventory', icon: Box, hint: 'Scan a tag or search: who has an item, its condition and history' },
+      // One page with the operations typed in by hand; current also while one of them is open
+      { id: 'store-operations', label: 'Store operations', icon: ClipboardList, hint: 'Type in a voucher yourself: receive, issue, transfer, return or dispose', activeOn: ['receive', 'dispose'] },
     ],
   },
   {

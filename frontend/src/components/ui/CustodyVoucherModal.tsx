@@ -58,7 +58,7 @@ export const CustodyVoucherModal: React.FC<CustodyVoucherModalProps> = ({
   const approvalDate = approval?.reviewedAtGc || item?.createdAtGc || approval?.ifmisSlipDateGc;
 
   const handlePrint = () => {
-    toast.info('Preparing Printout', `Generating statutory handover document for Slip #${slipNo}...`);
+    toast.info('Preparing printout', `Getting the handover form for slip #${slipNo}...`);
     window.print();
   };
 
@@ -71,7 +71,7 @@ export const CustodyVoucherModal: React.FC<CustodyVoucherModalProps> = ({
             <FileCheck className="w-5 h-5 text-emerald-400" />
             <div>
               <h3 className="text-sm font-bold text-white">Official MoA Store Handover Certificate</h3>
-              <p className="text-[11px] text-slate-300">IFMIS Mirrored Printable Statutory Document</p>
+              <p className="text-[11px] text-slate-300">Printable handover form, laid out as in IFMIS</p>
             </div>
           </div>
           <div className="flex items-center gap-2">

@@ -82,7 +82,7 @@ export interface TransferRow {
 }
 let transferRowKey = 0;
 
-// ─── Transfer form (inside the pop-up) ──────────────────────────────────────
+// Transfer form (inside the pop-up)
 
 export interface TransferFormProps {
   items: ItemWithRelations[];
@@ -354,7 +354,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
     if (emp?.departmentId) setTargetDepartmentId(emp.departmentId);
   };
 
-// ── Reading a Model 21 PDF from IFMIS ──
+// Reading a Model 21 PDF from IFMIS
   const [slipNote, setSlipNote] = useState<{ tone: 'info' | 'warn'; text: string } | null>(null);
   // The other assets a Model 21 lists: each that fits is transferred as its own request on submit
   const [extraAssets, setExtraAssets] = useState<{ key: number; line: Model21SlipLine; asset?: ItemWithRelations; problem?: string }[]>([]);
@@ -590,7 +590,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
   const readSlip = (file: File) => {
     const error = validateSlipFile(file);
     if (error) {
-      toast.warning('Invalid Slip File', error);
+      toast.warning('Invalid slip file', error);
       return void setSlipNote({ tone: 'warn', text: error });
     }
     latestSlip.current = file;
@@ -705,7 +705,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
       // The IFMIS PDF the form was read from is kept as the voucher's source; the signed copy, or else that PDF, is attached
       const sourceUrl = readFile ? (await api.uploadSlip(readFile)).url : undefined;
       const slipUrl = attachmentFile ? (await api.uploadSlip(attachmentFile)).url : sourceUrl;
-      // ── Return to store: the asset goes back to a store instead of to an employee
+      // Return to store: the asset goes back to a store instead of to an employee
       if (isReturn) {
         const item = selectedItemObj;
         if (editTransfer) {
@@ -1602,7 +1602,7 @@ export const TransferForm: React.FC<TransferFormProps> = ({ items, employees, de
 
       {/* Optional: vehicle details, folded until wanted */}
       <More summary="vehicle details" filled={Boolean(showVehicle || hasVehicleLike || selectedIsVehicleLike || chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)}>
-        {/* ── Vehicle and machinery details: for vehicles and machinery, when the PDF gave some, or when asked for ── */}
+        {/* Vehicle and machinery details: for vehicles and machinery, when the PDF gave some, or when asked for */}
         {!(showVehicle || hasVehicleLike || selectedIsVehicleLike || !!(chassisNumber.trim() || plateNo.trim() || engineNo.trim() || tireSerials.trim() || customAccessories.length > 0)) ? (
           <button
             type="button"

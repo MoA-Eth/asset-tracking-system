@@ -193,6 +193,11 @@ interface AssetsPageProps {
   onNavigate: (tab: string) => void;
 }
 
+/** Approved records stay in the register: only drafts, receipts still waiting and never-approved rejections can be deleted */
+const DELETE_LOCKED_REASON = 'Approved records stay in the register. Void the voucher instead.';
+const approvedOnce = (items: ItemWithRelations[]): boolean =>
+  items.some((i) => !!i.approvedById || !!i.parentItemId || ![ItemStatus.DRAFT, ItemStatus.PENDING_STOCK_IN, ItemStatus.REJECTED].includes(i.status));
+
 export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -930,7 +935,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   }, [allExpanded, expandableEntries]);
 
 
-  // ── Printing ──
+  // Printing
   const printRequest = async (request: TransactionApproval, record?: ItemWithRelations) => {
     const item = record ?? items.find((i) => i.id === request.itemId);
     if (request.transactionType === 'STOCK_IN') {
@@ -946,7 +951,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     }
   };
 
-  // ── After a form is saved ──
+  // After a form is saved
   const saved = (itemId: string | undefined) => {
     if (itemId) setLastTouchedId(itemId);
     setSortColumn('activity');
@@ -1215,8 +1220,9 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   const actionsFor = (row: AssetRow): RowAction[] => {
     const { item, request } = row;
     const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
+    const deleteLocked = approvedOnce([item]);
     const adminDeleteAction: RowAction[] = isSuperAdmin
-      ? [{ label: 'Delete asset record', icon: Trash2, onClick: () => setItemToDelete(item) }]
+      ? [{ label: 'Delete asset record', icon: Trash2, onClick: () => setItemToDelete(item), disabled: deleteLocked, reason: deleteLocked ? DELETE_LOCKED_REASON : undefined }]
       : [];
 
     let actions: RowAction[] = [];
@@ -1383,7 +1389,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     setDeleting(true);
     try {
       await api.deleteItem(target.id);
-      toast.success('Asset Deleted', `Item ${target.itemCode} was permanently deleted.`);
+      toast.success('Asset deleted', `Item ${target.itemCode} was permanently deleted.`);
       setItems((prev) => prev.filter((i) => i.id !== target.id && i.parentItemId !== target.id));
       if (selectedId === target.id) {
         closeRecord();
@@ -1398,7 +1404,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
         }
       }
     } catch (err: any) {
-      toast.error('Delete Failed', err?.message || 'Could not delete item.');
+      toast.error('Could not delete', err?.message || 'Could not delete item.');
     } finally {
       setDeleting(false);
     }
@@ -1409,14 +1415,14 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     setDeleting(true);
     try {
       const res = await api.deleteSlip(slipToDelete.slip);
-      toast.success('Voucher Deleted', res.message || `Deleted Model 19 #${slipToDelete.slip}.`);
+      toast.success('Voucher deleted', res.message || `Deleted Model 19 #${slipToDelete.slip}.`);
       setItems((prev) => prev.filter((i) => i.ifmisSlipNumber !== slipToDelete.slip));
       if (selectedSlip === slipToDelete.slip) {
         setSelectedSlip(null);
       }
       setSlipToDelete(null);
     } catch (err: any) {
-      toast.error('Delete Failed', err?.message || 'Could not delete voucher.');
+      toast.error('Could not delete', err?.message || 'Could not delete voucher.');
     } finally {
       setDeleting(false);
     }
@@ -1598,7 +1604,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
 
   const handleExportCSV = () => {
     if (sortedShown.length === 0) {
-      toast.warning('No Records', 'There are no assets matching current filters to export.');
+      toast.warning('No records', 'There are no assets matching current filters to export.');
       return;
     }
     try {
@@ -1606,7 +1612,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
       downloadCsv(`moa-assets-export-${new Date().toISOString().split('T')[0]}.csv`, headers, csvRows);
       toast.success('CSV Exported', `Exported ${sortedShown.length} asset records.`);
     } catch {
-      toast.error('Export Failed', 'Failed to generate asset spreadsheet.');
+      toast.error('Export failed', 'Failed to generate asset spreadsheet.');
     }
   };
 
@@ -1631,15 +1637,15 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   /** An Excel workbook: the rows, and a Summary with the dashboard's figures worked out by formulas from them */
   const handleExportExcel = async () => {
     if (sortedShown.length === 0) {
-      toast.warning('No Records', 'There are no assets matching current filters to export.');
+      toast.warning('No records', 'There are no assets matching current filters to export.');
       return;
     }
     try {
       const { headers, rows, issued } = exportTable();
       await downloadAssetsWorkbook(`moa-assets-${new Date().toISOString().split('T')[0]}.xlsx`, headers, rows, filtersInForce(), issued);
-      toast.success('Excel Exported', `Exported ${sortedShown.length} asset records, with a summary.`);
+      toast.success('Excel file downloaded', `Exported ${sortedShown.length} asset records, with a summary.`);
     } catch {
-      toast.error('Export Failed', 'Failed to generate the Excel workbook.');
+      toast.error('Export failed', 'Failed to generate the Excel workbook.');
     }
   };
 
@@ -2069,6 +2075,8 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                       items: members.map((m) => m.row.item),
                     }),
                   hidden: user?.role !== UserRole.SUPER_ADMIN,
+                  disabled: approvedOnce(members.map((m) => m.row.item)),
+                  reason: approvedOnce(members.map((m) => m.row.item)) ? DELETE_LOCKED_REASON : undefined,
                 },
               ]}
             />
@@ -2127,7 +2135,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows]);
 
-  // ── The open record ──
+  // The open record
   const selectedRow = selectedId ? rows.find((r) => r.item.id === selectedId) : undefined;
   const selectedGroup = selectedRow
     ? groups.find((g) => g.row.item.id === selectedRow.item.id || g.children.some((c) => c.item.id === selectedRow.item.id))
@@ -2143,7 +2151,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
       .sort((a, b) => String(b.createdAtGc).localeCompare(String(a.createdAtGc)))
     : [];
 
-  // ── Keyboard: ↑/↓ or j/k open the previous or next asset, Esc goes back to the list ──
+  // Keyboard: ↑/↓ or j/k open the previous or next asset, Esc goes back to the list
   const flatSelectableIds = useMemo(() => {
     const ids: string[] = [];
     for (const g of sortedShown) {
@@ -2274,7 +2282,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
 
   if (error) {
     return (
-      <div className="p-8 rounded-2xl bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
+      <div className="p-8 rounded-[10px] bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
         <AlertCircle className="w-8 h-8 text-red-600 mx-auto" />
         <h3 className="text-sm font-bold text-red-900">The assets could not be loaded</h3>
         <p className="text-xs text-red-700">{error}</p>
@@ -2289,7 +2297,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
   return (
     <div className="space-y-2.5 animate-fadeIn pb-1">
       {selectedRow || receipt || selectedSlipMembers ? (
-        /* ── The open record or registration, using the whole page; closing it (×, Esc) returns to the list as it was ── */
+        /* The open record or registration, using the whole page; closing it (×, Esc) returns to the list as it was*/
         <div className="grid items-start gap-3">
           {receipt ? (
             <section
@@ -2477,7 +2485,7 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
           ) : null}
         </div>
       ) : (
-        /* ── Register ── */
+        /* Register*/
         <div className="space-y-3">
           <div className="rounded-md bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.10),0_1px_2px_rgba(16,24,40,0.06)]">
             {/* Status: Executive Tab Strip with badge counts */}
@@ -2742,16 +2750,17 @@ export const AssetsPage: React.FC<AssetsPageProps> = ({ onNavigate }) => {
                     </button>
                   )}
 
-                  {/* New deliveries are recorded on the Receive page (also in the side menu); corrections, copies and
+                  {/* "Add": new deliveries are recorded on the Receive page (also in the side menu); corrections, copies and
                       rejected receipts still open here, from the record */}
                   {canReceive && (
                     <button
                       type="button"
                       onClick={() => onNavigate('receive')}
+                      title="Add items received on a Model 19"
                       className="inline-flex items-center justify-center gap-2 px-4 h-9 bg-moa-green hover:bg-moa-green-hover disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-md shadow-xs transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
                     >
-                      <PackagePlus className="w-4 h-4" />
-                      <span>Receive</span>
+                      <PackagePlus className="w-4 h-4" aria-hidden="true" />
+                      <span>Add</span>
                     </button>
                   )}
 

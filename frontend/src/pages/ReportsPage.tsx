@@ -145,7 +145,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
       console.error('Failed to load report data:', err);
       const msg = err.message || 'Failed to load report data.';
       setError(msg);
-      toast.error('Reports Sync Error', msg);
+      toast.error('Could not load reports', msg);
     } finally {
       setLoading(false);
     }
@@ -422,7 +422,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
   // CSV Export handler
   const handleExportCSV = () => {
     if (filteredItems.length === 0) {
-      toast.warning('No Records', 'There are no asset records matching current filters to export.');
+      toast.warning('No records', 'There are no asset records matching current filters to export.');
       return;
     }
     try {
@@ -474,17 +474,17 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
 
       toast.success(
         'CSV Export Completed',
-        `Successfully generated and downloaded spreadsheet with ${filteredItems.length} asset records.`
+        `Downloaded ${filteredItems.length} asset records.`
       );
     } catch (err: any) {
-      toast.error('CSV Export Failed', err.message || 'Failed to generate CSV export.');
+      toast.error('CSV export failed', err.message || 'Failed to generate CSV export.');
     }
   };
 
   // PDF: the formatted report, shown in the viewer (Download and the browser's print are there)
   const handleExportPDF = async () => {
     if (filteredItems.length === 0) {
-      toast.warning('No Records', 'There are no asset records matching current filters to export.');
+      toast.warning('No records', 'There are no asset records matching current filters to export.');
       return;
     }
     if (buildingPdf) return;
@@ -528,7 +528,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
       });
       setReportPdf(new File([blob], `MoA_Asset_Report_${reportType}_${dateInfo.gc}.pdf`, { type: 'application/pdf' }));
     } catch (err: any) {
-      toast.error('PDF Export Failed', err.message || 'Failed to render PDF document.');
+      toast.error('PDF export failed', err.message || 'Failed to render PDF document.');
     } finally {
       setBuildingPdf(false);
     }
@@ -595,7 +595,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
   // Exports still use every filtered row; only the table on screen is paged
   const pager = usePagination(sortedItems, { resetKey: `${searchTerm}|${timeframe}|${reportType}|${selectedCategory}|${selectedLocation}|${selectedProgram}|${sortColumn}|${sortDirection}` });
 
-  // ── Statutory Report Types ──
+  // Statutory Report Types
   const statutoryReports = useMemo(() => [
     {
       id: 'all' as ReportType,
@@ -672,7 +672,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
 
   if (error) {
     return (
-      <div className="p-8 rounded-2xl bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
+      <div className="p-8 rounded-[10px] bg-red-50 border border-red-200 text-center space-y-3 max-w-md mx-auto my-12 animate-fadeIn">
         <AlertCircle className="w-8 h-8 text-red-600 mx-auto" />
         <h3 className="text-sm font-bold text-red-900">Failed to Load Reports</h3>
         <p className="text-xs text-red-700">{error}</p>
@@ -689,7 +689,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="space-y-3.5 animate-fadeIn pb-3">
-      {/* ── Official Government Print Header (Visible ONLY on print) ── */}
+      {/* Official Government Print Header (Visible ONLY on print) */}
       <div className="hidden print:block pb-4 mb-4 border-b-2 border-slate-900 text-slate-900">
         <div className="flex items-start justify-between">
           <div>
@@ -719,7 +719,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* ── Executive Statutory Report Catalog (Top Grid) ── */}
+      {/* Executive Statutory Report Catalog (Top Grid) */}
       <div className="no-print space-y-3">
         {/* 5 Statutory Report Selector Cards */}
         <div className={`grid grid-cols-2 sm:grid-cols-3 ${canSeeHolders ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-2.5`}>
@@ -1082,7 +1082,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* ── Statutory Ledger Data Table Card ── */}
+      {/* Statutory Ledger Data Table Card */}
       <div className="rounded-md bg-white border border-slate-200 overflow-hidden shadow-2xs">
         {/* Authoritative Ledger Summary Subheader */}
         <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 text-xs">
@@ -1392,7 +1392,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
 
       </div>
 
-      {/* ── Official MoA Statutory Signature & Verification Block (Visible ONLY on print) ── */}
+      {/* Official MoA Statutory Signature & Verification Block (Visible ONLY on print) */}
       <div className="hidden print:block pt-8 mt-6 border-t border-slate-300 text-xs">
         <div className="grid grid-cols-3 gap-6 text-center">
           <div className="space-y-12">
@@ -1423,10 +1423,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
       </div>
 
 
-      {/* ── An item's record, as a formatted PDF ── */}
+      {/* An item's record, as a formatted PDF */}
       {selectedItemId && <RecordPdfViewer itemId={selectedItemId} onClose={() => setSelectedItemId(null)} />}
 
-      {/* ── The report as a PDF ── */}
+      {/* The report as a PDF */}
       {reportPdf && (
         <ReportPdfViewer
           file={reportPdf}
@@ -1436,7 +1436,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({ onNavigate }) => {
         />
       )}
 
-      {/* ── Slip Document Viewer Modal (Preview and direct download of PDF/image) ── */}
+      {/* Slip Document Viewer Modal (Preview and direct download of PDF/image) */}
       {viewerSlipUrl && (
         <SlipViewerModal
           url={viewerSlipUrl}

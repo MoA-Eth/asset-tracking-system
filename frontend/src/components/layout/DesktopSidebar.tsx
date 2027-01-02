@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { CircleHelp, ChevronDown, ChevronRight, ClipboardList, User, LogOut, Shield, Users } from 'lucide-react';
+import { CircleHelp, ChevronDown, ChevronRight, User, LogOut, Shield, Users } from 'lucide-react';
 import { UserRole } from '../../types/asset-management';
 import { useAuth } from '../../context/AuthContext';
-import { SETTINGS_NAV, getSettingsGroups, getNavOperations, getNavSections, NavItem } from './navigation';
+import { SETTINGS_NAV, getSettingsGroups, getNavSections, NavItem } from './navigation';
 import { MoaLogo } from '../ui/MoaLogo';
 import { APP_COMMIT, APP_VERSION } from '../../version';
 
@@ -76,34 +76,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const hideTip = () => setTip(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
-  // Store operations: the store's operations typed in by hand (importing from IFMIS is the main way in). A group that
-  // opens like Settings, closed until opened, and stays as it was left
-  const OPERATION_PAGES: Record<string, string> = { receive: 'op-receive', dispose: 'op-dispose' };
-  const isOperationActive = activeTab in OPERATION_PAGES;
-  const [opsOpen, setOpsOpenState] = useState<boolean>(() => {
-    if (isOperationActive) return true;
-    try {
-      return localStorage.getItem('moa_record_by_hand_open') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const setOpsOpen = (next: boolean | ((open: boolean) => boolean)) => {
-    setOpsOpenState((open) => {
-      const value = typeof next === 'function' ? next(open) : next;
-      try {
-        localStorage.setItem('moa_record_by_hand_open', value ? '1' : '0');
-      } catch {
-        // The choice just isn't remembered
-      }
-      return value;
-    });
-  };
-  useEffect(() => {
-    if (isOperationActive) setOpsOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOperationActive]);
-
   React.useEffect(() => {
     if (isSettingsActive) setSettingsOpen(true);
   }, [isSettingsActive]);
@@ -130,7 +102,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   }, [showUserMenu]);
 
   const sections = getNavSections(user?.allowedTabs);
-  const operations = getNavOperations(user?.role === UserRole.SUPER_ADMIN ? undefined : user?.permissions ?? []);
   const settingsGroups = getSettingsGroups(user?.allowedTabs);
 
   const itemClass = (isActive: boolean) =>
@@ -216,67 +187,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     );
   };
 
-  // Store operations: each opens the screen it starts on (Issue, Transfer and Return start from the person)
-  const renderOperations = () => {
-    if (operations.length === 0) return null;
-    const label = 'Store operations';
-    const hint = 'Type in a voucher yourself: receive, issue, transfer, return or dispose';
-    return (
-      <div key="record-by-hand" className="pt-1">
-        <button
-          type="button"
-          onClick={() => {
-            // On the collapsed rail the list needs room: open the menu out, with the operations showing
-            if (collapsed) {
-              onToggleCollapse();
-              setOpsOpen(true);
-            } else setOpsOpen((o) => !o);
-          }}
-          className={itemClass(isOperationActive && (collapsed || !opsOpen))}
-          aria-label={collapsed ? label : undefined}
-          aria-expanded={collapsed ? undefined : opsOpen}
-          title={collapsed ? undefined : hint}
-          onMouseEnter={(e) => showTip(e.currentTarget, label, hint)}
-          onMouseLeave={hideTip}
-          onFocus={(e) => showTip(e.currentTarget, label, hint)}
-          onBlur={hideTip}
-        >
-          {isOperationActive && (collapsed || !opsOpen) && <ActiveBar collapsed={collapsed} />}
-          <ClipboardList className={iconClass(isOperationActive)} />
-          {!collapsed && (
-            <>
-              <span className="flex-1 text-left">{label}</span>
-              <ChevronRight className={`w-4 h-4 shrink-0 text-nav-muted transition-transform ${opsOpen ? 'rotate-90 text-white' : ''}`} />
-            </>
-          )}
-        </button>
-        {!collapsed && opsOpen && (
-          <div className="mt-1 ml-4 pl-2.5 border-l border-nav-rule space-y-0.5 pb-1">
-            {operations.map((o) => {
-              const isActive = OPERATION_PAGES[activeTab] === o.id;
-              const OpIcon = o.icon;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  onClick={() => setActiveTab(o.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`group w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCDD09]/60 ${
-                    isActive ? 'bg-nav-active text-white font-semibold' : 'text-nav-text hover:bg-nav-hover hover:text-white font-medium'
-                  }`}
-                >
-                  <OpIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-nav-muted group-hover:text-white'}`} />
-                  <span className="flex-1 text-left truncate">{o.label}</span>
-                  {o.formTag && <span className="text-xs font-mono font-medium text-nav-muted">{o.formTag}</span>}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <aside
       className={`no-print hidden lg:flex flex-col border-r border-nav-rule text-white transition-all duration-300 select-none z-30 shrink-0 h-full overflow-hidden relative bg-nav ${
@@ -289,7 +199,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           <button
             onClick={collapsed ? onToggleCollapse : undefined}
             className={`w-9 h-9 flex items-center justify-center shrink-0 transition-transform ${
-              collapsed ? 'hover:scale-110 cursor-pointer' : 'cursor-default'
+              collapsed ? 'cursor-pointer' : 'cursor-default'
             }`}
             title={collapsed ? 'Expand sidebar' : undefined}
             aria-label={collapsed ? 'Expand sidebar' : 'MoA ATS'}
@@ -319,11 +229,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 </div>
               )}
               {section.items.map(renderItem)}
-              {/* The store's operations, right after Inventory */}
-              {section.id === 'operations' && renderOperations()}
             </div>
           ))}
-          {!sections.some((x) => x.id === 'operations') && renderOperations()}
         </div>
 
         {settingsGroups.length > 0 && (
