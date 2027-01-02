@@ -67,3 +67,24 @@ export async function verifyPassword(password: string, stored: string): Promise<
   if (extra !== undefined || !/^[a-f0-9]{32}$/.test(salt ?? '') || !/^[a-f0-9]{128}$/.test(hash ?? '')) return false;
   return timingSafeEqual(await derive(password, salt), Buffer.from(hash, 'hex'));
 }
+
+/** A short-lived signed value, for state that passes through the browser (the single sign-on cookie) */
+export function signValue(purpose: string, data: object, ttlMs: number): string {
+  const payload = Buffer.from(JSON.stringify({ ...data, exp: Date.now() + ttlMs })).toString('base64url');
+  const sig = createHmac('sha256', signingKey()).update(`moa-${purpose}-v1.${payload}`).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+/** The data of a value made by signValue, or null when it is altered, for another purpose, or expired */
+export function readSignedValue<T extends object>(purpose: string, value: unknown): T | null {
+  if (typeof value !== 'string' || value.length > 4096) return null;
+  const [payload, sig, extra] = value.split('.');
+  if (!payload || !sig || extra !== undefined) return null;
+  const actual = Buffer.from(sig, 'base64url');
+  const expected = createHmac('sha256', signingKey()).update(`moa-${purpose}-v1.${payload}`).digest();
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return Number.isFinite(data.exp) && data.exp > Date.now() ? data : null;
+  } catch { return null; }
+}

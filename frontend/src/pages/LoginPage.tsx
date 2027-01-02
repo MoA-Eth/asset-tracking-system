@@ -49,6 +49,21 @@ export const LoginPage: React.FC = () => {
   const [signingIn, setSigningIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(sessionNotice);
   const [isTechSupportOpen, setIsTechSupportOpen] = useState(false);
+  // Password sign-in is shown until the server says otherwise; the MoA account button once it says Keycloak is set up
+  const [signInOptions, setSignInOptions] = useState({ sso: false, password: true });
+
+  useEffect(() => {
+    let live = true;
+    api.getSignInOptions()
+      .then((options) => { if (live && options) setSignInOptions(options); })
+      .catch(() => { /* an older server without the options: password sign-in only */ });
+    return () => { live = false; };
+  }, []);
+
+  // A notice that arrives after the page opened (a Keycloak sign-in that didn't finish) is shown too
+  useEffect(() => {
+    if (sessionNotice) setErrorMsg(sessionNotice);
+  }, [sessionNotice]);
 
   const usernameOrEmail = identifierInput ?? rememberedIdentifier;
   const rememberMe = rememberChoice ?? Boolean(rememberedIdentifier);
@@ -248,7 +263,25 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
-            <form className="auth-form space-y-4" onSubmit={handleFormSubmit}>
+            {signInOptions.sso && (
+              <div className="auth-form space-y-4">
+                {/* A full page change, not a request: Keycloak's sign-in page opens in its place */}
+                <a href="/api/auth/sso/start" className="auth-primary-button flex items-center justify-center gap-2 no-underline">
+                  <KeyRound aria-hidden="true" size={20} />
+                  Sign in with your MoA account
+                </a>
+                {signInOptions.password && (
+                  <div className="flex items-center gap-3 text-sm text-slate-500" aria-hidden="true">
+                    <span className="h-px flex-1 bg-slate-200" />
+                    or with your email or employee ID
+                    <span className="h-px flex-1 bg-slate-200" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {signInOptions.password && (
+            <form className="auth-form space-y-4" style={signInOptions.sso ? { marginTop: 16 } : undefined} onSubmit={handleFormSubmit}>
               <div>
                 <label htmlFor="identifier" className="auth-label">
                   Username or Email
@@ -331,6 +364,7 @@ export const LoginPage: React.FC = () => {
                 {signingIn ? "Signing In…" : "Sign In"}
               </button>
             </form>
+            )}
 
             <button
               type="button"
